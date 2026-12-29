@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz template – Online MCQ Portal</title>
+</head>
+<body>
+<!--
+  QUIZ TEMPLATE for the Online MCQ Portal
+  ----------------------------------------
+  1. Keep this file layout exactly. Change only the text inside the quiz-data block below.
+  2. "answer" must be a capital letter: "A", "B", "C", "D" (up to "F").
+  3. Each question needs 2 to 6 options. Do NOT write the letters A) B) in the options.
+  4. Allowed formatting inside text: <b> <i> <u> <sub> <sup> <br> <code>
+     Write the "less than" sign as &lt; and the "greater than" sign as &gt;
+  5. Every quote mark inside text must be written \" (backslash + quote) or use single quotes ' instead.
+  6. Optional settings: negativeMarks (marks lost for a wrong answer, for example 0.25), a "marks" value on
+     any single question, "instructions" (extra lines shown before the quiz), "explanation" (shown in the result).
+  7. Save the file with any name ending in .html and upload it on the Admin page.
+-->
+<p>This file is quiz data for the Online MCQ Portal. Students open it through the portal home page.</p>
+<script type="application/json" id="quiz-data">
+{
+  "title": "Chapter name – Practice Quiz 1",
+  "durationMinutes": 15,
+  "marksPerQuestion": 1,
+  "negativeMarks": 0,
+  "instructions": [
+    "Read each question carefully before choosing an option."
+  ],
+  "questions": [
+    {
+      "q": "Write the first question here?",
+      "options": ["Option one", "Option two", "Option three", "Option four"],
+      "answer": "B",
+      "explanation": "Write a short reason why option B is correct."
+    },
+    {
+      "q": "Write the second question here?",
+      "options": ["Option one", "Option two", "Option three", "Option four"],
+      "answer": "D",
+      "explanation": "Write a short reason why option D is correct."
+    }
+  ]
+}
+</script>
+</body>
+</html>

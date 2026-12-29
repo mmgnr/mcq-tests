@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online MCQ Portal – Practice tests for Classes IX to XII</title>
+  <meta name="description" content="Free online MCQ tests for Classes IX to XII. Choose your class, subject and chapter, then start the timed quiz.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%230b2a5b'/%3E%3Cpath d='M10 18.5l5.5 5.5L26 12.5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="18" r="16" fill="#fff"/>
+          <path d="M10 18.5l5.5 5.5L26 12.5" fill="none" stroke="#0b2a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Online MCQ Portal</span>
+      </a>
+      <nav aria-label="Main"><a href="admin.html">Teacher / Admin</a></nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="inner">
+      <h1 id="page-title">Online MCQ Portal</h1>
+      <p>Timed practice quizzes for Classes IX to XII. Pick your class, subject and chapter, then start. You will see your score and the correct answers at the end.</p>
+    </div>
+  </section>
+
+  <main id="main" tabindex="-1" class="container picker">
+    <section class="card" aria-labelledby="find-title">
+      <h2 id="find-title">Find your quiz</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="sel-class">1. Class</label>
+          <select id="sel-class">
+            <option value="">All classes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-subject">2. Subject</label>
+          <select id="sel-subject" disabled>
+            <option value="">All subjects</option>
+          </select>
+          <p class="hint" id="hint-subject">Choose a class first.</p>
+        </div>
+        <div class="field">
+          <label for="sel-chapter">3. Chapter</label>
+          <select id="sel-chapter" disabled>
+            <option value="">All chapters</option>
+          </select>
+          <p class="hint" id="hint-chapter">Choose a subject first.</p>
+        </div>
+      </div>
+      <button type="button" class="btn ghost small" id="btn-reset">Clear selection</button>
+    </section>
+
+    <section aria-labelledby="list-title" style="margin-top:26px">
+      <h2 id="list-title">Available quizzes</h2>
+      <p id="count" class="muted" role="status" aria-live="polite">Loading quizzes…</p>
+      <div id="error" class="msg err" hidden></div>
+      <ul id="list" class="quiz-grid"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Online MCQ Portal · Free practice tests</span>
+    <span>Tip: use the Tab key and Enter to move around without a mouse.</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var M = window.MCQ, esc = M.esc;
+    var $ = function (id) { return document.getElementById(id); };
+    var all = [];
+
+    var selClass = $('sel-class'), selSubject = $('sel-subject'), selChapter = $('sel-chapter');
+
+    M.CFG.classes.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c; o.textContent = 'Class ' + c;
+      selClass.appendChild(o);
+    });
+
+    function unique(arr) {
+      return arr.filter(function (v, i) { return v && arr.indexOf(v) === i; })
+                .sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+    }
+    function fill(select, values, allLabel) {
+      var keep = select.value;
+      select.innerHTML = '<option value="">' + esc(allLabel) + '</option>' +
+        values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+      if (values.indexOf(keep) > -1) select.value = keep;
+    }
+
+    function refreshDropdowns() {
+      var c = selClass.value;
+      selSubject.disabled = !c;
+      $('hint-subject').textContent = c ? '' : 'Choose a class first.';
+      var subjects = unique(all.filter(function (q) { return q['class'] === c; }).map(function (q) { return q.subject; }));
+      fill(selSubject, c ? subjects : [], 'All subjects');
+      if (c && !subjects.length) $('hint-subject').textContent = 'No quizzes for this class yet.';
+
+      var s = selSubject.value;
+      selChapter.disabled = !(c && s);
+      $('hint-chapter').textContent = (c && s) ? '' : 'Choose a subject first.';
+      var chapters = unique(all.filter(function (q) { return q['class'] === c && q.subject === s; }).map(function (q) { return q.chapter; }));
+      fill(selChapter, (c && s) ? chapters : [], 'All chapters');
+    }
+
+    function render() {
+      var c = selClass.value, s = selSubject.value, ch = selChapter.value;
+      var rows = all.filter(function (q) {
+        return (!c || q['class'] === c) && (!s || q.subject === s) && (!ch || q.chapter === ch);
+      }).sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
+
+      $('count').textContent = rows.length === 0
+        ? 'No quizzes found for this selection.'
+        : 'Showing ' + rows.length + ' quiz' + (rows.length === 1 ? '' : 'zes') + '.';
+
+      $('list').innerHTML = rows.length ? rows.map(function (q) {
+        return '<li><article class="card quiz-card">' +
+          '<ul class="chips"><li class="chip">Class ' + esc(q['class']) + '</li><li class="chip">' + esc(q.subject) + '</li></ul>' +
+          '<h3>' + esc(q.title) + '</h3>' +
+          '<p class="muted" style="margin:0">Chapter: ' + esc(q.chapter) + '</p>' +
+          '<ul class="stats"><li>' + esc(q.questions) + ' questions</li><li>' + esc(q.duration) + ' min</li><li>' + esc(q.marks) + ' marks</li></ul>' +
+          '<a class="btn" href="quiz.html?id=' + encodeURIComponent(q.id) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
+          '</article></li>';
+      }).join('') : '<li class="card empty" style="grid-column:1/-1">Try a different class, subject or chapter. New quizzes are added regularly.</li>';
+    }
+
+    selClass.addEventListener('change', function () { selSubject.value = ''; selChapter.value = ''; refreshDropdowns(); render(); });
+    selSubject.addEventListener('change', function () { selChapter.value = ''; refreshDropdowns(); render(); });
+    selChapter.addEventListener('change', render);
+    $('btn-reset').addEventListener('click', function () {
+      selClass.value = ''; selSubject.value = ''; selChapter.value = '';
+      refreshDropdowns(); render(); selClass.focus();
+    });
+
+    M.loadIndex().then(function (q) {
+      all = q; refreshDropdowns(); render();
+    }).catch(function (e) {
+      $('count').textContent = '';
+      var box = $('error'); box.hidden = false;
+      box.textContent = 'Sorry, the quiz list could not be loaded. ' + e.message + ' Please refresh the page or try again in a minute.';
+    });
+  })();
+  </script>
+</body>
+</html>

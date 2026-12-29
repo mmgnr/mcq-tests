@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher / Admin – Online MCQ Portal</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%230b2a5b'/%3E%3Cpath d='M10 18.5l5.5 5.5L26 12.5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="18" r="16" fill="#fff"/>
+          <path d="M10 18.5l5.5 5.5L26 12.5" fill="none" stroke="#0b2a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Online MCQ Portal</span>
+      </a>
+      <nav aria-label="Main"><a href="index.html">Student home</a></nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="container">
+    <h1>Teacher / Admin</h1>
+    <p class="muted">Upload quiz files here. Students will see them on the home page.</p>
+
+    <!-- 1. Connect -->
+    <section class="card" aria-labelledby="c-title">
+      <h2 id="c-title">1. Connect to your GitHub</h2>
+      <form id="connect-form" novalidate>
+        <div class="grid-3">
+          <div class="field"><label for="g-owner">GitHub username</label><input type="text" id="g-owner" autocomplete="off"></div>
+          <div class="field"><label for="g-repo">Repository name</label><input type="text" id="g-repo" autocomplete="off"></div>
+          <div class="field"><label for="g-branch">Branch</label><input type="text" id="g-branch" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="g-token">Access token</label>
+          <input type="password" id="g-token" autocomplete="off" aria-describedby="token-hint">
+          <p class="hint" id="token-hint">Your private key that lets this page add files to your repository. It is only used from your browser and is never shown to students.</p>
+        </div>
+        <div class="field">
+          <label class="check" for="g-show"><input type="checkbox" id="g-show"><span>Show token</span></label>
+          <label class="check" for="g-remember" style="margin-top:8px"><input type="checkbox" id="g-remember"><span>Remember on this device (do not tick on a shared or school computer)</span></label>
+        </div>
+        <button type="submit" class="btn" id="btn-connect">Connect</button>
+        <button type="button" class="btn ghost" id="btn-forget" hidden>Disconnect and forget token</button>
+      </form>
+      <div id="c-status" class="msg info" role="status" hidden></div>
+    </section>
+
+    <!-- 2. Upload -->
+    <section class="card" id="up-card" aria-labelledby="u-title" hidden>
+      <h2 id="u-title">2. Upload a quiz</h2>
+      <form id="up-form" novalidate>
+        <div class="grid-3">
+          <div class="field">
+            <label for="u-class">Class</label>
+            <select id="u-class"><option value="">Select class</option></select>
+          </div>
+          <div class="field">
+            <label for="u-subject">Subject</label>
+            <input type="text" id="u-subject" list="dl-subject" autocomplete="off" aria-describedby="u-subject-h">
+            <datalist id="dl-subject"></datalist>
+            <p class="hint" id="u-subject-h">Pick from the list or type a new subject.</p>
+          </div>
+          <div class="field">
+            <label for="u-chapter">Chapter</label>
+            <input type="text" id="u-chapter" list="dl-chapter" autocomplete="off" aria-describedby="u-chapter-h">
+            <datalist id="dl-chapter"></datalist>
+            <p class="hint" id="u-chapter-h">Pick from the list or type a new chapter.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="u-file">Quiz file (.html made from the quiz template)</label>
+          <input type="file" id="u-file" accept=".html,.htm,text/html">
+        </div>
+        <div id="u-preview" hidden>
+          <div class="msg ok" id="u-summary" role="status"></div>
+          <div class="grid-2">
+            <div class="field"><label for="u-title-in">Quiz title shown to students</label><input type="text" id="u-title-in" maxlength="120"></div>
+            <div class="field"><label for="u-dur">Time allowed (minutes)</label><input type="number" id="u-dur" min="1" max="300"></div>
+          </div>
+        </div>
+        <div id="u-err" class="msg err" role="alert" hidden></div>
+        <button type="submit" class="btn success" id="btn-upload" disabled>Upload quiz</button>
+      </form>
+      <div id="u-status" class="msg info" role="status" hidden></div>
+    </section>
+
+    <!-- 3. Manage -->
+    <section class="card" id="m-card" aria-labelledby="m-title" hidden>
+      <h2 id="m-title">3. Quizzes on your website</h2>
+      <p id="m-empty" class="muted" hidden>No quizzes uploaded yet.</p>
+      <div class="table-wrap">
+        <table class="data" id="m-table" hidden>
+          <caption class="sr-only">Uploaded quizzes</caption>
+          <thead><tr><th scope="col">Title</th><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Chapter</th><th scope="col">Questions</th><th scope="col">Minutes</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="m-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-del" aria-labelledby="dlg-del-title">
+    <h2 id="dlg-del-title">Delete this quiz?</h2>
+    <p id="dlg-del-text"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost" id="del-no">Cancel</button>
+      <button type="button" class="btn danger" id="del-yes">Yes, delete</button>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var M = window.MCQ, CFG = M.CFG, esc = M.esc;
+    var $ = function (id) { return document.getElementById(id); };
+    var T = null;            /* connection: owner, repo, branch, token */
+    var parsed = null;       /* quiz read from the chosen file */
+    var fileText = '';
+    var index = [];          /* quizzes currently in the repo */
+    var STORE = 'mcq-admin-v1';
+    var DEFAULT_SUBJECTS = ['English', 'Hindi', 'Mathematics', 'Science', 'Social Science', 'Computer Applications', 'Artificial Intelligence', 'Information Technology',
+      'Physics', 'Chemistry', 'Biology', 'English Core', 'Computer Science', 'Informatics Practices', 'Accountancy', 'Business Studies', 'Economics', 'Physical Education'];
+
+    CFG.classes.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = 'Class ' + c; $('u-class').appendChild(o); });
+
+    /* ---------- base64 for UTF-8 text ---------- */
+    function b64enc(str) {
+      var bytes = new TextEncoder().encode(str), bin = '';
+      for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return btoa(bin);
+    }
+    function b64dec(b64) {
+      var bin = atob(String(b64).replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    /* ---------- GitHub API ---------- */
+    function gh(method, path, body) {
+      return fetch('https://api.github.com' + path, {
+        method: method, cache: 'no-store',
+        headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + T.token, 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
+        body: body ? JSON.stringify(body) : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) {
+            var msg = (data && data.message) || ('GitHub error ' + res.status);
+            if (res.status === 401) msg = 'GitHub did not accept the token. It may be wrong or expired.';
+            if (res.status === 403 || res.status === 404) msg += ' (Check that the token has "Contents: Read and write" access to this repository.)';
+            var e = new Error(msg); e.status = res.status; throw e;
+          }
+          return data;
+        });
+      });
+    }
+    function cp(p) { return '/repos/' + encodeURIComponent(T.owner) + '/' + encodeURIComponent(T.repo) + '/contents/' + p; }
+    function getFile(p) {
+      return gh('GET', cp(p) + '?ref=' + encodeURIComponent(T.branch)).catch(function (e) { if (e.status === 404) return null; throw e; });
+    }
+    function putFile(p, text, message, sha) {
+      var body = { message: message, content: b64enc(text), branch: T.branch };
+      if (sha) body.sha = sha;
+      return gh('PUT', cp(p), body);
+    }
+    function readIndex() {
+      return getFile('quizzes/index.json').then(function (f) {
+        if (!f) return { sha: null, data: { quizzes: [] } };
+        var data; try { data = JSON.parse(b64dec(f.content)); } catch (e) { data = { quizzes: [] }; }
+        if (!data || !Array.isArray(data.quizzes)) data = { quizzes: [] };
+        return { sha: f.sha, data: data };
+      });
+    }
+    /* read -> change -> write, with a few retries if GitHub says the file moved */
+    function updateIndex(mutate, message, attempt) {
+      attempt = attempt || 0;
+      return readIndex().then(function (cur) {
+        mutate(cur.data); cur.data.updated = new Date().toISOString();
+        return putFile('quizzes/index.json', JSON.stringify(cur.data, null, 2) + '\n', message, cur.sha).then(function () { return cur.data; });
+      }).catch(function (e) {
+        if ((e.status === 409 || e.status === 422) && attempt < 3) return updateIndex(mutate, message, attempt + 1);
+        throw e;
+      });
+    }
+
+    /* ---------- messages ---------- */
+    function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg ' + (kind || 'info'); }
+
+    /* ---------- 1. connect ---------- */
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) { }
+    $('g-owner').value = (saved && saved.owner) || CFG.github.owner;
+    $('g-repo').value = (saved && saved.repo) || CFG.github.repo;
+    $('g-branch').value = (saved && saved.branch) || CFG.github.branch;
+    if (saved && saved.token) { $('g-token').value = saved.token; $('g-remember').checked = true; }
+
+    $('g-show').addEventListener('change', function () { $('g-token').type = this.checked ? 'text' : 'password'; });
+
+    $('connect-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var t = { owner: $('g-owner').value.trim(), repo: $('g-repo').value.trim(), branch: $('g-branch').value.trim() || 'main', token: $('g-token').value.trim() };
+      if (!t.owner || !t.repo) return msg($('c-status'), 'Please enter your GitHub username and repository name.', 'err');
+      if (!t.token) return msg($('c-status'), 'Please paste your access token.', 'err');
+      T = t; msg($('c-status'), 'Connecting…', 'info'); $('btn-connect').disabled = true;
+      gh('GET', '/repos/' + encodeURIComponent(t.owner) + '/' + encodeURIComponent(t.repo)).then(function (r) {
+        if (r && r.permissions && r.permissions.push === false) throw new Error('This token can read the repository but cannot change it. Give it "Contents: Read and write" access.');
+        try {
+          if ($('g-remember').checked) localStorage.setItem(STORE, JSON.stringify(t)); else localStorage.removeItem(STORE);
+        } catch (e) { }
+        return readIndex();
+      }).then(function (cur) {
+        index = cur.data.quizzes;
+        msg($('c-status'), 'Connected to ' + T.owner + '/' + T.repo + '. You can upload quizzes below.', 'ok');
+        $('up-card').hidden = false; $('m-card').hidden = false; $('btn-forget').hidden = false;
+        refreshLists();
+      }).catch(function (e) { T = null; msg($('c-status'), e.message, 'err'); })
+        .then(function () { $('btn-connect').disabled = false; });
+    });
+    $('btn-forget').addEventListener('click', function () {
+      try { localStorage.removeItem(STORE); } catch (e) { }
+      T = null; $('g-token').value = ''; $('g-remember').checked = false;
+      $('up-card').hidden = true; $('m-card').hidden = true; $('btn-forget').hidden = true;
+      msg($('c-status'), 'Disconnected. The token was removed from this browser.', 'info');
+    });
+
+    /* ---------- 2. upload ---------- */
+    function refreshLists() {
+      var subs = DEFAULT_SUBJECTS.slice();
+      index.forEach(function (q) { if (subs.indexOf(q.subject) < 0) subs.push(q.subject); });
+      $('dl-subject').innerHTML = subs.sort().map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+      refreshChapters();
+      renderManage();
+    }
+    function refreshChapters() {
+      var c = $('u-class').value, s = $('u-subject').value.trim().toLowerCase();
+      var ch = index.filter(function (q) { return q['class'] === c && String(q.subject).toLowerCase() === s; }).map(function (q) { return q.chapter; });
+      ch = ch.filter(function (v, i) { return ch.indexOf(v) === i; });
+      $('dl-chapter').innerHTML = ch.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    }
+    $('up-form').addEventListener('input', function () { msg($('u-err'), ''); });
+    $('up-form').addEventListener('change', function () { if (parsed || !$('u-file').files.length) msg($('u-err'), ''); });
+    $('u-class').addEventListener('change', refreshChapters);
+    $('u-subject').addEventListener('input', refreshChapters);
+
+    $('u-file').addEventListener('change', function () {
+      parsed = null; fileText = ''; $('u-preview').hidden = true; $('btn-upload').disabled = true; msg($('u-err'), '');
+      var f = this.files[0]; if (!f) return;
+      if (f.size > 1.5 * 1024 * 1024) return msg($('u-err'), 'This file is larger than 1.5 MB. Please make the quiz smaller.', 'err');
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          fileText = String(rd.result); parsed = M.parseQuiz(fileText);
+          $('u-summary').textContent = 'File checked: ' + parsed.questions.length + ' questions, ' + parsed.totalMarks + ' marks' +
+            (parsed.negativeMarks ? ', negative marking −' + parsed.negativeMarks : ', no negative marking') + '.';
+          $('u-title-in').value = parsed.title; $('u-dur').value = parsed.durationMinutes;
+          $('u-preview').hidden = false; $('btn-upload').disabled = false;
+        } catch (e) { msg($('u-err'), e.message, 'err'); }
+      };
+      rd.onerror = function () { msg($('u-err'), 'The file could not be read.', 'err'); };
+      rd.readAsText(f, 'utf-8');
+    });
+
+    $('up-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!T) return msg($('u-err'), 'Please connect first.', 'err');
+      var cls = $('u-class').value, sub = $('u-subject').value.trim(), chap = $('u-chapter').value.trim();
+      var title = $('u-title-in').value.trim(), dur = Number($('u-dur').value);
+      if (!cls) { $('u-class').focus(); return msg($('u-err'), 'Please select the class.', 'err'); }
+      if (!sub) { $('u-subject').focus(); return msg($('u-err'), 'Please enter the subject.', 'err'); }
+      if (!chap) { $('u-chapter').focus(); return msg($('u-err'), 'Please enter the chapter.', 'err'); }
+      if (!parsed) return msg($('u-err'), 'Please choose a valid quiz file.', 'err');
+      if (!title) { $('u-title-in').focus(); return msg($('u-err'), 'Please enter a quiz title.', 'err'); }
+      if (!(dur >= 1)) { $('u-dur').focus(); return msg($('u-err'), 'Please enter the time allowed in minutes.', 'err'); }
+      msg($('u-err'), '');
+
+      var id = cls.toLowerCase() + '-' + M.slug(sub) + '-' + M.slug(chap) + '-' + Date.now().toString(36);
+      var file = 'quizzes/' + id + '.html';
+      var entry = {
+        id: id, title: title, 'class': cls, subject: sub, chapter: chap, file: file,
+        questions: parsed.questions.length, duration: dur, marks: parsed.totalMarks,
+        added: new Date().toISOString().slice(0, 10)
+      };
+      $('btn-upload').disabled = true;
+      msg($('u-status'), 'Uploading quiz file…', 'info');
+      putFile(file, fileText, 'Add quiz: ' + title).then(function () {
+        msg($('u-status'), 'Updating the quiz list…', 'info');
+        return updateIndex(function (d) { d.quizzes.push(entry); }, 'Add to quiz list: ' + title);
+      }).then(function (d) {
+        index = d.quizzes; refreshLists();
+        msg($('u-status'), 'Done! "' + title + '" was uploaded. It will appear for students in about 1 to 2 minutes (GitHub needs a moment to publish).', 'ok');
+        $('up-form').reset(); parsed = null; fileText = ''; $('u-preview').hidden = true; $('btn-upload').disabled = true;
+      }).catch(function (e) {
+        msg($('u-status'), 'Upload failed: ' + e.message, 'err'); $('btn-upload').disabled = false;
+      });
+    });
+
+    /* ---------- 3. manage ---------- */
+    function renderManage() {
+      var rows = index.slice().sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
+      $('m-empty').hidden = rows.length > 0; $('m-table').hidden = rows.length === 0;
+      $('m-body').innerHTML = rows.map(function (q) {
+        return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q['class']) + '</td><td>' + esc(q.subject) + '</td><td>' + esc(q.chapter) + '</td><td>' + esc(q.questions) + '</td><td>' + esc(q.duration) + '</td>' +
+          '<td><a class="btn ghost small" href="quiz.html?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
+          '<button type="button" class="btn danger small" data-del="' + esc(q.id) + '">Delete<span class="sr-only"> ' + esc(q.title) + '</span></button></td></tr>';
+      }).join('');
+    }
+    var toDelete = null, lastBtn = null;
+    $('m-body').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-del]'); if (!b) return;
+      toDelete = index.filter(function (q) { return q.id === b.dataset.del; })[0]; lastBtn = b;
+      if (!toDelete) return;
+      $('dlg-del-text').textContent = '"' + toDelete.title + '" (Class ' + toDelete['class'] + ', ' + toDelete.subject + ', ' + toDelete.chapter + ') will be removed from your website.';
+      $('dlg-del').showModal();
+    });
+    $('del-no').addEventListener('click', function () { $('dlg-del').close(); if (lastBtn) lastBtn.focus(); });
+    $('del-yes').addEventListener('click', function () {
+      var q = toDelete; $('dlg-del').close(); if (!q) return;
+      msg($('u-status'), 'Deleting "' + q.title + '"…', 'info'); $('u-status').scrollIntoView({ block: 'nearest' });
+      getFile(q.file).then(function (f) {
+        return f ? gh('DELETE', cp(q.file), { message: 'Delete quiz: ' + q.title, sha: f.sha, branch: T.branch }) : null;
+      }).then(function () {
+        return updateIndex(function (d) { d.quizzes = d.quizzes.filter(function (x) { return x.id !== q.id; }); }, 'Remove from quiz list: ' + q.title);
+      }).then(function (d) {
+        index = d.quizzes; refreshLists(); msg($('u-status'), '"' + q.title + '" was deleted.', 'ok');
+      }).catch(function (e) { msg($('u-status'), 'Delete failed: ' + e.message, 'err'); });
+    });
+  })();
+  </script>
+</body>
+</html>
