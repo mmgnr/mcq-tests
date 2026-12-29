@@ -1,0 +1,17 @@
+{
+  "quizzes": [
+    {
+      "id": "ix-science-motion-sample",
+      "title": "Motion – Practice Quiz 1",
+      "class": "IX",
+      "subject": "Science",
+      "chapter": "Motion",
+      "file": "quizzes/sample-motion.html",
+      "questions": 10,
+      "duration": 10,
+      "marks": 10,
+      "added": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29T00:00:00.000Z"
+}
