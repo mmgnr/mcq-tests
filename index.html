@@ -74,6 +74,7 @@
 
   <script src="config.js"></script>
   <script src="common.js"></script>
+  <script>try { window.MCQ.flushOutbox(); } catch (e) { }</script>
   <script>
   (function () {
     'use strict';
@@ -132,7 +133,7 @@
           '<p class="muted" style="margin:0">Chapter: ' + esc(q.chapter) + '</p>' +
           (function () { var st = []; if (q.questions) st.push(esc(q.questions) + ' questions'); if (q.duration) st.push(esc(q.duration) + ' min'); if (q.marks) st.push(esc(q.marks) + ' marks');
             return st.length ? '<ul class="stats"><li>' + st.join('</li><li>') + '</li></ul>' : ''; })() +
-          '<a class="btn" href="' + (q.own ? esc(q.file) : 'quiz.html?id=' + encodeURIComponent(q.id)) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
+          '<a class="btn" href="quiz.html?id=' + encodeURIComponent(q.id) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
           '</article></li>';
       }).join('') : '<li class="card empty" style="grid-column:1/-1">Try a different class, subject or chapter. New quizzes are added regularly.</li>';
     }

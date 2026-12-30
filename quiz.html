@@ -51,6 +51,7 @@
           <button type="button" class="btn ghost small" id="btn-discard">Discard and start again</button>
         </div>
 
+        <div id="s-portal-info">
         <h2>Instructions</h2>
         <ul class="instructions" id="s-instr"></ul>
 
@@ -62,26 +63,39 @@
           <li><span class="pal s-marked" aria-hidden="true">4</span> Marked for Review</li>
           <li><span class="pal s-answeredmarked" aria-hidden="true">5</span> Answered and Marked for Review</li>
         </ul>
+        </div>
 
         <form id="start-form" novalidate>
           <h2>Your details</h2>
+          <p class="hint" style="margin-top:-4px">All fields are required. Your teacher will see these details with your result.</p>
           <div class="grid-2">
             <div class="field">
               <label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="f-name" autocomplete="name" required aria-required="true" maxlength="60">
-              <p class="hint" id="name-err" style="color:var(--bad);font-weight:700" hidden>Please enter your name.</p>
+              <input type="text" id="f-name" autocomplete="off" required aria-required="true" maxlength="60" aria-describedby="name-err">
+              <p class="hint field-err" id="name-err" hidden>Please enter your full name.</p>
             </div>
             <div class="field">
-              <label for="f-roll">Roll / Admission number</label>
-              <input type="text" id="f-roll" maxlength="30">
+              <label for="f-class">Class <span class="req" aria-hidden="true">*</span></label>
+              <select id="f-class" required aria-required="true" aria-describedby="class-err"></select>
+              <p class="hint field-err" id="class-err" hidden>Please select your class.</p>
+            </div>
+            <div class="field">
+              <label for="f-section">Section <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="f-section" autocomplete="off" required aria-required="true" maxlength="10" placeholder="e.g. A" aria-describedby="section-err">
+              <p class="hint field-err" id="section-err" hidden>Please enter your section.</p>
+            </div>
+            <div class="field">
+              <label for="f-roll">Roll number <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="f-roll" autocomplete="off" required aria-required="true" maxlength="20" inputmode="numeric" aria-describedby="roll-err">
+              <p class="hint field-err" id="roll-err" hidden>Please enter your roll number.</p>
             </div>
           </div>
           <div class="field">
             <label class="check" for="f-agree">
               <input type="checkbox" id="f-agree">
-              <span>I have read the instructions and I am ready to begin. The timer starts as soon as I click Start.</span>
+              <span id="agree-text">I have read the instructions and I am ready to begin. The timer starts as soon as I click Start.</span>
             </label>
-            <p class="hint" id="agree-err" style="color:var(--bad);font-weight:700" hidden>Please tick the box to continue.</p>
+            <p class="hint field-err" id="agree-err" hidden>Please tick the box to continue.</p>
           </div>
           <button type="submit" class="btn success">Start quiz</button>
           <a class="btn ghost" href="index.html">Cancel</a>
@@ -191,6 +205,10 @@
       $('site-header').hidden = (name === 'exam');
       window.scrollTo(0, 0);
     }
+    function who(s) {
+      var c = s.cls ? 'Class ' + s.cls + (s.section ? '-' + s.section : '') : '';
+      return [c, s.roll ? 'Roll no. ' + s.roll : ''].filter(Boolean).join(' · ');
+    }
     function fail(msg) { $('error-text').textContent = msg; show('error'); $('error').querySelector('h1').focus(); }
     function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
@@ -205,12 +223,14 @@
       M.loadIndex().then(function (list) {
         entry = list.filter(function (q) { return q.id === quizId; })[0];
         if (!entry) throw new Error('This quiz could not be found. It may have been removed.');
-        if (entry.own) { location.replace(entry.file); return new Promise(function () { }); }
+        if (entry.own) { buildOwnStart(); return null; }
         return fetch(entry.file + '?t=' + Date.now(), { cache: 'no-store' });
       }).then(function (r) {
+        if (r === null) return null;
         if (!r.ok) throw new Error('The quiz file could not be loaded (error ' + r.status + ').');
         return r.text();
       }).then(function (txt) {
+        if (txt === null) return;
         quiz = M.parseQuiz(txt);
         if (entry.title) quiz.title = entry.title;
         if (Number(entry.duration) > 0) quiz.durationMinutes = Number(entry.duration);
@@ -222,9 +242,30 @@
       }).catch(function (e) { fail(e.message); });
     }
 
+    function fillClassSelect() {
+      var cls = (CFG.classes && CFG.classes.length) ? CFG.classes : ['IX', 'X', 'XI', 'XII'];
+      $('f-class').innerHTML = '<option value="">Select</option>' + cls.map(function (c) {
+        return '<option value="' + esc(c) + '"' + (c === entry['class'] ? ' selected' : '') + '>Class ' + esc(c) + '</option>';
+      }).join('');
+    }
+    function chipsHtml() {
+      return '<li class="chip">Class ' + esc(entry['class']) + '</li><li class="chip">' + esc(entry.subject) + '</li><li class="chip">' + esc(entry.chapter) + '</li>';
+    }
+    /* Teacher's own quiz page: collect details here, then open the page */
+    function buildOwnStart() {
+      document.title = entry.title + ' – Online MCQ Portal';
+      $('s-title').textContent = entry.title;
+      $('s-chips').innerHTML = chipsHtml();
+      $('s-portal-info').hidden = true; $('resume-box').hidden = true;
+      $('agree-text').textContent = 'I am ready to begin. The quiz and its timer start as soon as I click Start.';
+      fillClassSelect();
+      show('start'); $('s-title').focus();
+    }
+
     function buildStart(saved) {
+      fillClassSelect();
       $('s-title').textContent = quiz.title;
-      $('s-chips').innerHTML = '<li class="chip">Class ' + esc(entry['class']) + '</li><li class="chip">' + esc(entry.subject) + '</li><li class="chip">' + esc(entry.chapter) + '</li>';
+      $('s-chips').innerHTML = chipsHtml();
       var items = [
         'This quiz has <strong>' + Q.length + ' questions</strong> and a total of <strong>' + quiz.totalMarks + ' marks</strong>.',
         'You have <strong>' + M.fmtDuration(quiz.durationMinutes * 60) + '</strong>. The timer at the top shows the time left. When it reaches zero, your quiz is submitted automatically.',
@@ -251,14 +292,30 @@
 
     $('start-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var name = $('f-name').value.trim(), ok = true;
-      $('name-err').hidden = !!name; $('agree-err').hidden = $('f-agree').checked;
-      if (!name) { ok = false; $('f-name').focus(); }
-      else if (!$('f-agree').checked) { ok = false; $('f-agree').focus(); }
-      if (!ok) return;
+      var v = {
+        name: $('f-name').value.replace(/\s+/g, ' ').trim(), cls: $('f-class').value,
+        section: $('f-section').value.trim().toUpperCase(), roll: $('f-roll').value.trim()
+      };
+      var checks = [['f-name', 'name-err', v.name], ['f-class', 'class-err', v.cls], ['f-section', 'section-err', v.section], ['f-roll', 'roll-err', v.roll], ['f-agree', 'agree-err', $('f-agree').checked]];
+      var first = null;
+      checks.forEach(function (c) {
+        $(c[1]).hidden = !!c[2]; $(c[0]).setAttribute('aria-invalid', c[2] ? 'false' : 'true');
+        if (!c[2] && !first) first = c[0];
+      });
+      if (first) { $(first).focus(); return; }
+      if (entry.own) {
+        try {
+          sessionStorage.setItem('mcq:student', JSON.stringify({
+            quizId: entry.id, name: v.name, cls: v.cls, section: v.section, roll: v.roll,
+            quizTitle: entry.title, quizClass: entry['class'], subject: entry.subject, chapter: entry.chapter, at: Date.now()
+          }));
+        } catch (e) { }
+        location.href = entry.file;
+        return;
+      }
       var now = Date.now(), n = Q.length;
       state = {
-        n: n, student: { name: name, roll: $('f-roll').value.trim() },
+        n: n, student: v,
         startedAt: now, endsAt: now + quiz.durationMinutes * 60000,
         answers: Array(n).fill(null), marked: Array(n).fill(false), visited: Array(n).fill(false),
         cur: 0, done: false, sent: false
@@ -286,7 +343,7 @@
     function startExam() {
       $('e-title').textContent = quiz.title;
       $('e-sub').textContent = 'Class ' + entry['class'] + ' · ' + entry.subject + ' · ' + entry.chapter;
-      $('cand-name').textContent = state.student.name + (state.student.roll ? ' (' + state.student.roll + ')' : '');
+      $('cand-name').textContent = state.student.name + ' · ' + who(state.student);
       $('pal-grid').innerHTML = Q.map(function (_, i) {
         return '<button type="button" role="listitem" class="pal" data-i="' + i + '">' + (i + 1) + '</button>';
       }).join('');
@@ -459,8 +516,8 @@
         '<li class="stat bad"><span class="v">' + r.wrong + '</span>Wrong</li>' +
         '<li class="stat"><span class="v">' + r.un + '</span>Not attempted</li>' +
         '<li class="stat"><span class="v">' + M.fmtDuration(r.taken) + '</span>Time taken</li></ul>';
-      html += '<p class="muted"><strong>Name:</strong> ' + esc(s.name) + (s.roll ? ' · <strong>Roll no.:</strong> ' + esc(s.roll) : '') +
-        ' · <strong>Class ' + esc(entry['class']) + '</strong> · ' + esc(entry.subject) + ' · ' + esc(entry.chapter) + '</p>';
+      html += '<p class="muted"><strong>Name:</strong> ' + esc(s.name) + ' · <strong>' + esc(who(s)) + '</strong>' +
+        ' · Quiz: Class ' + esc(entry['class']) + ' · ' + esc(entry.subject) + ' · ' + esc(entry.chapter) + '</p>';
       html += '<div class="toolbar no-print">' +
         '<button type="button" class="btn success" id="r-pdf">⬇ Download result (PDF)</button>' +
         '<button type="button" class="btn ghost" id="r-print">Print</button>' +
@@ -523,9 +580,9 @@
       var payload = {
         time: new Date().toISOString(), quizId: quizId, quizTitle: quiz.title,
         'class': entry['class'], subject: entry.subject, chapter: entry.chapter,
-        name: state.student.name, roll: state.student.roll,
-        score: r.score, total: r.total, percent: r.pct,
-        correct: r.correct, wrong: r.wrong, unattempted: r.un, timeTakenSec: r.taken,
+        name: state.student.name, studentClass: state.student.cls || '', section: state.student.section || '', roll: state.student.roll,
+        quizClass: entry['class'], score: r.score, total: r.total, percent: r.pct,
+        correct: r.correct, wrong: r.wrong, unattempted: r.un, timeTaken: M.fmtClock(r.taken), timeTakenSec: r.taken,
         answers: r.rows.map(function (x) { return (x.i + 1) + ':' + (x.sel === null ? '-' : LETTERS[x.sel]); }).join(' ')
       };
       fetch(CFG.resultsEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
@@ -607,7 +664,7 @@
         page.drawText('Online MCQ Portal - Result Report', { x: ML, y: PH - 38, size: 19, font: bold, color: rgb(1, 1, 1) });
         page.drawText(wrap(plain(quiz.title), reg, 11, CW)[0], { x: ML, y: PH - 62, size: 11, font: reg, color: rgb(1, 1, 1) });
         y = PH - 86 - 24;
-        write('Student: ' + plain(state.student.name) + (state.student.roll ? '     Roll no.: ' + plain(state.student.roll) : ''), { font: bold, size: 12 }); y -= 2;
+        write('Student: ' + plain(state.student.name) + '     ' + plain(who(state.student)), { font: bold, size: 12 }); y -= 2;
         write('Class ' + plain(entry['class']) + '   |   ' + plain(entry.subject) + '   |   ' + plain(entry.chapter));
         write('Date: ' + new Date(state.submittedAt || Date.now()).toLocaleString() + '     Time taken: ' + M.fmtDuration(r.taken));
         y -= 6; rule(); y -= 10;

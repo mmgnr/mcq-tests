@@ -104,6 +104,30 @@
         </table>
       </div>
     </section>
+
+    <!-- 4. Results -->
+    <section class="card" id="r-card" aria-labelledby="r-title" hidden>
+      <h2 id="r-title">4. Student results (Google Sheet)</h2>
+      <p class="muted">Every student's result (name, class, section, roll number and score) is saved as a new row in your own Google Sheet.</p>
+      <div id="r-state" class="msg info" role="status"></div>
+      <form id="r-form" novalidate>
+        <div class="field">
+          <label for="r-endpoint">Web app URL from Google Apps Script</label>
+          <input type="url" id="r-endpoint" placeholder="https://script.google.com/macros/s/.../exec" aria-describedby="r-endpoint-h">
+          <p class="hint" id="r-endpoint-h">Paste the link you copied after clicking Deploy in Apps Script. It ends with /exec.</p>
+        </div>
+        <div class="field">
+          <label for="r-sheet">Link to your results sheet (optional)</label>
+          <input type="url" id="r-sheet" placeholder="https://docs.google.com/spreadsheets/d/..." aria-describedby="r-sheet-h">
+          <p class="hint" id="r-sheet-h">Only used for the "Open results sheet" button on this page. Students never see it.</p>
+        </div>
+        <div id="r-err" class="msg err" role="alert" hidden></div>
+        <button type="submit" class="btn success" id="r-save">Save settings</button>
+        <button type="button" class="btn ghost" id="r-test">Send a test result</button>
+        <a class="btn ghost" id="r-open" href="#" target="_blank" rel="noopener" hidden>Open results sheet<span class="sr-only"> (opens in a new tab)</span></a>
+      </form>
+      <div id="r-status" class="msg info" role="status" hidden></div>
+    </section>
   </main>
 
   <dialog id="dlg-del" aria-labelledby="dlg-del-title">
@@ -219,7 +243,7 @@
       }).then(function (cur) {
         index = cur.data.quizzes;
         msg($('c-status'), 'Connected to ' + T.owner + '/' + T.repo + '. You can upload quizzes below.', 'ok');
-        $('up-card').hidden = false; $('m-card').hidden = false; $('btn-forget').hidden = false;
+        $('up-card').hidden = false; $('m-card').hidden = false; $('r-card').hidden = false; $('btn-forget').hidden = false;
         refreshLists();
       }).catch(function (e) { T = null; msg($('c-status'), e.message, 'err'); })
         .then(function () { $('btn-connect').disabled = false; });
@@ -227,7 +251,7 @@
     $('btn-forget').addEventListener('click', function () {
       try { localStorage.removeItem(STORE); } catch (e) { }
       T = null; $('g-token').value = ''; $('g-remember').checked = false;
-      $('up-card').hidden = true; $('m-card').hidden = true; $('btn-forget').hidden = true;
+      $('up-card').hidden = true; $('m-card').hidden = true; $('r-card').hidden = true; $('btn-forget').hidden = true;
       msg($('c-status'), 'Disconnected. The token was removed from this browser.', 'info');
     });
 
@@ -264,13 +288,17 @@
             var tm = fileText.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
             var tdiv = document.createElement('div'); tdiv.innerHTML = tm ? tm[1] : '';
             parsed = { own: true };
-            $('u-summary').textContent = 'Your own quiz page. It will open for students exactly as you made it, using its own timer, buttons and result screen.';
+            var readable = /id=["']res-score-big["']/i.test(fileText) || /reportResult\s*\(/.test(fileText);
+            $('u-summary').textContent = 'Your own quiz page. Students fill in their name, class, section and roll number, then the page opens exactly as you made it. ' +
+              (readable ? 'Their results will be saved to your results sheet.' : 'Note: the result screen of this page is not recognised, so scores may not reach your results sheet.');
+            $('u-summary').className = 'msg ' + (readable ? 'ok' : 'warn');
             $('u-title-in').value = (tdiv.textContent || '').trim().slice(0, 120) || f.name.replace(/\.html?$/i, '');
             $('u-dur').value = ''; $('u-q-wrap').hidden = false;
             $('u-preview').hidden = false; $('btn-upload').disabled = false;
             return;
           }
           parsed = M.parseQuiz(fileText);
+          $('u-summary').className = 'msg ok';
           $('u-summary').textContent = 'File checked: ' + parsed.questions.length + ' questions, ' + parsed.totalMarks + ' marks' +
             (parsed.negativeMarks ? ', negative marking −' + parsed.negativeMarks : ', no negative marking') + '.';
           $('u-title-in').value = parsed.title; $('u-dur').value = parsed.durationMinutes;
@@ -305,7 +333,7 @@
       if (own) entry.own = true;
       $('btn-upload').disabled = true;
       msg($('u-status'), 'Uploading quiz file…', 'info');
-      putFile(file, fileText, 'Add quiz: ' + title).then(function () {
+      putFile(file, own ? addHook(fileText, id) : fileText, 'Add quiz: ' + title).then(function () {
         msg($('u-status'), 'Updating the quiz list…', 'info');
         return updateIndex(function (d) { d.quizzes.push(entry); }, 'Add to quiz list: ' + title);
       }).then(function (d) {
@@ -317,13 +345,66 @@
       });
     });
 
+    /* Adds the portal's result add-on to a teacher's own quiz page */
+    function addHook(html, id) {
+      html = html.replace(/<script[^>]*data-mcq-hook[^>]*>\s*<\/script>\s*/gi, '');
+      var tag = '<scr' + 'ipt src="../config.js" data-mcq-hook><\/script>\n<scr' + 'ipt src="../result-hook.js" data-mcq-hook data-quiz-id="' + esc(id) + '"><\/script>\n';
+      var at = html.search(/<\/body>(?![\s\S]*<\/body>)/i);
+      return at >= 0 ? html.slice(0, at) + tag + html.slice(at) : html + '\n' + tag;
+    }
+
+    /* ---------- 4. results sheet ---------- */
+    var RES = { endpoint: CFG.resultsEndpoint || '', sheet: CFG.resultsSheetUrl || '' };
+    function showResState() {
+      $('r-endpoint').value = RES.endpoint; $('r-sheet').value = RES.sheet;
+      $('r-open').hidden = !RES.sheet; $('r-open').href = RES.sheet || '#';
+      $('r-test').disabled = !RES.endpoint;
+      if (RES.endpoint) msg($('r-state'), 'Results are being saved to your Google Sheet.', 'ok');
+      else msg($('r-state'), 'Not set up yet: student results are not being saved. Follow the setup guide, then paste the web app URL below.', 'warn');
+    }
+    showResState();
+    function configText(c) {
+      return '/* ------------------------------------------------------------------\n' +
+        '   Online MCQ Portal - settings (written by the Admin page)\n' +
+        '------------------------------------------------------------------- */\n' +
+        'window.PORTAL_CONFIG = ' + JSON.stringify(c, null, 2) + ';\n';
+    }
+    $('r-form').addEventListener('input', function () { msg($('r-err'), ''); });
+    $('r-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var ep = $('r-endpoint').value.trim(), sh = $('r-sheet').value.trim();
+      if (ep && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec(\?.*)?$/.test(ep)) {
+        $('r-endpoint').focus(); return msg($('r-err'), 'This does not look like an Apps Script web app URL. It should start with https://script.google.com/ and end with /exec.', 'err');
+      }
+      if (sh && !/^https:\/\//.test(sh)) { $('r-sheet').focus(); return msg($('r-err'), 'The sheet link should start with https://', 'err'); }
+      var c = JSON.parse(JSON.stringify(CFG)); c.resultsEndpoint = ep; c.resultsSheetUrl = sh;
+      $('r-save').disabled = true; msg($('r-status'), 'Saving settings…', 'info');
+      getFile('config.js').then(function (f) {
+        return putFile('config.js', configText(c), 'Update results settings', f && f.sha);
+      }).then(function () {
+        CFG.resultsEndpoint = ep; CFG.resultsSheetUrl = sh; RES = { endpoint: ep, sheet: sh }; showResState();
+        msg($('r-status'), 'Saved. Students\' results will start arriving in about 1 to 2 minutes (GitHub needs a moment to publish).', 'ok');
+      }).catch(function (e) { msg($('r-status'), 'Could not save: ' + e.message, 'err'); })
+        .then(function () { $('r-save').disabled = false; });
+    });
+    $('r-test').addEventListener('click', function () {
+      var ep = RES.endpoint; if (!ep) return;
+      msg($('r-status'), 'Sending a test result…', 'info');
+      fetch(ep, {
+        method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ time: new Date().toISOString(), name: 'TEST - please delete', studentClass: 'X', section: 'A', roll: '0', quizTitle: 'Test from admin page', score: 0, total: 0, percent: 0, correct: 0, wrong: 0, unattempted: 0, timeTaken: '00:00', attempt: 1, quizId: 'test' })
+      }).then(function () {
+        msg($('r-status'), 'Test sent. Open your Google Sheet: a row named "TEST - please delete" should appear within a few seconds. If it does not, check the setup guide (step "Deploy").', 'ok');
+      }).catch(function () { msg($('r-status'), 'The test could not be sent. Check your internet connection and the web app URL.', 'err'); });
+    });
+
     /* ---------- 3. manage ---------- */
     function renderManage() {
       var rows = index.slice().sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
       $('m-empty').hidden = rows.length > 0; $('m-table').hidden = rows.length === 0;
       $('m-body').innerHTML = rows.map(function (q) {
         return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q['class']) + '</td><td>' + esc(q.subject) + '</td><td>' + esc(q.chapter) + '</td><td>' + esc(q.questions || '–') + '</td><td>' + esc(q.duration || '–') + '</td>' +
-          '<td><a class="btn ghost small" href="' + (q.own ? esc(q.file) : 'quiz.html?id=' + encodeURIComponent(q.id)) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
+          '<td><a class="btn ghost small" href="quiz.html?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
           '<button type="button" class="btn danger small" data-del="' + esc(q.id) + '">Delete<span class="sr-only"> ' + esc(q.title) + '</span></button></td></tr>';
       }).join('');
     }

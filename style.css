@@ -129,6 +129,7 @@ select:disabled, input:disabled { background: #eceff4; color: #4a5160; border-co
 .msg.info { background: var(--primary-soft); border-color: var(--primary); color: #0a2a63; }
 .msg.ok { background: var(--ok-soft); border-color: var(--ok); color: #0b4725; }
 .msg.err { background: var(--bad-soft); border-color: var(--bad); color: #7a1609; }
+.msg.warn { background: #fff4e0; border-color: #a15c00; color: #5a3200; }
 
 /* ---------- Home page ---------- */
 .hero { background: linear-gradient(135deg, var(--navy), var(--primary)); color: #fff; }
@@ -288,3 +289,7 @@ table.data th { background: #eef1f6; }
   .rv { break-inside: avoid; box-shadow: none; }
   .score-hero { background: #fff; color: #000; border: 2px solid #000; }
 }
+
+/* Field error text (student details form) */
+.field-err { color: var(--bad); font-weight: 700; }
+[aria-invalid="true"] { border-color: var(--bad) !important; }

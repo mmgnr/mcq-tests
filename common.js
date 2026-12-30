@@ -49,6 +49,20 @@
   }
 
   /* 65 -> "1 min 5 sec" style text and clock text */
+  /* Results that could not be sent (no internet) are kept on the device
+     by result-hook.js and sent again the next time the site is opened. */
+  function flushOutbox() {
+    var ep = (window.PORTAL_CONFIG || {}).resultsEndpoint, a;
+    if (!ep) return;
+    try { a = JSON.parse(localStorage.getItem('mcq:outbox')) || []; } catch (e) { return; }
+    if (!a.length) return;
+    try { localStorage.setItem('mcq:outbox', '[]'); } catch (e) { return; }
+    a.forEach(function (p) {
+      fetch(ep, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
+        .catch(function () { var b; try { b = JSON.parse(localStorage.getItem('mcq:outbox')) || []; b.push(p); localStorage.setItem('mcq:outbox', JSON.stringify(b)); } catch (e) { } });
+    });
+  }
+
   function fmtClock(sec) {
     sec = Math.max(0, Math.round(sec));
     var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -114,6 +128,7 @@
 
   window.MCQ = {
     CFG: CFG, esc: esc, sanitize: sanitize, toText: toText, slug: slug,
+    flushOutbox: flushOutbox,
     fmtClock: fmtClock, fmtDuration: fmtDuration, round2: round2,
     parseQuiz: parseQuiz, loadIndex: loadIndex
   };
