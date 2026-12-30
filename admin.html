@@ -74,14 +74,16 @@
           </div>
         </div>
         <div class="field">
-          <label for="u-file">Quiz file (.html made from the quiz template)</label>
-          <input type="file" id="u-file" accept=".html,.htm,text/html">
+          <label for="u-file">Quiz file (.html)</label>
+          <p class="hint" id="u-file-hint">Choose your own quiz page. Students will see it exactly as you made it.</p>
+          <input type="file" id="u-file" accept=".html,.htm,text/html" aria-describedby="u-file-hint">
         </div>
         <div id="u-preview" hidden>
           <div class="msg ok" id="u-summary" role="status"></div>
           <div class="grid-2">
             <div class="field"><label for="u-title-in">Quiz title shown to students</label><input type="text" id="u-title-in" maxlength="120"></div>
             <div class="field"><label for="u-dur">Time allowed (minutes)</label><input type="number" id="u-dur" min="1" max="300"></div>
+            <div class="field" id="u-q-wrap" hidden><label for="u-q">Number of questions (optional)</label><input type="number" id="u-q" min="1" max="500"></div>
           </div>
         </div>
         <div id="u-err" class="msg err" role="alert" hidden></div>
@@ -121,7 +123,7 @@
     var M = window.MCQ, CFG = M.CFG, esc = M.esc;
     var $ = function (id) { return document.getElementById(id); };
     var T = null;            /* connection: owner, repo, branch, token */
-    var parsed = null;       /* quiz read from the chosen file */
+    var parsed = null; var own = false;       /* quiz read from the chosen file */
     var fileText = '';
     var index = [];          /* quizzes currently in the repo */
     var STORE = 'mcq-admin-v1';
@@ -255,7 +257,20 @@
       var rd = new FileReader();
       rd.onload = function () {
         try {
-          fileText = String(rd.result); parsed = M.parseQuiz(fileText);
+          fileText = String(rd.result); own = false; $('u-q-wrap').hidden = true; $('u-q').value = '';
+          if (!/<script[^>]+id=["']quiz-data["']/i.test(fileText)) {
+            if (!/<(html|body|head)[\s>]/i.test(fileText)) throw new Error('This does not look like a web page (.html) file.');
+            own = true;
+            var tm = fileText.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+            var tdiv = document.createElement('div'); tdiv.innerHTML = tm ? tm[1] : '';
+            parsed = { own: true };
+            $('u-summary').textContent = 'Your own quiz page. It will open for students exactly as you made it, using its own timer, buttons and result screen.';
+            $('u-title-in').value = (tdiv.textContent || '').trim().slice(0, 120) || f.name.replace(/\.html?$/i, '');
+            $('u-dur').value = ''; $('u-q-wrap').hidden = false;
+            $('u-preview').hidden = false; $('btn-upload').disabled = false;
+            return;
+          }
+          parsed = M.parseQuiz(fileText);
           $('u-summary').textContent = 'File checked: ' + parsed.questions.length + ' questions, ' + parsed.totalMarks + ' marks' +
             (parsed.negativeMarks ? ', negative marking −' + parsed.negativeMarks : ', no negative marking') + '.';
           $('u-title-in').value = parsed.title; $('u-dur').value = parsed.durationMinutes;
@@ -276,16 +291,18 @@
       if (!chap) { $('u-chapter').focus(); return msg($('u-err'), 'Please enter the chapter.', 'err'); }
       if (!parsed) return msg($('u-err'), 'Please choose a valid quiz file.', 'err');
       if (!title) { $('u-title-in').focus(); return msg($('u-err'), 'Please enter a quiz title.', 'err'); }
-      if (!(dur >= 1)) { $('u-dur').focus(); return msg($('u-err'), 'Please enter the time allowed in minutes.', 'err'); }
+      if (!own && !(dur >= 1)) { $('u-dur').focus(); return msg($('u-err'), 'Please enter the time allowed in minutes.', 'err'); }
       msg($('u-err'), '');
 
       var id = cls.toLowerCase() + '-' + M.slug(sub) + '-' + M.slug(chap) + '-' + Date.now().toString(36);
       var file = 'quizzes/' + id + '.html';
       var entry = {
         id: id, title: title, 'class': cls, subject: sub, chapter: chap, file: file,
-        questions: parsed.questions.length, duration: dur, marks: parsed.totalMarks,
+        questions: own ? (Number($('u-q').value) || null) : parsed.questions.length,
+        duration: dur >= 1 ? dur : null, marks: own ? null : parsed.totalMarks,
         added: new Date().toISOString().slice(0, 10)
       };
+      if (own) entry.own = true;
       $('btn-upload').disabled = true;
       msg($('u-status'), 'Uploading quiz file…', 'info');
       putFile(file, fileText, 'Add quiz: ' + title).then(function () {
@@ -305,8 +322,8 @@
       var rows = index.slice().sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
       $('m-empty').hidden = rows.length > 0; $('m-table').hidden = rows.length === 0;
       $('m-body').innerHTML = rows.map(function (q) {
-        return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q['class']) + '</td><td>' + esc(q.subject) + '</td><td>' + esc(q.chapter) + '</td><td>' + esc(q.questions) + '</td><td>' + esc(q.duration) + '</td>' +
-          '<td><a class="btn ghost small" href="quiz.html?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
+        return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q['class']) + '</td><td>' + esc(q.subject) + '</td><td>' + esc(q.chapter) + '</td><td>' + esc(q.questions || '–') + '</td><td>' + esc(q.duration || '–') + '</td>' +
+          '<td><a class="btn ghost small" href="' + (q.own ? esc(q.file) : 'quiz.html?id=' + encodeURIComponent(q.id)) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
           '<button type="button" class="btn danger small" data-del="' + esc(q.id) + '">Delete<span class="sr-only"> ' + esc(q.title) + '</span></button></td></tr>';
       }).join('');
     }

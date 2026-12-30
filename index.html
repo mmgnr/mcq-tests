@@ -130,8 +130,9 @@
           '<ul class="chips"><li class="chip">Class ' + esc(q['class']) + '</li><li class="chip">' + esc(q.subject) + '</li></ul>' +
           '<h3>' + esc(q.title) + '</h3>' +
           '<p class="muted" style="margin:0">Chapter: ' + esc(q.chapter) + '</p>' +
-          '<ul class="stats"><li>' + esc(q.questions) + ' questions</li><li>' + esc(q.duration) + ' min</li><li>' + esc(q.marks) + ' marks</li></ul>' +
-          '<a class="btn" href="quiz.html?id=' + encodeURIComponent(q.id) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
+          (function () { var st = []; if (q.questions) st.push(esc(q.questions) + ' questions'); if (q.duration) st.push(esc(q.duration) + ' min'); if (q.marks) st.push(esc(q.marks) + ' marks');
+            return st.length ? '<ul class="stats"><li>' + st.join('</li><li>') + '</li></ul>' : ''; })() +
+          '<a class="btn" href="' + (q.own ? esc(q.file) : 'quiz.html?id=' + encodeURIComponent(q.id)) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
           '</article></li>';
       }).join('') : '<li class="card empty" style="grid-column:1/-1">Try a different class, subject or chapter. New quizzes are added regularly.</li>';
     }

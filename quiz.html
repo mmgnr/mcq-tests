@@ -205,6 +205,7 @@
       M.loadIndex().then(function (list) {
         entry = list.filter(function (q) { return q.id === quizId; })[0];
         if (!entry) throw new Error('This quiz could not be found. It may have been removed.');
+        if (entry.own) { location.replace(entry.file); return new Promise(function () { }); }
         return fetch(entry.file + '?t=' + Date.now(), { cache: 'no-store' });
       }).then(function (r) {
         if (!r.ok) throw new Error('The quiz file could not be loaded (error ' + r.status + ').');
