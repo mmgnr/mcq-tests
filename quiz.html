@@ -6,7 +6,8 @@
   <title>Test – KPSI Online Test Portal</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b1f44">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
@@ -57,9 +58,21 @@
           <ul class="info-grid" id="s-info"></ul>
           <div class="cand-card"><span class="avatar" id="c-avatar" aria-hidden="true"></span><div><strong id="c-name"></strong><div class="muted small" id="c-sub"></div></div></div>
           <div id="resume-box" class="alert info" hidden>
-            <p style="margin:0 0 10px"><strong>You have this test in progress.</strong> The timer kept running while you were away.</p>
+            <p style="margin:0 0 10px" id="resume-text"><strong>You have this test in progress.</strong> The timer kept running while you were away.</p>
             <button type="button" class="btn btn-sm" id="btn-resume">Resume test</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-discard">Discard and start again</button>
+          </div>
+          <div class="proctor-note">
+            <div class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div>
+              <strong>This is a proctored test</strong>
+              <ul>
+                <li>The test opens in <strong>full screen</strong>. Stay on the test until you submit.</li>
+                <li>The <strong>timer cannot be paused or stopped</strong>. It keeps running even if you leave.</li>
+                <li>Switching to another tab or app, minimising the window or leaving full screen (for example by pressing <kbd>Esc</kbd>) gives you a <strong>warning</strong>.</li>
+                <li>You get <strong>3 warnings</strong>. If you leave the test again after the 3rd warning, your test is <strong>submitted automatically</strong>.</li>
+              </ul>
+            </div>
           </div>
           <h2 style="font-size:1.15rem">Instructions</h2>
           <ul class="instructions" id="s-instr"></ul>
@@ -89,12 +102,15 @@
     <!-- Player for the teacher's own quiz page -->
     <section id="v-player" hidden>
       <div class="player-bar">
-        <span class="brand" aria-hidden="true"><svg class="logo" viewBox="0 0 48 48"><path d="M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6L24 2.5z" fill="#0b1f44" stroke="#e5a823" stroke-width="2.4"/><path d="M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1V21.2z" fill="#fff"/></svg></span>
+        <span class="brand" aria-hidden="true"><img class="logo" src="assets/logo.png" width="98" height="106" alt=""></span>
         <div class="pb-title" id="pb-title"></div>
         <span class="preview-flag" id="pb-preview" hidden>PREVIEW</span>
         <span class="pb-who" id="pb-who"></span>
+        <span class="warn-chip" id="pb-warn" hidden></span>
+        <div class="timer pb-timer" id="pb-timer" role="timer" aria-label="Time left" hidden><span class="timer-label">Time left</span><span class="timer-val" id="pb-timer-val">00:00</span></div>
         <button type="button" class="btn btn-light" id="pb-exit">Exit test</button>
       </div>
+      <div class="player-ended" id="player-ended" hidden><div class="card center"><h2 id="pe-title">Your test has been submitted</h2><p class="muted" id="pe-text"></p><a class="btn" id="pe-link" href="dashboard.html#results">Go to my dashboard</a></div></div>
       <iframe id="player-frame" title="Test" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="fullscreen; clipboard-write"></iframe>
     </section>
 
@@ -108,6 +124,7 @@
               <button type="button" id="fs-minus" aria-label="Decrease text size">A−</button>
               <button type="button" id="fs-plus" aria-label="Increase text size">A+</button>
             </div>
+            <span class="warn-chip" id="e-warn" hidden></span>
             <div class="timer" id="timer" role="timer" aria-label="Time left"><span class="timer-label">Time left</span><span class="timer-val" id="timer-val">00:00</span></div>
             <button type="button" class="btn btn-light mobile-only" id="pal-open" aria-expanded="false" aria-controls="palette">Questions</button>
           </div>
@@ -167,8 +184,22 @@
   </dialog>
   <dialog id="dlg-time" aria-labelledby="dlg-time-title">
     <div class="dlg-head"><h2 id="dlg-time-title">Time is up</h2></div>
-    <div class="dlg-body"><p class="mb-0">Your answers have been submitted automatically.</p></div>
+    <div class="dlg-body"><p class="mb-0" id="dlg-time-text">Your answers have been submitted automatically.</p></div>
     <div class="dlg-actions"><button type="button" class="btn" id="dlg-time-ok">See my result</button></div>
+  </dialog>
+  <dialog id="dlg-warn" class="warn-dlg" aria-labelledby="warn-title" aria-describedby="warn-why">
+    <div class="warn-top">
+      <div class="warn-ic" aria-hidden="true">!</div>
+      <p class="warn-step" id="warn-step">Warning 1 of 3</p>
+      <h2 id="warn-title">You left the test</h2>
+    </div>
+    <div class="dlg-body">
+      <p id="warn-why" class="warn-why"></p>
+      <ol class="warn-dots" id="warn-dots" aria-hidden="true"></ol>
+      <p class="alert warn" id="warn-next"></p>
+      <p class="small muted mb-0">⏱ The timer has <strong>not</strong> stopped. Go back to your test now.</p>
+    </div>
+    <div class="dlg-actions"><button type="button" class="btn btn-success btn-lg" id="warn-back">Go back to the test in full screen</button></div>
   </dialog>
   <dialog id="dlg-exit" aria-labelledby="dlg-exit-title">
     <div class="dlg-head"><h2 id="dlg-exit-title">Leave this test?</h2></div>
@@ -189,6 +220,106 @@
     const LETTERS = 'ABCDEF';
     let S, entry, html = '', quiz, Q, state = null, timerH = null, lastSec = -1, announced = {}, preview = false, KEY = '';
     let savedCount = 0;
+    let HKEY = '', htmlState = null, htmlDone = false, forced = '', forceT = null, pbTimerH = null, pbLast = -1, gotResult = false, resultBusy = false;
+
+    /* ================= PROCTORING (used by both kinds of test) =================
+       - the test runs in full screen
+       - leaving it (other tab, other app, minimising, leaving full screen) is a violation
+       - violations 1..3 show warning 1..3; the next one submits the test automatically
+       - the count is kept with the attempt, so reloading the page does not reset it */
+    const MAX_WARN = 3;
+    const PR = { on: false, warnings: 0, log: [], last: 0, modal: false, grace: 0, save: null, submit: null, refocus: null };
+    const WHY = {
+      hidden: { short: 'switched tab / minimised', text: 'You switched to another tab or minimised the test window.' },
+      fs: { short: 'left full screen', text: 'You left full screen mode.' },
+      blur: { short: 'switched to another window', text: 'You switched to another window or app.' }
+    };
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    function enterFs() {
+      const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!f || fsEl()) return Promise.resolve();
+      try { return Promise.resolve(f.call(el, { navigationUI: 'hide' })).catch(() => { }); } catch (e) { return Promise.resolve(); }
+    }
+    function exitFs() {
+      const f = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fsEl() && f) { try { Promise.resolve(f.call(document)).catch(() => { }); } catch (e) { } }
+    }
+    function proctorStart(o) {
+      Object.assign(PR, { on: true, warnings: o.warnings || 0, log: o.log || [], save: o.save, submit: o.submit, refocus: o.refocus, last: 0, modal: false, fsFails: 0, grace: Date.now() + 1500 });
+      showWarnCount();
+      enterFs().then(() => { if (PR.on && fsOK() && !fsEl()) showGate(); });
+    }
+    function proctorStop() { PR.on = false; if ($('dlg-warn').open) $('dlg-warn').close(); }
+    function violation(why) {
+      const now = Date.now();
+      if (!PR.on || now < PR.grace || now - PR.last < 2500) return;   // one alt-tab fires several events: count it once
+      PR.last = now; PR.warnings++;
+      PR.log.push(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + why.short);
+      if (PR.save) PR.save();
+      showWarnCount();
+      if (PR.warnings > MAX_WARN) { const submit = PR.submit; proctorStop(); if (submit) submit('proctor'); return; }
+      showWarn(why.text);
+    }
+    function showWarnCount() {
+      const n = Math.min(PR.warnings, MAX_WARN);
+      ['pb-warn', 'e-warn'].forEach((id) => {
+        const el = $(id); el.hidden = !n;
+        el.textContent = '⚠ Warnings ' + n + '/' + MAX_WARN;
+        el.classList.toggle('final', n >= MAX_WARN);
+      });
+    }
+    function showWarn(text) {
+      const n = PR.warnings, final = n >= MAX_WARN, d = $('dlg-warn');
+      d.classList.remove('gate'); d.classList.toggle('final', final);
+      $('warn-step').textContent = final ? 'Final warning · ' + n + ' of ' + MAX_WARN : 'Warning ' + n + ' of ' + MAX_WARN;
+      $('warn-title').textContent = 'You left the test';
+      $('warn-why').textContent = text;
+      $('warn-dots').innerHTML = Array.from({ length: MAX_WARN }, (_, i) => '<li class="' + (i < n ? 'on' : '') + '">' + (i + 1) + '</li>').join('');
+      $('warn-next').hidden = false;
+      $('warn-next').innerHTML = final
+        ? '<strong>This is your last warning.</strong> If you leave the test again, it will be submitted automatically.'
+        : 'You have <strong>' + (MAX_WARN - n) + ' warning' + (MAX_WARN - n === 1 ? '' : 's') + ' left</strong>. After ' + MAX_WARN + ' warnings, leaving the test again submits it automatically.';
+      $('warn-back').textContent = fsOK() ? 'Go back to the test in full screen' : 'Go back to the test';
+      if (!d.open) d.showModal();
+      $('warn-back').focus();
+    }
+    function showGate() {
+      const d = $('dlg-warn');
+      d.classList.add('gate'); d.classList.remove('final');
+      $('warn-step').textContent = 'Full screen needed';
+      $('warn-title').textContent = 'Continue in full screen';
+      $('warn-why').textContent = 'This test must be taken in full screen. Press the button below to continue. The timer is running.';
+      $('warn-dots').innerHTML = ''; $('warn-next').hidden = true;
+      $('warn-back').textContent = 'Continue in full screen';
+      if (!d.open) d.showModal();
+      $('warn-back').focus();
+    }
+    $('warn-back').addEventListener('click', () => {
+      PR.grace = Date.now() + 1200;
+      enterFs().then(() => {
+        /* full screen was refused: keep the box open, but never lock a student out on a browser that cannot do it */
+        if (fsOK() && !fsEl() && ++PR.fsFails < 2) return;
+        $('dlg-warn').close();
+        if (PR.refocus) PR.refocus();
+      });
+    });
+    $('dlg-warn').addEventListener('cancel', (e) => e.preventDefault());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) violation(WHY.hidden); });
+    const onFsChange = () => { if (PR.on && fsOK() && !fsEl()) violation(WHY.fs); };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    /* focus left this page: ignore a click into the test frame and alert boxes; count another window or app */
+    function blurCheck(fromFrame) {
+      setTimeout(() => {
+        if (!PR.on || PR.modal || document.hidden) return;
+        if (!fromFrame && document.activeElement === $('player-frame')) return;
+        if (document.hasFocus()) return;
+        violation(WHY.blur);
+      }, 700);
+    }
+    window.addEventListener('blur', () => blurCheck(false));
+    window.addEventListener('contextmenu', (e) => { if (PR.on) e.preventDefault(); });
 
     function show(name) {
       ['loading', 'error', 'class', 'start', 'player', 'exam', 'result'].forEach((s) => { $('v-' + s).hidden = (s !== name); });
@@ -276,7 +407,7 @@
       if (entry.format === 'template') {
         items = [
           'This test has <strong>' + Q.length + ' questions</strong> and a total of <strong>' + quiz.totalMarks + ' marks</strong>.',
-          'You have <strong>' + fmtDuration(quiz.durationMinutes * 60) + '</strong>. When the timer reaches zero, your test is submitted automatically.',
+          'You have <strong>' + fmtDuration(quiz.durationMinutes * 60) + '</strong>. The timer cannot be paused. When it reaches zero, your test is submitted automatically.',
           quiz.negativeMarks > 0 ? 'Each wrong answer loses <strong>' + quiz.negativeMarks + ' mark(s)</strong>. Unanswered questions score zero.' : 'There is <strong>no negative marking</strong>. Unanswered questions score zero.',
           'Choose an option, then press <strong>Save &amp; Next</strong>. Use <strong>Mark for Review</strong> to come back to a question later.',
           'Do not close or refresh this page during the test. Your answers are kept on this device if the page reloads.'
@@ -285,7 +416,7 @@
       } else {
         items = [
           'The test opens in full screen, exactly as your teacher prepared it.',
-          dur ? 'Time allowed: <strong>' + esc(dur) + ' minutes</strong>. Follow the timer shown inside the test.' : 'Follow the timer and instructions shown inside the test.',
+          Number(dur) > 0 ? 'Time allowed: <strong>' + esc(dur) + ' minutes</strong>, shown at the top right. The timer cannot be paused. When it reaches zero, your test is submitted automatically.' : 'Follow the timer and instructions shown inside the test. The timer cannot be paused.',
           'When you submit, your score is <strong>saved automatically</strong> and shared with your teacher. Wait for the “Result saved” message.',
           'Do not refresh or close the page during the test – your answers would be lost.',
           'Use <strong>Exit test</strong> at the top right only when you have finished.'
@@ -305,75 +436,154 @@
         }
         if (saved && saved.n === Q.length && !saved.done) {
           if (saved.endsAt > Date.now()) {
-            $('resume-box').hidden = false;
-            $('btn-resume').onclick = () => { state = saved; startExam(); };
-            $('btn-discard').onclick = () => { clearSaved(); $('resume-box').hidden = true; };
+            showResume(saved, () => { state = saved; startExam(); }, () => { clearSaved(); $('resume-box').hidden = true; });
           } else { state = saved; finish('timeup', true); return; }
         }
+      } else {
+        HKEY = 'kpsi:html:' + S.user.uid + ':' + quizId + ':' + (entry.version || 1);
+        const hs = loadHtml();
+        if (hs && hs.clock && hs.endsAt > Date.now()) showResume(hs, () => startPlayer(hs), () => { clearHtml(); $('resume-box').hidden = true; });
+        else if (hs) clearHtml();
       }
       show('start'); $('s-title').focus();
+    }
+
+    /* an attempt that is already running can only be resumed (its timer never stops) */
+    let pendingResume = null;
+    function showResume(saved, resume, discard) {
+      const left = Math.max(0, Math.ceil((saved.endsAt - Date.now()) / 1000)), w = Math.min(saved.warnings || 0, MAX_WARN);
+      $('resume-text').innerHTML = '<strong>You have this test in progress.</strong> The timer kept running while you were away: <strong>' + fmtDuration(left) + ' left</strong>.' +
+        (w ? ' Warnings used: <strong>' + w + ' of ' + MAX_WARN + '</strong>.' : '') + (entry.format === 'template' ? '' : ' Answers you gave before leaving could not be kept.');
+      $('resume-box').hidden = false;
+      pendingResume = resume;
+      $('btn-resume').onclick = resume;
+      $('btn-discard').hidden = !preview;        // only an administrator's preview can be thrown away
+      $('btn-discard').onclick = () => { pendingResume = null; $('s-start').textContent = 'Start test'; discard(); };
+      $('s-start').textContent = 'Resume test';
     }
 
     $('s-start').addEventListener('click', () => {
       if (!$('s-agree').checked) { $('agree-err').hidden = false; $('s-agree').focus(); return; }
       $('agree-err').hidden = true;
+      if (pendingResume) return pendingResume();
       if (entry.format === 'template') {
         const now = Date.now(), n = Q.length;
-        state = { n, student: student(), startedAt: now, endsAt: now + quiz.durationMinutes * 60000, answers: Array(n).fill(null), marked: Array(n).fill(false), visited: Array(n).fill(false), cur: 0, done: false, sent: false };
+        state = { n, student: student(), startedAt: now, endsAt: now + quiz.durationMinutes * 60000, answers: Array(n).fill(null), marked: Array(n).fill(false), visited: Array(n).fill(false), cur: 0, done: false, sent: false, warnings: 0, log: [] };
         persist(); startExam();
-      } else startPlayer();
+      } else startPlayer(null);
     });
 
     /* ================= PLAYER: teacher's own HTML ================= */
     let lastMsg = '', lastMsgAt = 0, playerStarted = 0;
-    function startPlayer() {
-      const st = student();
+    function loadHtml() { try { return JSON.parse(localStorage.getItem(HKEY)); } catch (e) { return null; } }
+    function saveHtml() { try { localStorage.setItem(HKEY, JSON.stringify(htmlState)); } catch (e) { } }
+    function clearHtml() { try { localStorage.removeItem(HKEY); } catch (e) { } }
+    const postFrame = (m) => { try { $('player-frame').contentWindow.postMessage(m, '*'); } catch (e) { } };
+    function startPlayer(resume) {
+      const st = student(), now = Date.now(), dur = Number(entry.duration) || 0;
+      htmlState = resume || { startedAt: now, endsAt: dur ? now + dur * 60000 : 0, clock: dur > 0, warnings: 0, log: [] };
+      saveHtml();
+      playerStarted = htmlState.startedAt;
       $('pb-title').innerHTML = esc(entry.title) + '<small>' + esc([entry.subject, entry.chapter].filter(Boolean).join(' · ')) + '</small>';
       $('pb-who').innerHTML = '<b>' + esc(st.name) + '</b>' + (who(st) ? ' · ' + esc(who(st)) : '');
       $('pb-preview').hidden = !preview;
-      playerStarted = Date.now();
-      $('player-frame').srcdoc = prepareQuizHtml(html);
+      const fr = $('player-frame');
+      fr.onload = () => postFrame({ kpsi: 'clock', endsAt: htmlState.clock ? htmlState.endsAt : 0 });
+      fr.srcdoc = prepareQuizHtml(html);
       show('player');
       window.addEventListener('beforeunload', onUnload);
+      if (htmlState.clock) { $('pb-timer').hidden = false; pbTick(); clearInterval(pbTimerH); pbTimerH = setInterval(pbTick, 250); }
+      proctorStart({
+        warnings: htmlState.warnings, log: htmlState.log,
+        save: () => { htmlState.warnings = PR.warnings; htmlState.log = PR.log; saveHtml(); },
+        submit: forceHtml,
+        refocus: () => { try { fr.focus(); } catch (e) { } }
+      });
+    }
+    /* the portal's own clock for teacher-made tests: absolute end time, it cannot be paused */
+    function pbTick() {
+      const left = Math.ceil((htmlState.endsAt - Date.now()) / 1000), total = (Number(entry.duration) || 0) * 60, t = $('pb-timer');
+      if (left <= 0) { $('pb-timer-val').textContent = '00:00'; clearInterval(pbTimerH); forceHtml('timeup'); return; }
+      if (left === pbLast) return;
+      pbLast = left;
+      $('pb-timer-val').textContent = fmtClock(left);
+      t.className = 'timer pb-timer' + (left <= Math.max(60, total * .1) ? ' danger' : (left <= total * .25 ? ' warn' : ''));
+      t.setAttribute('aria-label', 'Time left ' + fmtDuration(left));
+    }
+    /* end the attempt on the portal side: no more warnings, the clock stops, retakes inside the frame are blocked */
+    function endHtmlAttempt() {
+      htmlDone = true; proctorStop(); clearInterval(pbTimerH); clearHtml(); $('pb-timer').hidden = true;
+      postFrame({ kpsi: 'lock' });
+    }
+    function forceHtml(reason) {
+      if (htmlDone) return;
+      forced = reason;
+      endHtmlAttempt();
+      postFrame({ kpsi: 'forceSubmit' });
+      $('dlg-time-title').textContent = reason === 'timeup' ? 'Time is up' : 'Test submitted automatically';
+      $('dlg-time-text').textContent = reason === 'timeup' ? 'Your test has been submitted automatically.' : 'You left the test again after ' + MAX_WARN + ' warnings, so your test has been submitted automatically.';
+      $('dlg-time-ok').textContent = 'OK';
+      if (!$('dlg-time').open) $('dlg-time').showModal();
+      clearTimeout(forceT);
+      /* if the test page did not hand over a score, record the attempt anyway and close the test */
+      forceT = setTimeout(() => {
+        if (gotResult) return;
+        $('pe-text').textContent = (reason === 'timeup' ? 'Time was up.' : 'You left the test after ' + MAX_WARN + ' warnings.') + ' This attempt has been recorded and your teacher can see it.';
+        $('player-ended').hidden = false;
+        saveHtmlResult({}, true);
+      }, 6000);
     }
     function onUnload(e) { if (!savedCount && !preview) { e.preventDefault(); e.returnValue = ''; } }
     window.addEventListener('message', (e) => {
       const fr = $('player-frame');
-      if (!fr || e.source !== fr.contentWindow || !e.data || e.data.kpsi !== 'result') return;
+      if (!fr || e.source !== fr.contentWindow || !e.data || typeof e.data.kpsi !== 'string') return;
+      if (e.data.kpsi === 'blur') return blurCheck(true);
+      if (e.data.kpsi === 'modal') { PR.modal = !!e.data.open; if (!PR.modal) PR.grace = Date.now() + 800; return; }
+      if (e.data.kpsi !== 'result') return;
       const r = e.data.data || {};
       const sig = JSON.stringify(r);
       if (sig === lastMsg && Date.now() - lastMsgAt < 4000) return;
       lastMsg = sig; lastMsgAt = Date.now();
+      if (gotResult) return;                       // one result per attempt
+      gotResult = true;
+      if (!htmlDone) endHtmlAttempt();
       saveHtmlResult(r);
     });
     const numOr = (v) => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
-    async function saveHtmlResult(r) {
+    async function saveHtmlResult(r, noScore) {
+      if (resultBusy || savedCount) return;
       const score = numOr(r.score), total = numOr(r.total);
       let pct = numOr(r.percent);
       if (pct === null && score !== null && total) pct = Math.round(score / total * 100);
-      if (preview) { toast('Preview: score ' + score + ' / ' + total + ' detected. (Not saved in preview mode.)'); return; }
+      if (preview) { toast(noScore ? 'Preview: the test was closed automatically. (Not saved in preview mode.)' : 'Preview: score ' + score + ' / ' + total + ' detected. (Not saved in preview mode.)'); return; }
       const st = student();
-      const secs = Math.round((Date.now() - playerStarted) / 1000);
+      const secs = Math.max(0, Math.round((Math.min(Date.now(), htmlState.endsAt || Infinity) - playerStarted) / 1000));
+      resultBusy = true;
       try {
         await addDoc(collection(db, 'results'), {
           uid: S.user.uid, name: st.name, loginId: st.loginId, studentClass: st.cls, section: st.section, roll: st.roll,
           quizId, quizTitle: entry.title, quizClass: entry['class'] || '', subject: entry.subject || '', chapter: entry.chapter || '',
           score, total, percent: pct, correct: numOr(r.correct), wrong: numOr(r.wrong), unattempted: numOr(r.unattempted),
-          timeTaken: String(r.timeTaken || fmtClock(secs)).slice(0, 20), timeTakenSec: secs, grade: String(r.grade || '').slice(0, 60),
+          timeTaken: fmtClock(secs), timeTakenSec: secs, grade: String(r.grade || '').slice(0, 60),   // the portal's own clock: a test page may count from its built-in duration
+          violations: htmlState.warnings || 0, autoSubmitted: forced === 'proctor' ? 'proctor' : forced === 'timeup' ? 'time' : '',
+          proctorLog: (htmlState.log || []).join('; ').slice(0, 500), scoreMissing: !!noScore,
           format: 'html', createdAt: serverTimestamp()
         });
         savedCount++;
-        toast('✓ Result saved: ' + score + ' / ' + total + (pct !== null ? ' (' + pct + '%)' : '') + '. Your teacher can see it now.', 'ok');
+        toast(noScore ? '✓ Your attempt has been recorded. Your teacher can see it now.' : '✓ Result saved: ' + score + ' / ' + total + (pct !== null ? ' (' + pct + '%)' : '') + '. Your teacher can see it now.', 'ok');
       } catch (e) {
         toast('Your result could not be saved: ' + friendlyError(e) + ' Please show this screen to your teacher.', 'err');
       }
+      resultBusy = false;
     }
     $('pb-exit').addEventListener('click', () => {
-      $('dlg-exit-text').textContent = preview ? 'Close the preview?' : savedCount ? 'Your result has been saved. You can leave now.' : 'Your result has not been saved yet. If you leave now, this attempt will be lost.';
+      $('dlg-exit-text').textContent = preview ? 'Close the preview?' : savedCount ? 'Your result has been saved. You can leave now.'
+        : htmlDone ? 'You can leave now.' : 'Your result has not been saved yet. The timer keeps running even if you leave, and the answers you gave will be lost.';
       $('dlg-exit').showModal();
     });
-    $('exit-no').addEventListener('click', () => $('dlg-exit').close());
+    $('exit-no').addEventListener('click', () => { $('dlg-exit').close(); if (PR.on && PR.refocus) PR.refocus(); });
     $('exit-yes').addEventListener('click', () => {
+      PR.on = false;                               // leaving on purpose is not a warning
       window.removeEventListener('beforeunload', onUnload);
       location.href = preview ? 'admin.html#tests' : 'dashboard.html#results';
     });
@@ -405,6 +615,13 @@
       show('exam'); goto(state.cur, false);
       tick(); clearInterval(timerH); timerH = setInterval(tick, 250);
       window.addEventListener('beforeunload', onExamUnload);
+      if (state.done) return;
+      proctorStart({
+        warnings: state.warnings || 0, log: state.log || [],
+        save: () => { state.warnings = PR.warnings; state.log = PR.log; persist(); },
+        submit: (r) => finish(r),
+        refocus: () => $('q-heading').focus()
+      });
     }
     function onExamUnload(e) { if (state && !state.done) { e.preventDefault(); e.returnValue = ''; } }
     function goto(i, focus) {
@@ -496,11 +713,17 @@
       if (state.done) return;
       state.done = true; state.reason = reason; state.submittedAt = Math.min(Date.now(), state.endsAt);
       clearInterval(timerH); window.removeEventListener('beforeunload', onExamUnload);
+      proctorStop(); exitFs(); showWarnCount();
       if ($('dlg-submit').open) $('dlg-submit').close();
       closePalette(); persist();
       const res = computeResult();
       renderResult(res, reason); show('result'); sendResult(res);
-      if (reason === 'timeup' && !silent) $('dlg-time').showModal(); else $('r-title').focus();
+      if ((reason === 'timeup' || reason === 'proctor') && !silent) {
+        $('dlg-time-title').textContent = reason === 'timeup' ? 'Time is up' : 'Test submitted automatically';
+        $('dlg-time-text').textContent = reason === 'timeup' ? 'Your answers have been submitted automatically.' : 'You left the test again after ' + MAX_WARN + ' warnings, so your answers have been submitted automatically.';
+        $('dlg-time-ok').textContent = 'See my result';
+        $('dlg-time').showModal();
+      } else $('r-title').focus();
     }
     function computeResult() {
       let correct = 0, wrong = 0, un = 0, score = 0, total = 0;
@@ -518,6 +741,8 @@
       const s = state.student, rows = r.rows;
       let h = '<div class="score-hero"><div class="big" aria-label="Score ' + r.score + ' out of ' + r.total + '">' + r.score + ' / ' + r.total + '</div><p>' + r.pct + '% · ' + esc(quiz.title) + '</p></div>';
       if (reason === 'timeup') h += '<p class="alert info">Time was up, so your test was submitted automatically.</p>';
+      if (reason === 'proctor') h += '<p class="alert err">Your test was submitted automatically because you left the test window again after ' + MAX_WARN + ' warnings.</p>';
+      else if (state.warnings) h += '<p class="alert warn">You left the test window ' + (state.warnings === 1 ? 'once' : state.warnings + ' times') + ' during this attempt. Your teacher can see this.</p>';
       h += '<div id="send-status" class="alert no-print" role="status" hidden></div>';
       h += '<ul class="stat-grid"><li class="stat ok"><span class="v">' + r.correct + '</span>Correct</li><li class="stat bad"><span class="v">' + r.wrong + '</span>Wrong</li>' +
         '<li class="stat"><span class="v">' + r.un + '</span>Not attempted</li><li class="stat"><span class="v">' + fmtDuration(r.taken) + '</span>Time taken</li></ul>';
@@ -572,6 +797,8 @@
           score: r.score, total: r.total, percent: r.pct, correct: r.correct, wrong: r.wrong, unattempted: r.un,
           timeTaken: fmtClock(r.taken), timeTakenSec: r.taken, grade: '',
           answers: r.rows.map((x) => (x.i + 1) + ':' + (x.sel === null ? '-' : LETTERS[x.sel])).join(' '),
+          violations: state.warnings || 0, autoSubmitted: state.reason === 'proctor' ? 'proctor' : state.reason === 'timeup' ? 'time' : '',
+          proctorLog: (state.log || []).join('; ').slice(0, 500),
           format: 'template', createdAt: serverTimestamp()
         });
         state.sent = true; persist(); showSendStatus();

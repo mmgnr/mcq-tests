@@ -231,11 +231,8 @@ export function icon(name, cls) {
 }
 
 /* ---------------- header and footer ---------------- */
-export const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
-  '<path d="M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6L24 2.5z" fill="#0b1f44" stroke="#e5a823" stroke-width="2.4"/>' +
-  '<path d="M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1V21.2z" fill="#fff"/>' +
-  '<path d="M24 22.4v12" stroke="#0b1f44" stroke-width="1.6"/>' +
-  '<path d="m24 7.8 1.7 3.4 3.7.5-2.7 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#e5a823"/></svg>';
+/* the school's own crest (assets/logo.png) */
+export const LOGO = '<img class="logo" src="assets/logo.png" width="98" height="106" alt="" decoding="async">';
 
 export async function renderChrome(active) {
   const header = $('site-header'), footer = $('site-footer');
@@ -489,6 +486,92 @@ export function prepareQuizHtml(html) {
       setTimeout(check, 80);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+
+    /* ---- proctoring support: the timer can never be paused or changed ---- */
+    function post(m) { try { parent.postMessage(m, '*'); } catch (e) { } }
+    var endsAt = 0, locked = false, autoYes = false;
+    function note(t) {
+      try {
+        var n = document.getElementById('kpsi-note');
+        if (!n) {
+          n = document.createElement('div'); n.id = 'kpsi-note'; n.setAttribute('role', 'status');
+          n.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483647;background:#0b1f44;color:#fff;padding:10px 18px;border-radius:10px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center';
+          document.body.appendChild(n);
+        }
+        n.textContent = t; n.style.display = 'block';
+        clearTimeout(n._t); n._t = setTimeout(function () { n.style.display = 'none'; }, 3500);
+      } catch (e) { }
+    }
+    /* native alert/confirm boxes take focus away: tell the portal so it is not counted as leaving */
+    ['alert', 'confirm', 'prompt'].forEach(function (n) {
+      var f = window[n]; if (typeof f !== 'function') return;
+      window[n] = function () {
+        if (autoYes) return n === 'prompt' ? '' : true;
+        post({ kpsi: 'modal', open: true });
+        try { return f.apply(window, arguments); } finally { post({ kpsi: 'modal', open: false }); }
+      };
+    });
+    window.addEventListener('blur', function () { post({ kpsi: 'blur' }); });
+    var NO_PAUSE = ['toggleTimerPause', 'pauseTimer', 'togglePause', 'pauseQuiz', 'pauseExam', 'pauseTest', 'pauseResume', 'setTimerDuration', 'setDuration', 'resetExamAttempt'];
+    var NO_RETAKE = ['retakeShuffled', 'retakeQuiz', 'retakeTest', 'retakeExam', 'retake', 'restartQuiz', 'restartTest', 'restartExam', 'restart', 'tryAgain', 'resetQuiz', 'initExamState'];
+    function block(list, msg) {
+      list.forEach(function (n) {
+        try {
+          if (typeof window[n] !== 'function' || window[n].kpsi) return;
+          var f = function () { note(msg); }; f.kpsi = 1; window[n] = f;
+        } catch (e) { }
+      });
+    }
+    function guard() {
+      block(NO_PAUSE, 'The timer cannot be paused or changed during the test.');
+      try { if (typeof timerPaused !== 'undefined' && timerPaused) timerPaused = false; } catch (e) { } // eslint-disable-line no-undef
+      if (locked) block(NO_RETAKE, 'To attempt this test again, exit and start it again from the portal.');
+      if (endsAt) {
+        try {
+          /* keep the test's own clock in step with the portal clock */
+          if (typeof secondsRemaining === 'number' && !(typeof submitted !== 'undefined' && submitted)) { // eslint-disable-line no-undef
+            var left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+            if (Math.abs(secondsRemaining - left) > 1) { secondsRemaining = left; if (typeof updateTimerDisplay === 'function') updateTimerDisplay(); } // eslint-disable-line no-undef
+          }
+        } catch (e) { }
+      }
+    }
+    var css = 'display:none!important';
+    function addCss() {
+      var s = document.createElement('style');
+      s.textContent = '#btn-pause-timer,.dur-btn,[onclick*="ause"],[onclick*="setTimerDuration"],[onclick*="setDuration"],[onclick*="resetExamAttempt"],' +
+        'button[aria-label*="pause" i],button[title*="pause" i]{' + css + '}' +
+        'html.kpsi-locked [onclick*="retake" i],html.kpsi-locked [onclick*="restart" i],html.kpsi-locked [onclick*="tryAgain"]{' + css + '}';
+      (document.head || document.documentElement).appendChild(s);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { addCss(); guard(); }); else { addCss(); guard(); }
+    window.addEventListener('load', guard);
+    setInterval(guard, 500);
+
+    function visible(el) { return !!(el && el.offsetParent !== null && !el.disabled); }
+    function clickBy(re) {
+      var bs = document.querySelectorAll('button,[role=button],input[type=submit],input[type=button],a');
+      for (var i = bs.length - 1; i >= 0; i--) {
+        var b = bs[i], t = (b.textContent || b.value || '').trim();
+        if (visible(b) && re.test(t)) { try { b.click(); return true; } catch (e) { } }
+      }
+      return false;
+    }
+    /* the portal asks the test to submit itself (warnings used up, or time over) */
+    function forceSubmit() {
+      autoYes = true;
+      var names = ['kpsiSubmit', 'finalizeExam', 'submitQuiz', 'submitTest', 'submitExam', 'finishQuiz', 'finishTest', 'finishExam', 'endQuiz', 'endTest', 'endExam', 'showResults', 'showResult'];
+      for (var i = 0; i < names.length; i++) {
+        if (typeof window[names[i]] === 'function') { try { window[names[i]](true); return; } catch (e) { } }
+      }
+      if (clickBy(/^(submit|finish|end)\b/i)) setTimeout(function () { clickBy(/(confirm|yes|submit)/i); }, 400);
+    }
+    window.addEventListener('message', function (e) {
+      if (e.source !== parent || !e.data || typeof e.data.kpsi !== 'string') return;
+      if (e.data.kpsi === 'clock') { endsAt = Number(e.data.endsAt) || 0; guard(); }
+      if (e.data.kpsi === 'forceSubmit') forceSubmit();
+      if (e.data.kpsi === 'lock') { locked = true; endsAt = 0; document.documentElement.classList.add('kpsi-locked'); guard(); }
+    });
   } + ')();';
   const tag = '<scr' + 'ipt data-kpsi-addon>' + addon + '</scr' + 'ipt>';
   html = stripOldHooks(html);

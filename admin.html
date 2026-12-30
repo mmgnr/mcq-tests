@@ -6,7 +6,8 @@
   <title>Admin Panel – KPSI Online Test Portal</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0b1f44">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
@@ -1344,12 +1345,21 @@
           '<td><div class="t-title">' + esc(r.name) + '</div><div class="t-sub">' + esc(r.loginId || '') + (r.roll ? ' · Roll ' + esc(r.roll) : '') + '</div></td>' +
           '<td>' + esc(r.studentClass ? r.studentClass + (r.section ? '-' + r.section : '') : '–') + '</td>' +
           '<td><div class="t-title" style="font-weight:500">' + esc(r.quizTitle) + '</div><div class="t-sub">' + esc(r.subject || '') + '</div></td>' +
-          '<td class="num"><strong>' + esc(r.score) + '</strong> / ' + esc(r.total) + '</td>' +
+          '<td class="num"><strong>' + esc(r.score ?? '–') + '</strong> / ' + esc(r.total ?? '–') + '</td>' +
           '<td><div class="pct-bar"><div class="bar"><span class="' + (p >= 75 ? '' : p >= 40 ? 'mid' : 'low') + '" style="width:' + Math.max(0, Math.min(100, p)) + '%"></span></div><span class="num">' + p + '%</span></div></td>' +
           '<td class="num">' + [r.correct, r.wrong, r.unattempted].map((v) => v == null ? '–' : esc(v)).join(' / ') + '</td>' +
-          '<td class="num">' + esc(r.timeTaken || '–') + '</td>' +
+          '<td class="num">' + esc(r.timeTaken || '–') + proctorFlag(r) + '</td>' +
           '<td class="actions"><button type="button" class="btn btn-danger-ghost btn-sm" data-act="rdel" data-id="' + esc(r.id) + '" title="Delete this attempt">' + icon('trash') + '<span class="sr-only">Delete</span></button></td></tr>';
       }).join('') : '<tr><td colspan="9"><div class="empty" style="border:0">' + icon('chart') + '<h3>No results</h3><p class="mb-0">' + (results.length ? 'Nothing matches these filters.' : 'Results appear here as soon as students submit a test.') + '</p></div></td></tr>';
+    }
+    /* proctoring: how often the student left the test, and whether it was submitted for them */
+    function proctorText(r) {
+      const v = Number(r.violations) || 0, a = r.autoSubmitted;
+      return [v ? 'Left test ' + v + '×' : '', a === 'proctor' ? 'Auto-submitted (warnings)' : a === 'time' ? 'Auto-submitted (time up)' : '', r.scoreMissing ? 'Score not received' : ''].filter(Boolean).join(' · ');
+    }
+    function proctorFlag(r) {
+      const t = proctorText(r); if (!t) return '';
+      return '<div class="t-sub proctor-flag' + (r.autoSubmitted === 'proctor' ? ' bad' : '') + '"' + (r.proctorLog ? ' title="' + esc(r.proctorLog) + '"' : '') + '>⚠ ' + esc(t) + '</div>';
     }
     ['r-test', 'r-class', 'r-section', 'r-from', 'r-to', 'r-best'].forEach((id) => $(id).addEventListener('change', renderResults));
     $('r-search').addEventListener('input', renderResults);
@@ -1366,8 +1376,9 @@
       await ensureResults();
       const rows = filteredResults();
       if (!rows.length) return toast('There are no results to download for these filters.', 'err');
-      const head = ['Date', 'Time', 'Student name', 'Login ID', 'Class', 'Section', 'Roll', 'Test', 'Test class', 'Subject', 'Chapter', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Not attempted', 'Time taken', 'Grade', 'Answers'];
-      const data = rows.map((r) => { const d = toDate(r.createdAt); return [d ? d.toLocaleDateString('en-IN') : '', d ? d.toLocaleTimeString('en-IN') : '', r.name, r.loginId, r.studentClass, r.section, r.roll, r.quizTitle, r.quizClass, r.subject, r.chapter, r.score, r.total, r.percent, r.correct, r.wrong, r.unattempted, r.timeTaken, r.grade, r.answers || '']; });
+      const head = ['Date', 'Time', 'Student name', 'Login ID', 'Class', 'Section', 'Roll', 'Test', 'Test class', 'Subject', 'Chapter', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Not attempted', 'Time taken', 'Grade', 'Times left test', 'Auto-submitted', 'Proctoring log', 'Answers'];
+      const data = rows.map((r) => { const d = toDate(r.createdAt); return [d ? d.toLocaleDateString('en-IN') : '', d ? d.toLocaleTimeString('en-IN') : '', r.name, r.loginId, r.studentClass, r.section, r.roll, r.quizTitle, r.quizClass, r.subject, r.chapter, r.score, r.total, r.percent, r.correct, r.wrong, r.unattempted, r.timeTaken, r.grade,
+        Number(r.violations) || 0, r.autoSubmitted === 'proctor' ? 'Yes – warnings used up' : r.autoSubmitted === 'time' ? 'Yes – time up' : 'No', r.proctorLog || '', r.answers || '']; });
       const name = 'results-' + new Date().toISOString().slice(0, 10);
       try {
         const X = await loadSheetJs();

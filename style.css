@@ -122,7 +122,7 @@ body.player .site-header, body.player .setup-banner, body.in-exam .setup-banner 
 .hdr { display: flex; align-items: center; gap: 20px; min-height: var(--hdr-h); }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); min-width: 0; }
 .brand:hover { color: var(--text); }
-.brand .logo { width: 44px; height: 44px; flex: none; }
+.brand .logo { width: 52px; height: auto; flex: none; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .school-name, .brand-name { font-family: var(--font-school); font-weight: 400; font-synthesis: none; letter-spacing: 0; text-transform: none; }
 .brand-name { font-size: .98rem; color: var(--navy-800); }
@@ -532,7 +532,7 @@ table.matrix tfoot th { text-transform: none; letter-spacing: 0; font-size: .85r
 /* ---------------- Test player (teacher's own HTML) ---------------- */
 body.player { overflow: hidden; height: 100vh; }
 .player-bar { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--navy-900); color: #fff; font-size: .9rem; position: relative; z-index: 5; }
-.player-bar .brand .logo { width: 32px; height: 32px; }
+.player-bar .brand .logo { width: 30px; height: auto; }
 .player-bar .pb-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
 .player-bar .pb-title small { color: #94a3bf; font-weight: 500; margin-left: 8px; }
 .player-bar .pb-who { color: #cdd7ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -540,6 +540,43 @@ body.player { overflow: hidden; height: 100vh; }
 .player-bar .btn { min-height: 34px; padding: 4px 12px; font-size: .85rem; }
 .preview-flag { background: var(--gold); color: var(--navy-900); font-weight: 800; font-size: .72rem; padding: 3px 8px; border-radius: 6px; letter-spacing: .06em; }
 #player-frame { display: block; width: 100%; height: calc(100vh - 52px); border: 0; background: #fff; }
+.player-bar .pb-timer { min-height: 36px; padding: 3px 12px; gap: 8px; align-items: center; flex-shrink: 0; }
+.player-bar .pb-timer .timer-label { font-size: .72rem; }
+.player-bar .pb-timer .timer-val { font-size: 1.15rem; }
+.player-ended { position: fixed; inset: 52px 0 0 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgba(7, 21, 48, .72); }
+.player-ended .card { max-width: 460px; }
+@media (max-width: 760px) { .player-bar .pb-who, .player-bar .pb-title small { display: none; } .player-bar { gap: 8px; padding: 0 8px; } .player-bar .pb-timer .timer-label { display: none; } }
+
+/* ---------------- Proctoring ---------------- */
+.warn-chip { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; background: #ffd166; color: #3d2a00; font-weight: 800; font-size: .78rem; padding: 4px 10px; border-radius: 999px; }
+.warn-chip.final { background: var(--bad); color: #fff; }
+.proctor-note { display: flex; gap: 14px; align-items: flex-start; margin: 18px 0 6px; padding: 14px 16px; border: 1px solid #f1d39a; border-left: 5px solid var(--gold); border-radius: var(--radius); background: var(--warn-50); color: #4a2d00; }
+.proctor-note .pn-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--navy-900); color: var(--gold); }
+.proctor-note .pn-ic svg { width: 22px; height: 22px; }
+.proctor-note ul { margin: 6px 0 0; padding-left: 18px; font-size: .93rem; }
+.proctor-note li { margin: 3px 0; }
+.proctor-note kbd { font: 700 .8rem ui-monospace, Consolas, monospace; background: #fff; border: 1px solid #d8c08a; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+.warn-dlg { max-width: 480px; overflow: hidden; }
+.warn-dlg::backdrop { background: rgba(60, 8, 8, .78); backdrop-filter: blur(6px); }
+.warn-top { text-align: center; padding: 26px 24px 18px; background: linear-gradient(160deg, #fff4e0, #ffe2b3); border-bottom: 1px solid #f1d39a; }
+.warn-dlg.final .warn-top { background: linear-gradient(160deg, #fdecea, #f9c9c4); border-color: #f3b8b2; }
+.warn-dlg.gate .warn-top { background: linear-gradient(160deg, #eef3fb, #d9e4f5); border-color: var(--line); }
+.warn-ic { width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: #e08a00; color: #fff; font: 900 2rem/1 var(--font-school); box-shadow: 0 0 0 8px rgba(224, 138, 0, .18); }
+.warn-dlg.final .warn-ic { background: var(--bad); box-shadow: 0 0 0 8px rgba(180, 35, 24, .18); }
+.warn-dlg.gate .warn-ic { background: var(--navy-800); box-shadow: 0 0 0 8px rgba(11, 31, 68, .12); }
+.warn-step { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #7a4a00; }
+.warn-dlg.final .warn-step { color: var(--bad); }
+.warn-dlg.gate .warn-step { color: var(--navy-700); }
+.warn-top h2 { margin: 4px 0 0; font-size: 1.45rem; }
+.warn-why { font-size: 1.02rem; font-weight: 600; text-align: center; }
+.warn-dots { display: flex; justify-content: center; gap: 10px; list-style: none; padding: 0; margin: 4px 0 14px; }
+.warn-dots li { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--surface-2); color: var(--text-2); border: 2px solid var(--line-2); }
+.warn-dots li.on { background: #e08a00; border-color: #e08a00; color: #fff; }
+.warn-dlg.final .warn-dots li.on { background: var(--bad); border-color: var(--bad); }
+.warn-dlg .dlg-actions { justify-content: center; }
+.warn-dlg .dlg-actions .btn { width: 100%; }
+.proctor-flag { color: var(--warn); font-weight: 600; white-space: normal; max-width: 180px; margin-left: auto; }
+.proctor-flag.bad { color: var(--bad); }
 
 /* start screen */
 .start-hero { background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); color: #fff; padding: 40px 0 90px; }
@@ -695,7 +732,7 @@ body.in-exam .site-header, body.in-exam .site-footer { display: none; }
   .stats-card > div { padding: 16px; }
   .stats-card b { font-size: 1.3rem; }
   .brand-sub { font-size: .68rem; }
-  .brand .logo { width: 38px; height: 38px; }
+  .brand .logo { width: 40px; height: auto; }
   .cta-band { padding: 28px 22px; }
   .card { padding: 18px; }
   .toolbar select { flex: 1 1 140px; }
