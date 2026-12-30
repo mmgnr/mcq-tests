@@ -374,9 +374,16 @@ export async function loadFileBlob(r) {
   const snap = await getDocs(collection(db, 'resources', r.id, 'chunks'));
   if (!snap.size) throw new Error('This file could not be found. Please ask your teacher to upload it again.');
   const parts = snap.docs.map((d) => d.data()).sort((a, b) => a.n - b.n).map((d) => d.data.toUint8Array());
-  const blob = new Blob(parts, { type: r.contentType || guessType(r.fileName) });
+  const blob = new Blob(parts, { type: safeType(r) });
   blobCache.set(r.id, blob);
   return blob;
+}
+/* only these types may open in the browser; anything else (e.g. SVG or HTML, which could run
+   script with the visitor's login) is handed over as a plain download */
+const VIEWABLE = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/plain)$/;
+function safeType(r) {
+  const t = String(r.contentType || guessType(r.fileName)).toLowerCase().split(";")[0].trim();
+  return VIEWABLE.test(t) ? t : "application/octet-stream";
 }
 function guessType(name) {
   const e = String(name || '').split('.').pop().toLowerCase();
@@ -393,11 +400,12 @@ export function materialExt(r) {
 /* View (new tab) or download a material, whichever way it was stored */
 export async function openMaterial(r, download) {
   if (!r.stored) {                                             // a link or a Firebase Storage URL
+    if (!/^https:\/\//i.test(String(r.url || ""))) throw new Error("This link is not a valid web address. Please ask your teacher to check it.");
     if (download && r.kind !== 'link') { const a = document.createElement('a'); a.href = r.url; a.download = r.fileName || ''; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
     else window.open(r.url, '_blank', 'noopener');
     return;
   }
-  const canView = /^(application\/pdf|image\/|text\/plain)/.test(r.contentType || guessType(r.fileName));
+  const canView = safeType(r) !== "application/octet-stream";
   const win = !download && canView ? window.open('', '_blank') : null;   // open now so the browser does not block it
   if (win) win.document.write('<title>Opening…</title><p style="font:16px system-ui;padding:24px">Opening ' + esc(r.title || 'file') + '…</p>');
   try {
@@ -637,8 +645,10 @@ export function parseQuiz(htmlText) {
 /* ---------------- CSV / Excel export ---------------- */
 export function downloadCsv(filename, rows) {
   const csv = rows.map((r) => r.map((v) => {
+    if (typeof v === "number" || typeof v === "boolean") return String(v);
     v = v == null ? '' : String(v);
-    if (/^[=+@\t\r]|^-(?![\d.])/.test(v)) v = "'" + v;          // stop Excel treating text as a formula
+    // stop Excel treating text as a formula (anything starting with = + - @ tab or CR that is not a plain number)
+    if (/^[=+\-@\t\r]/.test(v) && !/^[+-]?\d+(\.\d+)?$/.test(v)) v = "'" + v;
     return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }).join(',')).join('\r\n');
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });

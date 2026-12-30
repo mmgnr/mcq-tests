@@ -2,40 +2,61 @@ rules_version = '2';
 
 // ==================================================================
 //  KPSI Online Test Portal – Firestore security rules
-//  Paste into: Firebase console → Firestore Database → Rules → Publish
+//  Deploy: firebase deploy --only firestore:rules --project test-portal-679c7
+//  Anything not matched below is denied.
 // ==================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------------- who is asking ----------------
     function signedIn()   { return request.auth != null; }
     function me()         { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function hasProfile() { return signedIn() && exists(me()); }
-    // Admin = profile with role "admin", OR a verified Google e-mail on the admins list
+    function profile()    { return get(me()).data; }
+    // a profile that an admin has switched off
+    function disabled()   { return hasProfile() && profile().get('active', true) == false; }
+    // a verified Google e-mail on the admins list (document ID = e-mail)
     function listedAdmin() {
       return signedIn() && request.auth.token.email_verified == true
           && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
-    function isAdmin()    { return (hasProfile() && get(me()).data.role == 'admin') || listedAdmin(); }
-    function isActive()   { return hasProfile() && get(me()).data.get('active', true) != false; }
+    // Admin = an active profile with role "admin", or a listed Google admin
+    // whose profile has not been disabled
+    function isAdmin() {
+      return signedIn() && !disabled()
+          && ((hasProfile() && profile().get('role', '') == 'admin') || listedAdmin());
+    }
+    function isActive()   { return hasProfile() && !disabled(); }
+
+    // ---------------- helpers ----------------
+    function quiz(quizId) { return get(/databases/$(database)/documents/quizzes/$(quizId)).data; }
     // the test is for "all classes" (no class set) or for the student's own class
     function myClassMatches(quizId) {
-      let qc = get(/databases/$(database)/documents/quizzes/$(quizId)).data.get('class', '');
-      return qc == '' || qc == get(me()).data.get('class', '');
+      let qc = quiz(quizId).get('class', '');
+      return qc == '' || qc == profile().get('class', '');
     }
     function fileAllowed(resId) {
       let r = get(/databases/$(database)/documents/resources/$(resId)).data;
       return r.published == true
         && (r.get('access', '') == 'public'
-            || (isActive() && (r.get('class', '') == '' || r.get('class', '') == get(me()).data.get('class', ''))));
+            || (isActive() && (r.get('class', '') == '' || r.get('class', '') == profile().get('class', ''))));
     }
     // a text field that is really filled in (not blank) and not too long
     function filled(v, minLen, maxLen) { return v is string && v.trim().size() >= minLen && v.size() <= maxLen; }
+    function str(v, maxLen)  { return v is string && v.size() <= maxLen; }
+    function numOrNull(v)    { return v == null || v is number; }
+    function settings()      { return get(/databases/$(database)/documents/settings/site).data; }
     function signupOpen() {
-      return exists(/databases/$(database)/documents/settings/site)
-          && get(/databases/$(database)/documents/settings/site).data.get('allowSignup', false) == true;
+      return exists(/databases/$(database)/documents/settings/site) && settings().get('allowSignup', false) == true;
+    }
+    // the class must be one of the classes set in Admin → Settings (when a list is saved)
+    function knownClass(c) {
+      let cl = settings().get('classes', []);
+      return !(cl is list) || cl.size() == 0 || c in cl;
     }
 
-    // Site settings and notices: everyone can read, only admins can change
+    // ---------------- site settings and notices ----------------
+    // everyone can read, only admins can change
     match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -45,73 +66,133 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // E-mails allowed to sign in to the Admin panel with Google (document ID = e-mail)
+    // E-mails allowed to sign in to the Admin panel with Google
     match /admins/{email} {
       allow get: if signedIn() && (isAdmin() || request.auth.token.email == email);
       allow list, write: if isAdmin();
     }
 
-    // User profiles (role, class, section, roll …)
+    // ---------------- user profiles ----------------
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      // admins create any profile; a student may create their OWN profile only
-      // when self-registration is switched on, and only as an active student
-      // (every detail – name, class, section, roll no. – must be filled in,
-      //  also when the student signs up with Google)
+
+      // Admins create any profile. A student may create their OWN profile only
+      // while self-registration is on, only as an active student, with every
+      // detail filled in, and with no extra fields (so nobody can sneak in a role).
       allow create: if isAdmin()
         || (signedIn() && request.auth.uid == uid && signupOpen()
+            && request.resource.data.keys().hasOnly(['role', 'active', 'name', 'email', 'loginId', 'class', 'section', 'roll',
+                                                     'google', 'selfRegistered', 'createdAt', 'lastLogin'])
             && request.resource.data.role == 'student'
             && request.resource.data.get('active', true) == true
             && filled(request.resource.data.get('name', ''), 2, 60)
             && filled(request.resource.data.get('class', ''), 1, 10)
+            && knownClass(request.resource.data.get('class', ''))
             && filled(request.resource.data.get('section', ''), 1, 5)
             && filled(request.resource.data.get('roll', ''), 1, 12)
-            && request.resource.data.get('email', '') == request.auth.token.email.lower());
-      // students may only touch their last sign-in time
+            && request.auth.token.email is string
+            && request.resource.data.get('email', '') == request.auth.token.email.lower()
+            && request.resource.data.get('loginId', '') == request.resource.data.get('email', '')
+            && request.resource.data.get('google', false) is bool
+            && request.resource.data.get('selfRegistered', true) == true
+            && request.resource.data.get('createdAt', request.time) == request.time
+            && request.resource.data.get('lastLogin', request.time) == request.time);
+
+      // students may only stamp their last sign-in time (with the server's clock)
       allow update: if isAdmin()
-        || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin']));
+        || (signedIn() && request.auth.uid == uid && !disabled()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin'])
+            && request.resource.data.lastLogin == request.time);
       allow delete: if isAdmin();
     }
 
-    // Login passwords created by the admin (so the admin can reset them).
+    // Login passwords created by the admin (so the admin can hand them out and reset them).
     // Only the admin and the student themself can read their own entry.
     match /credentials/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
-        || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['password', 'updatedAt']));
+        || (signedIn() && request.auth.uid == uid && !disabled()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['password', 'updatedAt'])
+            && str(request.resource.data.password, 128) && request.resource.data.password.size() >= 6
+            && request.resource.data.updatedAt == request.time);
     }
 
-    // Tests: the list is public when published; the quiz file itself
-    // (content parts) needs an active signed-in student
+    // ---------------- tests ----------------
+    // The list is public when published; the test file itself (content parts)
+    // only for active students of the test's class.
     match /quizzes/{quizId} {
       allow read: if isAdmin() || resource.data.published == true;
       allow write: if isAdmin();
 
-      // the quiz itself: only for active students OF THE TEST'S CLASS
       match /content/{part} {
         allow read: if isAdmin()
-          || (isActive() && get(/databases/$(database)/documents/quizzes/$(quizId)).data.published == true
-              && myClassMatches(quizId));
+          || (isActive() && quiz(quizId).published == true && myClassMatches(quizId));
         allow write: if isAdmin();
       }
     }
 
-    // Results: a student creates their own (only for a test of their class) and reads only their own
+    // ---------------- results ----------------
+    // A student saves their own result for a published test of their class.
+    // The name, class, section and roll must be the ones on their profile,
+    // only known fields are allowed, and every value is checked for type and size.
+    // Nobody can change a saved result; only admins can delete one.
     match /results/{id} {
       allow create: if isActive()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'loginId', 'studentClass', 'section', 'roll',
+             'quizId', 'quizTitle', 'quizClass', 'subject', 'chapter',
+             'score', 'total', 'percent', 'correct', 'wrong', 'unattempted',
+             'timeTaken', 'timeTakenSec', 'grade', 'answers',
+             'violations', 'autoSubmitted', 'proctorLog', 'scoreMissing', 'format', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.quizId is string
+        && request.resource.data.quizId is string && request.resource.data.quizId.size() <= 200
+        && quiz(request.resource.data.quizId).published == true
         && myClassMatches(request.resource.data.quizId)
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        // who: must match the student's own profile
+        && request.resource.data.get('name', '') == profile().get('name', request.resource.data.get('name', ''))
+        && request.resource.data.get('studentClass', '') == profile().get('class', '')
+        && request.resource.data.get('section', '') == profile().get('section', '')
+        && request.resource.data.get('roll', '') == profile().get('roll', '')
+        && str(request.resource.data.get('name', ''), 80)
+        && str(request.resource.data.get('loginId', ''), 120)
+        // what: text fields with sensible sizes
+        && str(request.resource.data.get('quizTitle', ''), 200)
+        && str(request.resource.data.get('quizClass', ''), 20)
+        && str(request.resource.data.get('subject', ''), 80)
+        && str(request.resource.data.get('chapter', ''), 200)
+        && str(request.resource.data.get('timeTaken', ''), 20)
+        && str(request.resource.data.get('grade', ''), 60)
+        && str(request.resource.data.get('answers', ''), 6000)
+        && str(request.resource.data.get('proctorLog', ''), 600)
+        && request.resource.data.get('format', '') in ['html', 'template']
+        && request.resource.data.get('autoSubmitted', '') in ['', 'proctor', 'time']
+        && request.resource.data.get('scoreMissing', false) is bool
+        // marks: numbers (or empty) within range
+        && numOrNull(request.resource.data.get('score', null))
+        && numOrNull(request.resource.data.get('total', null))
+        && numOrNull(request.resource.data.get('percent', null))
+        && numOrNull(request.resource.data.get('correct', null))
+        && numOrNull(request.resource.data.get('wrong', null))
+        && numOrNull(request.resource.data.get('unattempted', null))
+        && (request.resource.data.get('total', null) == null
+            || (request.resource.data.total >= 0 && request.resource.data.total <= 10000
+                && (request.resource.data.get('score', null) == null
+                    || (request.resource.data.score <= request.resource.data.total
+                        && request.resource.data.score >= 0 - request.resource.data.total))))
+        && (request.resource.data.get('percent', null) == null
+            || (request.resource.data.percent >= -100 && request.resource.data.percent <= 100))
+        && (request.resource.data.get('timeTakenSec', 0) is number && request.resource.data.get('timeTakenSec', 0) >= 0
+            && request.resource.data.get('timeTakenSec', 0) <= 86400)
+        && (request.resource.data.get('violations', 0) is number && request.resource.data.get('violations', 0) >= 0
+            && request.resource.data.get('violations', 0) <= 100);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if false;
       allow delete: if isAdmin();
     }
 
-    // Study material: public items for everyone, the rest for active students
+    // ---------------- study material ----------------
+    // public items for everyone, the rest for active students
     match /resources/{id} {
       allow read: if isAdmin()
         || (resource.data.published == true && (resource.data.access == 'public' || isActive()));

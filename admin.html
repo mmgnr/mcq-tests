@@ -914,6 +914,7 @@
       for (const f of list) {
         if (f.size > MAX_FILE_MB * 1024 * 1024) { bad.push(f.name + ' (' + fmtSize(f.size) + ')'); continue; }
         if (f.size === 0) { bad.push(f.name + ' (empty file)'); continue; }
+        if (/\.(svg|svgz|html?|xhtml|xht|js|mjs)$/i.test(f.name)) { bad.push(f.name + ' (this file type is not allowed for safety; convert it to PDF or an image)'); continue; }
         if (mtEdit) mtFiles = [f]; else if (!mtFiles.some((x) => x.name === f.name && x.size === f.size)) mtFiles.push(f);
       }
       if (bad.length) msg('mt-err', 'These files are larger than ' + MAX_FILE_MB + ' MB and were not added: ' + bad.join(', ') + '. Compress them, or upload them to Google Drive and use “Add a link”.', 'err');
@@ -1382,7 +1383,7 @@
       const name = 'results-' + new Date().toISOString().slice(0, 10);
       try {
         const X = await loadSheetJs();
-        const ws = X.utils.aoa_to_sheet([head].concat(data));
+        const ws = X.utils.aoa_to_sheet([head].concat(data).map(plainRow));
         ws['!cols'] = head.map((h, i) => ({ wch: [12, 10, 24, 14, 6, 7, 6, 36, 8, 18, 18, 7, 7, 8, 8, 7, 12, 10, 14, 40][i] }));
         const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Results');
         X.writeFile(wb, name + '.xlsx');
@@ -1414,10 +1415,12 @@
       const snap = await getDocs(query(collection(db, 'results'), where('createdAt', '>=', Timestamp.fromDate(from)), where('createdAt', '<=', Timestamp.fromDate(to)), orderBy('createdAt', 'desc'), limit(5000)));
       return { rows: snap.docs.map((d) => ({ id: d.id, ...d.data() })), capped: snap.size === 5000 };
     }
+    /* every cell becomes a plain number, true/false or text, so nothing stored can turn into a live formula */
+    function plainRow(row) { return row.map((v) => v == null ? '' : (typeof v === 'number' || typeof v === 'boolean') ? v : String(v)); }
     async function exportSheet(file, sheet, head, rows, cols) {
       try {
         const X = await loadSheetJs();
-        const ws = X.utils.aoa_to_sheet([head].concat(rows));
+        const ws = X.utils.aoa_to_sheet([head].concat(rows).map(plainRow));
         if (cols) ws['!cols'] = cols.map((w) => ({ wch: w }));
         const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, sheet.slice(0, 31));
         X.writeFile(wb, file + '.xlsx');
@@ -1583,7 +1586,7 @@
       msg('cr-msg', 'Loading results…', 'info');
       try {
         const { rows, capped } = await fetchRange(from, to);
-        const classOf = (r) => r.quizClass || (byId(quizzes, r.quizId) || {})['class'] || '';
+        const classOf = (r) => { const q = byId(quizzes, r.quizId); return q ? (q['class'] || '') : (r.quizClass || ''); };   // the test's own class wins over what was saved with the result
         const res = rows.filter((r) => classOf(r) === cls).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
         const tests = new Map();
         res.forEach((r) => { if (!tests.has(r.quizId)) tests.set(r.quizId, { id: r.quizId, title: r.quizTitle || (byId(quizzes, r.quizId) || {}).title || 'Test', subject: r.subject || '', total: r.total, first: toDate(r.createdAt) }); });
