@@ -3,157 +3,256 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online MCQ Portal – Practice tests for Classes IX to XII</title>
-  <meta name="description" content="Free online MCQ tests for Classes IX to XII. Choose your class, subject and chapter, then start the timed quiz.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%230b2a5b'/%3E%3Cpath d='M10 18.5l5.5 5.5L26 12.5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Krishna Public School International – Online Test Portal</title>
+  <meta name="description" content="Krishna Public School International Online Test Portal: timed online MCQ tests, instant results, answer review and study material for every class.">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
 
-  <header class="site-header">
-    <div class="bar">
-      <a class="brand" href="index.html">
-        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="18" r="16" fill="#fff"/>
-          <path d="M10 18.5l5.5 5.5L26 12.5" fill="none" stroke="#0b2a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Online MCQ Portal</span>
-      </a>
-      <nav aria-label="Main"><a href="admin.html">Teacher / Admin</a></nav>
-    </div>
-  </header>
-
-  <section class="hero" aria-labelledby="page-title">
-    <div class="inner">
-      <h1 id="page-title">Online MCQ Portal</h1>
-      <p>Timed practice quizzes for Classes IX to XII. Pick your class, subject and chapter, then start. You will see your score and the correct answers at the end.</p>
-    </div>
-  </section>
-
-  <main id="main" tabindex="-1" class="container picker">
-    <section class="card" aria-labelledby="find-title">
-      <h2 id="find-title">Find your quiz</h2>
-      <div class="grid-3">
-        <div class="field">
-          <label for="sel-class">1. Class</label>
-          <select id="sel-class">
-            <option value="">All classes</option>
-          </select>
+  <main id="main" tabindex="-1">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div>
+          <span class="hero-badge"><b>2026–27</b> Online assessments for Classes VI – XII</span>
+          <h1 id="hero-title"><span class="school-name">Krishna Public School International</span><span class="accent">Online Test Portal</span></h1>
+          <p class="lead">Timed online tests made by your teachers, instant results with a full answer review, and study material for every class – all in one secure place.</p>
+          <div class="hero-actions">
+            <a class="btn btn-accent btn-lg" href="#tests" id="cta-primary">Browse tests</a>
+            <a class="btn btn-light btn-lg" href="login.html" id="cta-secondary">Student login</a>
+          </div>
+          <div class="hero-trust">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Secure student login</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Instant results</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>Works on phone &amp; computer</span>
+          </div>
         </div>
-        <div class="field">
-          <label for="sel-subject">2. Subject</label>
-          <select id="sel-subject" disabled>
-            <option value="">All subjects</option>
-          </select>
-          <p class="hint" id="hint-subject">Choose a class first.</p>
-        </div>
-        <div class="field">
-          <label for="sel-chapter">3. Chapter</label>
-          <select id="sel-chapter" disabled>
-            <option value="">All chapters</option>
-          </select>
-          <p class="hint" id="hint-chapter">Choose a subject first.</p>
+        <div class="hero-art">
+          <img src="assets/hero-scene.svg" width="620" height="500" alt="A laptop showing an online test, with books, a graduation cap, a trophy and score badges" fetchpriority="high">
         </div>
       </div>
-      <button type="button" class="btn ghost small" id="btn-reset">Clear selection</button>
     </section>
 
-    <section aria-labelledby="list-title" style="margin-top:26px">
-      <h2 id="list-title">Available quizzes</h2>
-      <p id="count" class="muted" role="status" aria-live="polite">Loading quizzes…</p>
-      <div id="error" class="msg err" hidden></div>
-      <ul id="list" class="quiz-grid"></ul>
+    <!-- ============ STATS ============ -->
+    <div class="stats-strip">
+      <div class="container">
+        <div class="stats-card" aria-label="Portal at a glance">
+          <div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><div><b id="st-tests">–</b><span>Online tests</span></div></div>
+          <div><span class="ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2z"/><path d="M8 7h8"/></svg></span><div><b id="st-subjects">–</b><span>Subjects</span></div></div>
+          <div><span class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><b id="st-classes">–</b><span>Classes covered</span></div></div>
+          <div><span class="ic purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><div><b id="st-materials">–</b><span>Study resources</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">How it works</span>
+            <h2 id="how-title">From login to result in four simple steps</h2>
+            <p>A familiar, exam-style experience that prepares students for board examinations.</p>
+          </div>
+        </div>
+        <div class="features">
+          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg></div><span class="num">STEP 01</span><h3>Sign in</h3><p>Use the Login ID and password given by your school.</p></article>
+          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><span class="num">STEP 02</span><h3>Choose a test</h3><p>Filter by class, subject and chapter to find your test.</p></article>
+          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span class="num">STEP 03</span><h3>Attempt on time</h3><p>Answer within the time limit – just like the real exam.</p></article>
+          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><span class="num">STEP 04</span><h3>See your result</h3><p>Get your score at once. Your teacher sees it too.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTS ============ -->
+    <section class="section" id="tests" aria-labelledby="tests-title" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Available tests</span>
+            <h2 id="tests-title">Find your test</h2>
+            <p>Pick your class, then filter by subject or search by chapter name.</p>
+          </div>
+        </div>
+        <div class="pills" id="class-pills" role="group" aria-label="Filter by class"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label for="q-search" class="sr-only">Search tests</label>
+            <input type="search" id="q-search" placeholder="Search by title, subject or chapter…" autocomplete="off">
+          </div>
+          <label for="q-subject" class="sr-only">Subject</label>
+          <select id="q-subject"><option value="">All subjects</option></select>
+        </div>
+        <p id="t-count" class="muted small" role="status" aria-live="polite"></p>
+        <ul class="grid-cards" id="t-list">
+          <li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ MATERIAL + NOTICES ============ -->
+    <section class="section" id="notices" aria-label="Study material and notices">
+      <div class="container notice-wrap">
+        <div>
+          <span class="eyebrow">Notice board</span>
+          <h2>Latest announcements</h2>
+          <ul class="notices" id="n-list"><li><p class="muted">Loading…</p></li></ul>
+        </div>
+        <div>
+          <div class="row between" style="align-items:flex-end;margin-bottom:6px">
+            <div><span class="eyebrow">Study material</span><h2 class="mb-0">Notes, worksheets &amp; papers</h2></div>
+            <a class="btn btn-ghost btn-sm" href="materials.html">View all</a>
+          </div>
+          <p class="muted small" style="margin:8px 0 16px">PDFs, sheets and links shared by your teachers. Sign in to see material for your class.</p>
+          <ul class="mat-list" id="m-list" style="grid-template-columns:1fr"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm" style="padding-bottom:64px">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2 id="cta-title">Ready to test your preparation?</h2>
+            <p id="cta-text">Sign in with your school Login ID to attempt tests and track your progress.</p>
+          </div>
+          <a class="btn btn-accent btn-lg" href="login.html" id="cta-band-btn">Sign in now</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <span>Online MCQ Portal · Free practice tests</span>
-    <span>Tip: use the Tab key and Enter to move around without a mouse.</span>
-  </footer>
+  <footer id="site-footer" class="site-footer"></footer>
 
-  <script src="config.js"></script>
-  <script src="common.js"></script>
-  <script>try { window.MCQ.flushOutbox(); } catch (e) { }</script>
-  <script>
-  (function () {
-    'use strict';
-    var M = window.MCQ, esc = M.esc;
-    var $ = function (id) { return document.getElementById(id); };
-    var all = [];
+  <script type="module">
+    import { configured, db, esc, $, icon, toast, renderChrome, loadSettings, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, openMaterial } from './js/app.js';
+    import { collection, getDocs, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-    var selClass = $('sel-class'), selSubject = $('sel-subject'), selChapter = $('sel-chapter');
+    const sP = renderChrome('home');
+    let tests = [], settings = null, curClass = '';
 
-    M.CFG.classes.forEach(function (c) {
-      var o = document.createElement('option');
-      o.value = c; o.textContent = 'Class ' + c;
-      selClass.appendChild(o);
+    sP.then((s) => {
+      if (s.user) {
+        $('cta-secondary').textContent = s.isAdmin ? 'Admin panel' : 'My dashboard';
+        $('cta-secondary').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
+        $('cta-title').textContent = 'Welcome back, ' + (s.profile.name || '').split(' ')[0] + '!';
+        $('cta-text').textContent = 'Continue where you left off and track your results on your dashboard.';
+        $('cta-band-btn').textContent = s.isAdmin ? 'Open admin panel' : 'Open my dashboard';
+        $('cta-band-btn').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
+        if (!s.isAdmin && s.profile['class']) curClass = s.profile['class'];
+        if (!s.isAdmin) { myClass = s.profile['class'] || ''; isStudent = true; if (tests.length) renderTests(); }
+      }
     });
+    let myClass = '', isStudent = false;
+    const notMine = (q) => isStudent && q['class'] && String(q['class']).toUpperCase() !== String(myClass).toUpperCase();
 
-    function unique(arr) {
-      return arr.filter(function (v, i) { return v && arr.indexOf(v) === i; })
-                .sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
-    }
-    function fill(select, values, allLabel) {
-      var keep = select.value;
-      select.innerHTML = '<option value="">' + esc(allLabel) + '</option>' +
-        values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
-      if (values.indexOf(keep) > -1) select.value = keep;
-    }
+    const STRIPES = ['', 's1', 's2', 's3', 's4'];
+    function stripe(sub) { let h = 0; for (const c of String(sub)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return STRIPES[h % STRIPES.length]; }
 
-    function refreshDropdowns() {
-      var c = selClass.value;
-      selSubject.disabled = !c;
-      $('hint-subject').textContent = c ? '' : 'Choose a class first.';
-      var subjects = unique(all.filter(function (q) { return q['class'] === c; }).map(function (q) { return q.subject; }));
-      fill(selSubject, c ? subjects : [], 'All subjects');
-      if (c && !subjects.length) $('hint-subject').textContent = 'No quizzes for this class yet.';
-
-      var s = selSubject.value;
-      selChapter.disabled = !(c && s);
-      $('hint-chapter').textContent = (c && s) ? '' : 'Choose a subject first.';
-      var chapters = unique(all.filter(function (q) { return q['class'] === c && q.subject === s; }).map(function (q) { return q.chapter; }));
-      fill(selChapter, (c && s) ? chapters : [], 'All chapters');
+    function testCard(q) {
+      const meta = [];
+      if (q.questions) meta.push('<li>' + icon('list') + esc(q.questions) + ' questions</li>');
+      if (q.duration) meta.push('<li>' + icon('clock') + esc(q.duration) + ' min</li>');
+      if (q.marks) meta.push('<li>' + icon('award') + esc(q.marks) + ' marks</li>');
+      return '<li><article class="test-card"><div class="tc-top ' + stripe(q.subject) + '"></div><div class="tc-body">' +
+        '<ul class="tags"><li class="tag">Class ' + esc(q['class']) + '</li><li class="tag gold">' + esc(q.subject) + '</li></ul>' +
+        '<h3>' + esc(q.title) + '</h3>' +
+        (q.chapter ? '<p class="muted small mb-0">Chapter: ' + esc(q.chapter) + '</p>' : '') +
+        (meta.length ? '<ul class="tc-meta">' + meta.join('') + '</ul>' : '') +
+        (notMine(q)
+          ? '<div class="tc-foot"><a class="btn btn-ghost" href="quiz.html?id=' + encodeURIComponent(q.id) + '" title="This test is not for your class">🔒 Only for Class ' + esc(q['class']) + '<span class="sr-only">: ' + esc(q.title) + '</span></a></div>'
+          : '<div class="tc-foot"><a class="btn" href="quiz.html?id=' + encodeURIComponent(q.id) + '">' + icon('play') + 'Start test<span class="sr-only">: ' + esc(q.title) + '</span></a></div>') +
+        '</div></article></li>';
     }
 
-    function render() {
-      var c = selClass.value, s = selSubject.value, ch = selChapter.value;
-      var rows = all.filter(function (q) {
-        return (!c || q['class'] === c) && (!s || q.subject === s) && (!ch || q.chapter === ch);
-      }).sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
-
-      $('count').textContent = rows.length === 0
-        ? 'No quizzes found for this selection.'
-        : 'Showing ' + rows.length + ' quiz' + (rows.length === 1 ? '' : 'zes') + '.';
-
-      $('list').innerHTML = rows.length ? rows.map(function (q) {
-        return '<li><article class="card quiz-card">' +
-          '<ul class="chips"><li class="chip">Class ' + esc(q['class']) + '</li><li class="chip">' + esc(q.subject) + '</li></ul>' +
-          '<h3>' + esc(q.title) + '</h3>' +
-          '<p class="muted" style="margin:0">Chapter: ' + esc(q.chapter) + '</p>' +
-          (function () { var st = []; if (q.questions) st.push(esc(q.questions) + ' questions'); if (q.duration) st.push(esc(q.duration) + ' min'); if (q.marks) st.push(esc(q.marks) + ' marks');
-            return st.length ? '<ul class="stats"><li>' + st.join('</li><li>') + '</li></ul>' : ''; })() +
-          '<a class="btn" href="quiz.html?id=' + encodeURIComponent(q.id) + '">Start quiz<span class="sr-only"> : ' + esc(q.title) + '</span></a>' +
-          '</article></li>';
-      }).join('') : '<li class="card empty" style="grid-column:1/-1">Try a different class, subject or chapter. New quizzes are added regularly.</li>';
+    function renderPills() {
+      const classes = sortClasses(uniqSorted(tests.map((q) => q['class'])), settings.classes);
+      if (curClass && !classes.includes(curClass)) curClass = '';
+      $('class-pills').innerHTML = ['', ...classes].map((c) =>
+        '<button type="button" class="pill" data-c="' + esc(c) + '" aria-pressed="' + (c === curClass) + '">' + (c ? 'Class ' + esc(c) : 'All classes') + '</button>').join('');
     }
-
-    selClass.addEventListener('change', function () { selSubject.value = ''; selChapter.value = ''; refreshDropdowns(); render(); });
-    selSubject.addEventListener('change', function () { selChapter.value = ''; refreshDropdowns(); render(); });
-    selChapter.addEventListener('change', render);
-    $('btn-reset').addEventListener('click', function () {
-      selClass.value = ''; selSubject.value = ''; selChapter.value = '';
-      refreshDropdowns(); render(); selClass.focus();
+    function renderSubjects() {
+      const sel = $('q-subject'), keep = sel.value;
+      const subs = uniqSorted(tests.filter((q) => !curClass || q['class'] === curClass).map((q) => q.subject));
+      sel.innerHTML = '<option value="">All subjects</option>' + subs.map((s) => '<option>' + esc(s) + '</option>').join('');
+      if (subs.includes(keep)) sel.value = keep;
+    }
+    function renderTests() {
+      const s = $('q-subject').value, term = $('q-search').value.trim().toLowerCase();
+      const rows = tests.filter((q) => (!curClass || q['class'] === curClass) && (!s || q.subject === s) &&
+        (!term || [q.title, q.subject, q.chapter].join(' ').toLowerCase().includes(term)));
+      $('t-count').textContent = tests.length ? 'Showing ' + rows.length + ' of ' + tests.length + ' tests' : '';
+      $('t-list').innerHTML = rows.length ? rows.map(testCard).join('') :
+        '<li class="empty">' + icon('search') + '<h3>' + (tests.length ? 'No tests match your filters' : 'No tests published yet') + '</h3><p class="mb-0">' +
+        (tests.length ? 'Try another class or subject, or clear the search box.' : 'New tests will appear here as soon as your teachers publish them.') + '</p></li>';
+    }
+    $('class-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-c]'); if (!b) return;
+      curClass = b.dataset.c; renderPills(); renderSubjects(); renderTests();
     });
+    $('q-subject').addEventListener('change', renderTests);
+    $('q-search').addEventListener('input', renderTests);
 
-    M.loadIndex().then(function (q) {
-      all = q; refreshDropdowns(); render();
-    }).catch(function (e) {
-      $('count').textContent = '';
-      var box = $('error'); box.hidden = false;
-      box.textContent = 'Sorry, the quiz list could not be loaded. ' + e.message + ' Please refresh the page or try again in a minute.';
-    });
-  })();
+    function ext(r) {
+      if (r.kind === 'link') return 'link';
+      const e = String(r.fileName || '').split('.').pop().toLowerCase();
+      if (e === 'pdf') return 'pdf'; if (['xls', 'xlsx', 'ods'].includes(e)) return 'xls'; if (e === 'csv') return 'csv';
+      if (['doc', 'docx', 'odt'].includes(e)) return 'doc'; if (['ppt', 'pptx', 'odp'].includes(e)) return 'ppt';
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'img'; return 'zip';
+    }
+
+    async function load() {
+      settings = await loadSettings();
+      await sP;
+      if (!configured) { tests = []; renderPills(); renderSubjects(); renderTests(); $('n-list').innerHTML = '<li><p class="muted">Notices will appear here.</p></li>'; return; }
+
+      const [tq, mq, nq] = await Promise.allSettled([
+        getDocs(query(collection(db, 'quizzes'), where('published', '==', true))),
+        getDocs(query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'))),
+        getDocs(query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(8)))
+      ]);
+
+      tests = tq.status === 'fulfilled' ? tq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      tests.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      if (tq.status === 'rejected') console.warn(tq.reason);
+      renderPills(); renderSubjects(); renderTests();
+
+      const mats = mq.status === 'fulfilled' ? mq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      mats.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      $('m-list').onclick = async (e) => {
+        const b = e.target.closest('[data-mopen]'); if (!b) return;
+        const r = mats.find((x) => x.id === b.dataset.mopen);
+        try { await openMaterial(r); } catch (er) { toast(er.code ? friendlyError(er) : er.message, 'err'); }
+      };
+      $('st-tests').textContent = tests.length;
+      $('st-subjects').textContent = uniqSorted(tests.map((q) => q.subject)).length;
+      $('st-classes').textContent = uniqSorted(tests.map((q) => q['class'])).length;
+      $('st-materials').textContent = mats.length;
+      $('m-list').innerHTML = mats.length ? mats.slice(0, 4).map((r) => {
+        const k = ext(r);
+        return '<li class="mat"><span class="ficon ' + k + '" aria-hidden="true">' + (k === 'link' ? 'LINK' : k.toUpperCase()) + '</span><div class="m-body"><h3>' + esc(r.title) + '</h3>' +
+          '<p>' + [r['class'] ? 'Class ' + esc(r['class']) : 'All classes', esc(r.subject || ''), esc(r.materialType || ''), r.size ? fmtSize(r.size) : ''].filter(Boolean).join(' · ') + '</p></div>' +
+          '<button type="button" class="btn btn-soft btn-sm" data-mopen="' + esc(r.id) + '">Open<span class="sr-only"> ' + esc(r.title) + ' (new tab)</span></button></li>';
+      }).join('') : '<li class="empty" style="padding:28px">' + icon('file') + '<p class="mb-0">Study material shared publicly will appear here. <a href="materials.html">See all material</a>.</p></li>';
+
+      let notes = nq.status === 'fulfilled' ? nq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      notes.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      $('n-list').innerHTML = notes.length ? notes.map((n) => {
+        const d = toDate(n.createdAt) || new Date();
+        return '<li><div class="n-date"><b>' + d.getDate() + '</b><span>' + d.toLocaleString('en-IN', { month: 'short' }) + '</span></div><div>' +
+          (n.pinned ? '<span class="pin">PINNED</span>' : '') + '<h3>' + esc(n.title) + '</h3><p>' + esc(n.body || '') + '</p></div></li>';
+      }).join('') : '<li><div><h3>Welcome to the Online Test Portal</h3><p>School announcements about upcoming tests will be posted here.</p></div></li>';
+    }
+    load().catch((e) => { console.error(e); renderTests(); });
   </script>
 </body>
 </html>

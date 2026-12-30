@@ -3,640 +3,620 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz – Online MCQ Portal</title>
+  <title>Test – KPSI Online Test Portal</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%230b2a5b'/%3E%3Cpath d='M10 18.5l5.5 5.5L26 12.5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-
-  <header class="site-header no-print" id="site-header">
-    <div class="bar">
-      <a class="brand" href="index.html">
-        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="18" r="16" fill="#fff"/>
-          <path d="M10 18.5l5.5 5.5L26 12.5" fill="none" stroke="#0b2a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Online MCQ Portal</span>
-      </a>
-      <nav aria-label="Main"><a href="index.html">All quizzes</a></nav>
-    </div>
-  </header>
+  <header id="site-header" class="site-header no-print"></header>
 
   <main id="main" tabindex="-1">
-
     <!-- Loading -->
-    <section id="loading" class="container narrow" aria-live="polite">
-      <p class="card">Loading your quiz…</p>
-    </section>
+    <section id="v-loading" class="loading-screen" aria-live="polite"><span class="spinner"></span><p>Loading your test…</p></section>
 
     <!-- Error -->
-    <section id="error" class="container narrow" hidden>
-      <div class="card">
-        <h1 tabindex="-1">Sorry, this quiz cannot be opened</h1>
-        <p id="error-text"></p>
-        <a class="btn" href="index.html">Back to all quizzes</a>
+    <section id="v-error" class="container narrow page" hidden>
+      <div class="card center">
+        <h1 tabindex="-1" style="font-size:1.5rem">Sorry, this test cannot be opened</h1>
+        <p id="error-text" class="muted"></p>
+        <a class="btn" href="index.html#tests">Back to all tests</a>
       </div>
     </section>
 
-    <!-- Instructions and student details -->
-    <section id="start" class="container narrow" hidden>
-      <div class="card">
-        <ul class="chips" id="s-chips"></ul>
-        <h1 id="s-title" tabindex="-1"></h1>
-        <div id="resume-box" class="msg info" hidden>
-          <p style="margin:0 0 10px"><strong>You have a quiz in progress</strong> (<span id="resume-name"></span>). The timer kept running.</p>
-          <button type="button" class="btn small" id="btn-resume">Resume quiz</button>
-          <button type="button" class="btn ghost small" id="btn-discard">Discard and start again</button>
+    <!-- Test belongs to another class -->
+    <section id="v-class" class="container narrow page" hidden>
+      <div class="card lock-card">
+        <div class="lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h1 tabindex="-1" id="cl-title" style="font-size:1.5rem">This test is not for your class</h1>
+        <p id="cl-text" class="muted"></p>
+        <div class="class-compare"><div><span>This test is for</span><b id="cl-test"></b></div><div><span>Your class</span><b id="cl-mine"></b></div></div>
+        <p class="small muted" id="cl-help">If your class is shown wrongly, please ask your class teacher to correct it.</p>
+        <div class="row" style="justify-content:center"><a class="btn" href="dashboard.html">See tests for my class</a><a class="btn btn-ghost" href="index.html#tests">All tests</a></div>
+      </div>
+    </section>
+
+    <!-- Start screen -->
+    <section id="v-start" hidden>
+      <div class="start-hero">
+        <div class="container narrow">
+          <a href="index.html#tests" style="color:#cdd7ea;font-weight:600;text-decoration:none">← All tests</a>
+          <h1 id="s-title" tabindex="-1"></h1>
+          <ul class="tags" id="s-tags"></ul>
         </div>
-
-        <div id="s-portal-info">
-        <h2>Instructions</h2>
-        <ul class="instructions" id="s-instr"></ul>
-
-        <h2>Question palette colours</h2>
-        <ul class="legend" aria-label="Palette key">
-          <li><span class="pal s-notvisited" aria-hidden="true">1</span> Not Visited</li>
-          <li><span class="pal s-notanswered" aria-hidden="true">2</span> Not Answered</li>
-          <li><span class="pal s-answered" aria-hidden="true">3</span> Answered</li>
-          <li><span class="pal s-marked" aria-hidden="true">4</span> Marked for Review</li>
-          <li><span class="pal s-answeredmarked" aria-hidden="true">5</span> Answered and Marked for Review</li>
-        </ul>
-        </div>
-
-        <form id="start-form" novalidate>
-          <h2>Your details</h2>
-          <p class="hint" style="margin-top:-4px">All fields are required. Your teacher will see these details with your result.</p>
-          <div class="grid-2">
-            <div class="field">
-              <label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="f-name" autocomplete="off" required aria-required="true" maxlength="60" aria-describedby="name-err">
-              <p class="hint field-err" id="name-err" hidden>Please enter your full name.</p>
-            </div>
-            <div class="field">
-              <label for="f-class">Class <span class="req" aria-hidden="true">*</span></label>
-              <select id="f-class" required aria-required="true" aria-describedby="class-err"></select>
-              <p class="hint field-err" id="class-err" hidden>Please select your class.</p>
-            </div>
-            <div class="field">
-              <label for="f-section">Section <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="f-section" autocomplete="off" required aria-required="true" maxlength="10" placeholder="e.g. A" aria-describedby="section-err">
-              <p class="hint field-err" id="section-err" hidden>Please enter your section.</p>
-            </div>
-            <div class="field">
-              <label for="f-roll">Roll number <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="f-roll" autocomplete="off" required aria-required="true" maxlength="20" inputmode="numeric" aria-describedby="roll-err">
-              <p class="hint field-err" id="roll-err" hidden>Please enter your roll number.</p>
-            </div>
+      </div>
+      <div class="container narrow start-card">
+        <div class="card">
+          <div id="s-preview" class="alert warn" hidden><strong>Preview mode.</strong> You are viewing this test as an administrator. Results are not saved.</div>
+          <ul class="info-grid" id="s-info"></ul>
+          <div class="cand-card"><span class="avatar" id="c-avatar" aria-hidden="true"></span><div><strong id="c-name"></strong><div class="muted small" id="c-sub"></div></div></div>
+          <div id="resume-box" class="alert info" hidden>
+            <p style="margin:0 0 10px"><strong>You have this test in progress.</strong> The timer kept running while you were away.</p>
+            <button type="button" class="btn btn-sm" id="btn-resume">Resume test</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-discard">Discard and start again</button>
           </div>
-          <div class="field">
-            <label class="check" for="f-agree">
-              <input type="checkbox" id="f-agree">
-              <span id="agree-text">I have read the instructions and I am ready to begin. The timer starts as soon as I click Start.</span>
-            </label>
+          <h2 style="font-size:1.15rem">Instructions</h2>
+          <ul class="instructions" id="s-instr"></ul>
+          <div id="s-legend" hidden>
+            <h2 style="font-size:1.15rem">Question palette colours</h2>
+            <ul class="legend" aria-label="Palette key">
+              <li><span class="pal s-notvisited" aria-hidden="true">1</span> Not Visited</li>
+              <li><span class="pal s-notanswered" aria-hidden="true">2</span> Not Answered</li>
+              <li><span class="pal s-answered" aria-hidden="true">3</span> Answered</li>
+              <li><span class="pal s-marked" aria-hidden="true">4</span> Marked for Review</li>
+              <li><span class="pal s-answeredmarked" aria-hidden="true">5</span> Answered and Marked for Review</li>
+            </ul>
+          </div>
+          <div class="field" style="margin-top:18px">
+            <label class="check"><input type="checkbox" id="s-agree"><span>I have read the instructions and I am ready to begin.</span></label>
             <p class="hint field-err" id="agree-err" hidden>Please tick the box to continue.</p>
           </div>
-          <button type="submit" class="btn success">Start quiz</button>
-          <a class="btn ghost" href="index.html">Cancel</a>
-        </form>
+          <div class="row">
+            <button type="button" class="btn btn-success btn-lg" id="s-start">Start test</button>
+            <a class="btn btn-ghost btn-lg" href="index.html#tests">Cancel</a>
+          </div>
+        </div>
       </div>
+      <div style="height:48px"></div>
     </section>
 
-    <!-- Exam -->
-    <section id="exam" hidden>
+    <!-- Player for the teacher's own quiz page -->
+    <section id="v-player" hidden>
+      <div class="player-bar">
+        <span class="brand" aria-hidden="true"><svg class="logo" viewBox="0 0 48 48"><path d="M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6L24 2.5z" fill="#0b1f44" stroke="#e5a823" stroke-width="2.4"/><path d="M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1V21.2z" fill="#fff"/></svg></span>
+        <div class="pb-title" id="pb-title"></div>
+        <span class="preview-flag" id="pb-preview" hidden>PREVIEW</span>
+        <span class="pb-who" id="pb-who"></span>
+        <button type="button" class="btn btn-light" id="pb-exit">Exit test</button>
+      </div>
+      <iframe id="player-frame" title="Test" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="fullscreen; clipboard-write"></iframe>
+    </section>
+
+    <!-- Built-in exam (quiz-data template files) -->
+    <section id="v-exam" hidden>
       <div class="exam-header">
         <div class="bar">
-          <div>
-            <h1 id="e-title"></h1>
-            <p class="sub" id="e-sub"></p>
-          </div>
+          <div><h1 id="e-title"></h1><p class="sub" id="e-sub"></p></div>
           <div class="eh-right">
             <div class="font-ctl" role="group" aria-label="Text size">
               <button type="button" id="fs-minus" aria-label="Decrease text size">A−</button>
               <button type="button" id="fs-plus" aria-label="Increase text size">A+</button>
             </div>
-            <div class="timer" id="timer" role="timer" aria-label="Time left">
-              <span class="timer-label">Time left</span>
-              <span class="timer-val" id="timer-val">00:00</span>
-            </div>
-            <button type="button" class="btn ghost mobile-only" id="pal-open" aria-expanded="false" aria-controls="palette">Questions</button>
+            <div class="timer" id="timer" role="timer" aria-label="Time left"><span class="timer-label">Time left</span><span class="timer-val" id="timer-val">00:00</span></div>
+            <button type="button" class="btn btn-light mobile-only" id="pal-open" aria-expanded="false" aria-controls="palette">Questions</button>
           </div>
         </div>
       </div>
-
       <div class="exam-grid">
         <section class="q-panel" aria-labelledby="q-heading">
           <div class="q-body">
             <div class="q-head">
               <h2 id="q-heading" tabindex="-1">Question 1 of 1</h2>
-              <span class="chip" id="q-marks"></span>
-              <span class="chip state" id="q-state"></span>
+              <span class="tag" id="q-marks"></span>
+              <span class="tag grey state" id="q-state"></span>
             </div>
             <div class="q-text" id="q-text"></div>
-            <fieldset class="options">
-              <legend class="sr-only">Choose one answer</legend>
-              <div id="opts"></div>
-            </fieldset>
+            <fieldset class="options"><legend class="sr-only">Choose one answer</legend><div id="opts"></div></fieldset>
             <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
             <div class="sr-only" id="alert" role="alert"></div>
           </div>
           <div class="action-bar" role="group" aria-label="Question controls">
-            <button type="button" class="btn ghost" id="b-prev">◀ Previous</button>
-            <button type="button" class="btn ghost" id="b-clear">Clear Response</button>
-            <button type="button" class="btn review" id="b-mark">Mark for Review &amp; Next</button>
+            <button type="button" class="btn btn-ghost" id="b-prev">◀ Previous</button>
+            <button type="button" class="btn btn-ghost" id="b-clear">Clear Response</button>
+            <button type="button" class="btn btn-review" id="b-mark">Mark for Review &amp; Next</button>
             <span class="spacer"></span>
-            <button type="button" class="btn ghost" id="b-next">Next ▶</button>
-            <button type="button" class="btn success" id="b-save">Save &amp; Next ▶</button>
+            <button type="button" class="btn btn-ghost" id="b-next">Next ▶</button>
+            <button type="button" class="btn btn-success" id="b-save">Save &amp; Next ▶</button>
           </div>
         </section>
-
         <aside class="palette" id="palette" aria-label="Question palette">
-          <button type="button" class="btn ghost small palette-close" id="pal-close">Close palette</button>
+          <button type="button" class="btn btn-ghost btn-sm palette-close" id="pal-close">Close palette</button>
           <div class="cand">Candidate: <strong id="cand-name"></strong></div>
           <h2>Question palette</h2>
           <ul class="legend" id="legend"></ul>
           <div class="pal-grid" id="pal-grid" role="list"></div>
-          <button type="button" class="btn danger block" id="b-submit">Submit Quiz</button>
+          <button type="button" class="btn btn-danger btn-block" id="b-submit">Submit Test</button>
         </aside>
       </div>
     </section>
 
-    <!-- Result -->
-    <section id="result" class="container narrow" style="max-width:900px" hidden>
+    <!-- Built-in result -->
+    <section id="v-result" class="container page" style="max-width:920px" hidden>
       <h1 id="r-title" tabindex="-1" class="sr-only">Your result</h1>
       <div id="r-body"></div>
     </section>
   </main>
 
   <dialog id="dlg-submit" aria-labelledby="dlg-submit-title">
-    <h2 id="dlg-submit-title">Submit your quiz?</h2>
-    <table class="sum-table" id="sum-table"></table>
-    <p id="sum-warn" class="msg err" hidden></p>
-    <p>You cannot change your answers after submitting.</p>
+    <div class="dlg-head"><h2 id="dlg-submit-title">Submit your test?</h2></div>
+    <div class="dlg-body">
+      <table class="sum-table" id="sum-table"></table>
+      <p id="sum-warn" class="alert err" hidden></p>
+      <p class="mb-0">You cannot change your answers after submitting.</p>
+    </div>
     <div class="dlg-actions">
-      <button type="button" class="btn ghost" id="dlg-back">No, go back</button>
-      <button type="button" class="btn danger" id="dlg-yes">Yes, submit</button>
+      <button type="button" class="btn btn-ghost" id="dlg-back">No, go back</button>
+      <button type="button" class="btn btn-danger" id="dlg-yes">Yes, submit</button>
+    </div>
+  </dialog>
+  <dialog id="dlg-time" aria-labelledby="dlg-time-title">
+    <div class="dlg-head"><h2 id="dlg-time-title">Time is up</h2></div>
+    <div class="dlg-body"><p class="mb-0">Your answers have been submitted automatically.</p></div>
+    <div class="dlg-actions"><button type="button" class="btn" id="dlg-time-ok">See my result</button></div>
+  </dialog>
+  <dialog id="dlg-exit" aria-labelledby="dlg-exit-title">
+    <div class="dlg-head"><h2 id="dlg-exit-title">Leave this test?</h2></div>
+    <div class="dlg-body"><p class="mb-0" id="dlg-exit-text"></p></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-ghost" id="exit-no">Stay on the test</button>
+      <button type="button" class="btn btn-danger" id="exit-yes">Leave test</button>
     </div>
   </dialog>
 
-  <dialog id="dlg-time" aria-labelledby="dlg-time-title">
-    <h2 id="dlg-time-title">Time is up</h2>
-    <p>Your answers have been submitted automatically.</p>
-    <div class="dlg-actions"><button type="button" class="btn" id="dlg-time-ok">See my result</button></div>
-  </dialog>
+  <script type="module">
+    import { configured, db, $, esc, renderChrome, requireLogin, loadSettings, loadQuizContent, prepareQuizHtml, parseQuiz, sanitize, toText,
+      fmtClock, fmtDuration, round2, slug, initials, emailToLogin, friendlyError, toast, SCHOOL } from './js/app.js';
+    import { doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-  <script src="config.js"></script>
-  <script src="common.js"></script>
-  <script>
-  (function () {
-    'use strict';
-    var M = window.MCQ, CFG = M.CFG, esc = M.esc, san = M.sanitize;
-    var $ = function (id) { return document.getElementById(id); };
-    var quizId = new URLSearchParams(location.search).get('id');
-    var KEY = 'mcq:v1:' + quizId;
-    var entry, quiz, Q, state = null, timerH = null, lastSec = -1, announced = {};
-    var LETTERS = 'ABCDEF';
+    const params = new URLSearchParams(location.search);
+    const quizId = params.get('id');
+    const LETTERS = 'ABCDEF';
+    let S, entry, html = '', quiz, Q, state = null, timerH = null, lastSec = -1, announced = {}, preview = false, KEY = '';
+    let savedCount = 0;
 
-    /* ---------- helpers ---------- */
     function show(name) {
-      ['loading', 'error', 'start', 'exam', 'result'].forEach(function (s) { $(s).hidden = (s !== name); });
+      ['loading', 'error', 'class', 'start', 'player', 'exam', 'result'].forEach((s) => { $('v-' + s).hidden = (s !== name); });
       document.body.classList.toggle('in-exam', name === 'exam');
-      $('site-header').hidden = (name === 'exam');
+      document.body.classList.toggle('player', name === 'player');
+      $('site-header').hidden = (name === 'exam' || name === 'player');
+      document.querySelectorAll('.setup-banner').forEach((b) => { b.hidden = name === 'exam' || name === 'player'; });
       window.scrollTo(0, 0);
     }
+    function fail(t) { $('error-text').textContent = t; show('error'); $('v-error').querySelector('h1').focus(); }
+    const sameClass = (a, b) => String(a || '').trim().toUpperCase() === String(b || '').trim().toUpperCase();
+    function wrongClass() {
+      const mine = student().cls, tc = entry['class'];
+      document.title = 'Not for your class – ' + SCHOOL.shortName + ' Online Test Portal';
+      $('cl-test').textContent = 'Class ' + tc;
+      $('cl-mine').textContent = mine ? 'Class ' + mine : 'Not set';
+      if (mine) {
+        $('cl-text').innerHTML = '“' + esc(entry.title) + '” is only for <strong>Class ' + esc(tc) + '</strong> students. You are in <strong>Class ' + esc(mine) + '</strong>, so you cannot attempt this test. Please attempt the tests available for your class on your dashboard.';
+      } else {
+        $('cl-title').textContent = 'Your class is not set';
+        $('cl-text').innerHTML = 'This test is only for <strong>Class ' + esc(tc) + '</strong> students, but your account does not have a class yet. Please ask your class teacher to set your class, then try again.';
+      }
+      show('class'); $('cl-title').focus();
+    }
+    const P = () => S.profile || {};
+    function student() {
+      const p = P();
+      return { name: p.name || emailToLogin(S.user.email), loginId: p.loginId || emailToLogin(S.user.email), cls: p['class'] || '', section: p.section || '', roll: p.roll || '' };
+    }
     function who(s) {
-      var c = s.cls ? 'Class ' + s.cls + (s.section ? '-' + s.section : '') : '';
+      const c = s.cls ? 'Class ' + s.cls + (s.section ? '-' + s.section : '') : '';
       return [c, s.roll ? 'Roll no. ' + s.roll : ''].filter(Boolean).join(' · ');
     }
-    function fail(msg) { $('error-text').textContent = msg; show('error'); $('error').querySelector('h1').focus(); }
+
+    /* ---------------- load ---------------- */
+    renderChrome('tests');
+    S = await requireLogin();
+    init();
+
+    async function init() {
+      if (!configured) return fail('The portal is not connected to Firebase yet. Please ask the site owner to complete the setup.');
+      if (!quizId) return fail('No test was selected. Please go back and choose a test.');
+      try {
+        const snap = await getDoc(doc(db, 'quizzes', quizId));
+        if (!snap.exists()) throw new Error('This test could not be found. It may have been removed.');
+        entry = { id: snap.id, ...snap.data() };
+        preview = S.isAdmin;
+        if (!entry.published && !S.isAdmin) throw new Error('This test is not available right now.');
+        /* a student may attempt only the tests of their own class */
+        if (!S.isAdmin && entry['class'] && !sameClass(entry['class'], student().cls)) return wrongClass();
+        html = await loadQuizContent(quizId);
+        if (!html) throw new Error('The test file is empty. Please ask your teacher to upload it again.');
+        document.title = entry.title + ' – ' + SCHOOL.shortName + ' Online Test Portal';
+        if (entry.format === 'template') {
+          quiz = parseQuiz(html);
+          if (entry.title) quiz.title = entry.title;
+          if (Number(entry.duration) > 0) quiz.durationMinutes = Number(entry.duration);
+          Q = quiz.questions;
+        }
+        let attempts = 0;
+        if (!preview) {
+          try { attempts = (await getDocs(query(collection(db, 'results'), where('uid', '==', S.user.uid), where('quizId', '==', quizId)))).size; } catch (e) { }
+        }
+        buildStart(attempts);
+      } catch (e) {
+        fail(e.code ? friendlyError(e) : e.message);
+      }
+    }
+
+    function buildStart(attempts) {
+      const st = student();
+      $('s-title').textContent = entry.title;
+      $('s-tags').innerHTML = ['Class ' + entry['class'], entry.subject, entry.chapter].filter(Boolean).map((t, i) => '<li class="tag' + (i === 1 ? ' gold' : '') + '">' + esc(t) + '</li>').join('');
+      const qn = entry.format === 'template' ? Q.length : entry.questions;
+      const dur = entry.format === 'template' ? quiz.durationMinutes : entry.duration;
+      const mk = entry.format === 'template' ? quiz.totalMarks : entry.marks;
+      $('s-info').innerHTML = [['Questions', qn || '–'], ['Time allowed', dur ? dur + ' min' : 'As set in test'], ['Total marks', mk || '–'], ['Your attempts', preview ? '–' : attempts]]
+        .map(([k, v]) => '<li><span>' + k + '</span><b>' + esc(v) + '</b></li>').join('');
+      $('c-avatar').textContent = initials(st.name);
+      $('c-name').textContent = st.name;
+      $('c-sub').textContent = [who(st), 'Login ID: ' + st.loginId].filter(Boolean).join(' · ');
+      $('s-preview').hidden = !preview;
+
+      let items;
+      if (entry.format === 'template') {
+        items = [
+          'This test has <strong>' + Q.length + ' questions</strong> and a total of <strong>' + quiz.totalMarks + ' marks</strong>.',
+          'You have <strong>' + fmtDuration(quiz.durationMinutes * 60) + '</strong>. When the timer reaches zero, your test is submitted automatically.',
+          quiz.negativeMarks > 0 ? 'Each wrong answer loses <strong>' + quiz.negativeMarks + ' mark(s)</strong>. Unanswered questions score zero.' : 'There is <strong>no negative marking</strong>. Unanswered questions score zero.',
+          'Choose an option, then press <strong>Save &amp; Next</strong>. Use <strong>Mark for Review</strong> to come back to a question later.',
+          'Do not close or refresh this page during the test. Your answers are kept on this device if the page reloads.'
+        ].concat(quiz.instructions.map(esc));
+        $('s-legend').hidden = false;
+      } else {
+        items = [
+          'The test opens in full screen, exactly as your teacher prepared it.',
+          dur ? 'Time allowed: <strong>' + esc(dur) + ' minutes</strong>. Follow the timer shown inside the test.' : 'Follow the timer and instructions shown inside the test.',
+          'When you submit, your score is <strong>saved automatically</strong> and shared with your teacher. Wait for the “Result saved” message.',
+          'Do not refresh or close the page during the test – your answers would be lost.',
+          'Use <strong>Exit test</strong> at the top right only when you have finished.'
+        ];
+        if (entry.instructions) items.push(esc(entry.instructions));
+      }
+      $('s-instr').innerHTML = items.map((t) => '<li>' + t + '</li>').join('');
+
+      if (entry.format === 'template') {
+        KEY = 'kpsi:v2:' + S.user.uid + ':' + quizId + ':' + (entry.version || 1);
+        const saved = loadSaved();
+        if (saved && saved.n === Q.length && saved.done) {
+          state = saved; const res = computeResult();
+          renderResult(res, saved.reason); show('result'); $('r-title').focus();
+          if (!state.sent) sendResult(res);          // retry a result that could not be saved earlier
+          return;
+        }
+        if (saved && saved.n === Q.length && !saved.done) {
+          if (saved.endsAt > Date.now()) {
+            $('resume-box').hidden = false;
+            $('btn-resume').onclick = () => { state = saved; startExam(); };
+            $('btn-discard').onclick = () => { clearSaved(); $('resume-box').hidden = true; };
+          } else { state = saved; finish('timeup', true); return; }
+        }
+      }
+      show('start'); $('s-title').focus();
+    }
+
+    $('s-start').addEventListener('click', () => {
+      if (!$('s-agree').checked) { $('agree-err').hidden = false; $('s-agree').focus(); return; }
+      $('agree-err').hidden = true;
+      if (entry.format === 'template') {
+        const now = Date.now(), n = Q.length;
+        state = { n, student: student(), startedAt: now, endsAt: now + quiz.durationMinutes * 60000, answers: Array(n).fill(null), marked: Array(n).fill(false), visited: Array(n).fill(false), cur: 0, done: false, sent: false };
+        persist(); startExam();
+      } else startPlayer();
+    });
+
+    /* ================= PLAYER: teacher's own HTML ================= */
+    let lastMsg = '', lastMsgAt = 0, playerStarted = 0;
+    function startPlayer() {
+      const st = student();
+      $('pb-title').innerHTML = esc(entry.title) + '<small>' + esc([entry.subject, entry.chapter].filter(Boolean).join(' · ')) + '</small>';
+      $('pb-who').innerHTML = '<b>' + esc(st.name) + '</b>' + (who(st) ? ' · ' + esc(who(st)) : '');
+      $('pb-preview').hidden = !preview;
+      playerStarted = Date.now();
+      $('player-frame').srcdoc = prepareQuizHtml(html);
+      show('player');
+      window.addEventListener('beforeunload', onUnload);
+    }
+    function onUnload(e) { if (!savedCount && !preview) { e.preventDefault(); e.returnValue = ''; } }
+    window.addEventListener('message', (e) => {
+      const fr = $('player-frame');
+      if (!fr || e.source !== fr.contentWindow || !e.data || e.data.kpsi !== 'result') return;
+      const r = e.data.data || {};
+      const sig = JSON.stringify(r);
+      if (sig === lastMsg && Date.now() - lastMsgAt < 4000) return;
+      lastMsg = sig; lastMsgAt = Date.now();
+      saveHtmlResult(r);
+    });
+    const numOr = (v) => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+    async function saveHtmlResult(r) {
+      const score = numOr(r.score), total = numOr(r.total);
+      let pct = numOr(r.percent);
+      if (pct === null && score !== null && total) pct = Math.round(score / total * 100);
+      if (preview) { toast('Preview: score ' + score + ' / ' + total + ' detected. (Not saved in preview mode.)'); return; }
+      const st = student();
+      const secs = Math.round((Date.now() - playerStarted) / 1000);
+      try {
+        await addDoc(collection(db, 'results'), {
+          uid: S.user.uid, name: st.name, loginId: st.loginId, studentClass: st.cls, section: st.section, roll: st.roll,
+          quizId, quizTitle: entry.title, quizClass: entry['class'] || '', subject: entry.subject || '', chapter: entry.chapter || '',
+          score, total, percent: pct, correct: numOr(r.correct), wrong: numOr(r.wrong), unattempted: numOr(r.unattempted),
+          timeTaken: String(r.timeTaken || fmtClock(secs)).slice(0, 20), timeTakenSec: secs, grade: String(r.grade || '').slice(0, 60),
+          format: 'html', createdAt: serverTimestamp()
+        });
+        savedCount++;
+        toast('✓ Result saved: ' + score + ' / ' + total + (pct !== null ? ' (' + pct + '%)' : '') + '. Your teacher can see it now.', 'ok');
+      } catch (e) {
+        toast('Your result could not be saved: ' + friendlyError(e) + ' Please show this screen to your teacher.', 'err');
+      }
+    }
+    $('pb-exit').addEventListener('click', () => {
+      $('dlg-exit-text').textContent = preview ? 'Close the preview?' : savedCount ? 'Your result has been saved. You can leave now.' : 'Your result has not been saved yet. If you leave now, this attempt will be lost.';
+      $('dlg-exit').showModal();
+    });
+    $('exit-no').addEventListener('click', () => $('dlg-exit').close());
+    $('exit-yes').addEventListener('click', () => {
+      window.removeEventListener('beforeunload', onUnload);
+      location.href = preview ? 'admin.html#tests' : 'dashboard.html#results';
+    });
+
+    /* ================= BUILT-IN EXAM (quiz-data template) ================= */
     function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
     function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) { } }
-    function say(t) { $('announce').textContent = ''; setTimeout(function () { $('announce').textContent = t; }, 30); }
-    function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
-    function mk(n) { return M.round2(n); }
+    function say(t) { $('announce').textContent = ''; setTimeout(() => { $('announce').textContent = t; }, 30); }
+    const mk = (n) => round2(n);
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const san = sanitize;
 
-    /* ---------- load ---------- */
-    function init() {
-      if (!quizId) return fail('No quiz was selected. Please go back and choose a quiz.');
-      M.loadIndex().then(function (list) {
-        entry = list.filter(function (q) { return q.id === quizId; })[0];
-        if (!entry) throw new Error('This quiz could not be found. It may have been removed.');
-        if (entry.own) { buildOwnStart(); return null; }
-        return fetch(entry.file + '?t=' + Date.now(), { cache: 'no-store' });
-      }).then(function (r) {
-        if (r === null) return null;
-        if (!r.ok) throw new Error('The quiz file could not be loaded (error ' + r.status + ').');
-        return r.text();
-      }).then(function (txt) {
-        if (txt === null) return;
-        quiz = M.parseQuiz(txt);
-        if (entry.title) quiz.title = entry.title;
-        if (Number(entry.duration) > 0) quiz.durationMinutes = Number(entry.duration);
-        Q = quiz.questions;
-        document.title = quiz.title + ' – Online MCQ Portal';
-        var saved = loadSaved();
-        if (saved && saved.n === Q.length && saved.done) { state = saved; renderResult(computeResult(), saved.reason); show('result'); $('r-title').focus(); return; }
-        buildStart(saved && saved.n === Q.length && !saved.done ? saved : null);
-      }).catch(function (e) { fail(e.message); });
-    }
-
-    function fillClassSelect() {
-      var cls = (CFG.classes && CFG.classes.length) ? CFG.classes : ['IX', 'X', 'XI', 'XII'];
-      $('f-class').innerHTML = '<option value="">Select</option>' + cls.map(function (c) {
-        return '<option value="' + esc(c) + '"' + (c === entry['class'] ? ' selected' : '') + '>Class ' + esc(c) + '</option>';
-      }).join('');
-    }
-    function chipsHtml() {
-      return '<li class="chip">Class ' + esc(entry['class']) + '</li><li class="chip">' + esc(entry.subject) + '</li><li class="chip">' + esc(entry.chapter) + '</li>';
-    }
-    /* Teacher's own quiz page: collect details here, then open the page */
-    function buildOwnStart() {
-      document.title = entry.title + ' – Online MCQ Portal';
-      $('s-title').textContent = entry.title;
-      $('s-chips').innerHTML = chipsHtml();
-      $('s-portal-info').hidden = true; $('resume-box').hidden = true;
-      $('agree-text').textContent = 'I am ready to begin. The quiz and its timer start as soon as I click Start.';
-      fillClassSelect();
-      show('start'); $('s-title').focus();
-    }
-
-    function buildStart(saved) {
-      fillClassSelect();
-      $('s-title').textContent = quiz.title;
-      $('s-chips').innerHTML = chipsHtml();
-      var items = [
-        'This quiz has <strong>' + Q.length + ' questions</strong> and a total of <strong>' + quiz.totalMarks + ' marks</strong>.',
-        'You have <strong>' + M.fmtDuration(quiz.durationMinutes * 60) + '</strong>. The timer at the top shows the time left. When it reaches zero, your quiz is submitted automatically.',
-        quiz.negativeMarks > 0
-          ? 'Each wrong answer loses <strong>' + quiz.negativeMarks + ' mark(s)</strong>. Unanswered questions score zero.'
-          : 'There is <strong>no negative marking</strong>. Unanswered questions score zero.',
-        'Each question has only one correct answer. Choose an option, then press <strong>Save &amp; Next</strong>.',
-        'Use <strong>Mark for Review &amp; Next</strong> to come back to a question later. Use the question palette to jump to any question.',
-        'Do not close or refresh this page during the quiz. Your answers are kept on this device if the page reloads.'
-      ].concat(quiz.instructions.map(esc));
-      $('s-instr').innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
-
-      var rb = $('resume-box');
-      if (saved && saved.endsAt > Date.now()) {
-        rb.hidden = false; $('resume-name').textContent = saved.student.name;
-        $('btn-resume').onclick = function () { state = saved; startExam(); };
-        $('btn-discard').onclick = function () { clearSaved(); rb.hidden = true; };
-      } else if (saved) {
-        /* time ran out while the page was closed: submit what was saved */
-        state = saved; finish('timeup', true); return;
-      } else { rb.hidden = true; }
-      show('start'); $('s-title').focus();
-    }
-
-    $('start-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var v = {
-        name: $('f-name').value.replace(/\s+/g, ' ').trim(), cls: $('f-class').value,
-        section: $('f-section').value.trim().toUpperCase(), roll: $('f-roll').value.trim()
-      };
-      var checks = [['f-name', 'name-err', v.name], ['f-class', 'class-err', v.cls], ['f-section', 'section-err', v.section], ['f-roll', 'roll-err', v.roll], ['f-agree', 'agree-err', $('f-agree').checked]];
-      var first = null;
-      checks.forEach(function (c) {
-        $(c[1]).hidden = !!c[2]; $(c[0]).setAttribute('aria-invalid', c[2] ? 'false' : 'true');
-        if (!c[2] && !first) first = c[0];
-      });
-      if (first) { $(first).focus(); return; }
-      if (entry.own) {
-        try {
-          sessionStorage.setItem('mcq:student', JSON.stringify({
-            quizId: entry.id, name: v.name, cls: v.cls, section: v.section, roll: v.roll,
-            quizTitle: entry.title, quizClass: entry['class'], subject: entry.subject, chapter: entry.chapter, at: Date.now()
-          }));
-        } catch (e) { }
-        location.href = entry.file;
-        return;
-      }
-      var now = Date.now(), n = Q.length;
-      state = {
-        n: n, student: v,
-        startedAt: now, endsAt: now + quiz.durationMinutes * 60000,
-        answers: Array(n).fill(null), marked: Array(n).fill(false), visited: Array(n).fill(false),
-        cur: 0, done: false, sent: false
-      };
-      persist(); startExam();
-    });
-
-    /* ---------- exam ---------- */
     function statusOf(i) {
-      var a = state.answers[i] !== null, m = state.marked[i];
-      if (a && m) return 'answeredmarked';
-      if (m) return 'marked';
-      if (a) return 'answered';
+      const a = state.answers[i] !== null, m = state.marked[i];
+      if (a && m) return 'answeredmarked'; if (m) return 'marked'; if (a) return 'answered';
       return state.visited[i] ? 'notanswered' : 'notvisited';
     }
-    var STATUS_TEXT = {
-      notvisited: 'Not visited', notanswered: 'Not answered', answered: 'Answered',
-      marked: 'Marked for review', answeredmarked: 'Answered and marked for review'
-    };
-    var LEGEND = [
-      ['answered', 'Answered'], ['notanswered', 'Not Answered'], ['notvisited', 'Not Visited'],
-      ['marked', 'Marked for Review'], ['answeredmarked', 'Answered & Marked for Review']
-    ];
+    const STATUS_TEXT = { notvisited: 'Not visited', notanswered: 'Not answered', answered: 'Answered', marked: 'Marked for review', answeredmarked: 'Answered and marked for review' };
+    const LEGEND = [['answered', 'Answered'], ['notanswered', 'Not Answered'], ['notvisited', 'Not Visited'], ['marked', 'Marked for Review'], ['answeredmarked', 'Answered & Marked for Review']];
 
     function startExam() {
       $('e-title').textContent = quiz.title;
-      $('e-sub').textContent = 'Class ' + entry['class'] + ' · ' + entry.subject + ' · ' + entry.chapter;
-      $('cand-name').textContent = state.student.name + ' · ' + who(state.student);
-      $('pal-grid').innerHTML = Q.map(function (_, i) {
-        return '<button type="button" role="listitem" class="pal" data-i="' + i + '">' + (i + 1) + '</button>';
-      }).join('');
-      $('legend').innerHTML = LEGEND.map(function (l) {
-        return '<li><span class="pal s-' + l[0] + '" aria-hidden="true">•</span><span>' + l[1] + '</span><span class="count" id="cnt-' + l[0] + '">0</span></li>';
-      }).join('');
+      $('e-sub').textContent = ['Class ' + entry['class'], entry.subject, entry.chapter].filter(Boolean).join(' · ');
+      $('cand-name').textContent = state.student.name + (who(state.student) ? ' · ' + who(state.student) : '');
+      $('pal-grid').innerHTML = Q.map((_, i) => '<button type="button" role="listitem" class="pal" data-i="' + i + '">' + (i + 1) + '</button>').join('');
+      $('legend').innerHTML = LEGEND.map((l) => '<li><span class="pal s-' + l[0] + '" aria-hidden="true">•</span><span>' + l[1] + '</span><span class="count" id="cnt-' + l[0] + '">0</span></li>').join('');
       announced = {}; lastSec = -1;
-      show('exam');
-      goto(state.cur, false);
+      show('exam'); goto(state.cur, false);
       tick(); clearInterval(timerH); timerH = setInterval(tick, 250);
-      window.addEventListener('beforeunload', onUnload);
+      window.addEventListener('beforeunload', onExamUnload);
     }
-    function onUnload(e) { if (state && !state.done) { e.preventDefault(); e.returnValue = ''; } }
-
+    function onExamUnload(e) { if (state && !state.done) { e.preventDefault(); e.returnValue = ''; } }
     function goto(i, focus) {
       i = Math.max(0, Math.min(Q.length - 1, i));
       state.cur = i; state.visited[i] = true;
-      renderQuestion();
-      renderPalette();
-      persist();
-      closePalette();
+      renderQuestion(); renderPalette(); persist(); closePalette();
       if (focus !== false) { $('q-heading').focus(); window.scrollTo(0, 0); }
     }
-
     function renderQuestion() {
-      var i = state.cur, q = Q[i];
+      const i = state.cur, q = Q[i];
       $('q-heading').textContent = 'Question ' + (i + 1) + ' of ' + Q.length;
       $('q-marks').textContent = mk(q.marks) + (q.marks === 1 ? ' mark' : ' marks') + (quiz.negativeMarks ? ' · −' + quiz.negativeMarks + ' for wrong' : '');
       $('q-text').innerHTML = san(q.q);
-      $('opts').innerHTML = q.options.map(function (o, k) {
-        return '<label class="opt"><input type="radio" name="opt" value="' + k + '"' + (state.answers[i] === k ? ' checked' : '') + '>' +
-          '<span class="opt-key" aria-hidden="true">' + LETTERS[k] + '</span><span class="sr-only">Option ' + LETTERS[k] + ': </span>' +
-          '<span class="opt-text">' + san(o) + '</span></label>';
-      }).join('');
-      $('b-prev').disabled = (i === 0);
-      $('b-next').disabled = (i === Q.length - 1);
+      $('opts').innerHTML = q.options.map((o, k) => '<label class="opt"><input type="radio" name="opt" value="' + k + '"' + (state.answers[i] === k ? ' checked' : '') + '>' +
+        '<span class="opt-key" aria-hidden="true">' + LETTERS[k] + '</span><span class="sr-only">Option ' + LETTERS[k] + ': </span><span class="opt-text">' + san(o) + '</span></label>').join('');
+      $('b-prev').disabled = (i === 0); $('b-next').disabled = (i === Q.length - 1);
       $('b-save').innerHTML = (i === Q.length - 1) ? 'Save' : 'Save &amp; Next ▶';
       $('b-mark').innerHTML = state.marked[i] ? 'Remove Review Mark' : (i === Q.length - 1 ? 'Mark for Review' : 'Mark for Review &amp; Next');
       $('b-clear').disabled = state.answers[i] === null;
     }
-
     function renderPalette() {
-      var counts = { answered: 0, notanswered: 0, notvisited: 0, marked: 0, answeredmarked: 0 };
-      Array.prototype.forEach.call($('pal-grid').children, function (b, i) {
-        var s = statusOf(i); counts[s]++;
-        b.className = 'pal s-' + s;
-        b.setAttribute('aria-label', 'Question ' + (i + 1) + ', ' + STATUS_TEXT[s]);
+      const counts = { answered: 0, notanswered: 0, notvisited: 0, marked: 0, answeredmarked: 0 };
+      Array.from($('pal-grid').children).forEach((b, i) => {
+        const s = statusOf(i); counts[s]++;
+        b.className = 'pal s-' + s; b.setAttribute('aria-label', 'Question ' + (i + 1) + ', ' + STATUS_TEXT[s]);
         if (i === state.cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       });
-      Object.keys(counts).forEach(function (k) { var el = $('cnt-' + k); if (el) el.textContent = counts[k]; });
-      var cs = statusOf(state.cur);
-      $('q-state').textContent = STATUS_TEXT[cs];
+      Object.keys(counts).forEach((k) => { const el = $('cnt-' + k); if (el) el.textContent = counts[k]; });
+      $('q-state').textContent = STATUS_TEXT[statusOf(state.cur)];
       $('b-clear').disabled = state.answers[state.cur] === null;
       return counts;
     }
-
-    $('opts').addEventListener('change', function (e) {
+    $('opts').addEventListener('change', (e) => {
       if (e.target.name !== 'opt') return;
-      state.answers[state.cur] = Number(e.target.value);
-      persist(); renderPalette();
+      state.answers[state.cur] = Number(e.target.value); persist(); renderPalette();
       say('Option ' + LETTERS[state.answers[state.cur]] + ' selected and saved.');
     });
-    $('pal-grid').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-i]'); if (b) goto(Number(b.dataset.i));
-    });
-    $('b-prev').addEventListener('click', function () { goto(state.cur - 1); });
-    $('b-next').addEventListener('click', function () { goto(state.cur + 1); });
-    $('b-save').addEventListener('click', function () {
+    $('pal-grid').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) goto(Number(b.dataset.i)); });
+    $('b-prev').addEventListener('click', () => goto(state.cur - 1));
+    $('b-next').addEventListener('click', () => goto(state.cur + 1));
+    $('b-save').addEventListener('click', () => {
       persist();
       if (state.cur < Q.length - 1) goto(state.cur + 1);
-      else { renderPalette(); say(state.answers[state.cur] === null ? 'This is the last question. No answer selected yet.' : 'Answer saved. This is the last question. Use Submit Quiz when you are ready.'); }
+      else { renderPalette(); say(state.answers[state.cur] === null ? 'This is the last question. No answer selected yet.' : 'Answer saved. This is the last question. Use Submit Test when you are ready.'); }
     });
-    $('b-mark').addEventListener('click', function () {
+    $('b-mark').addEventListener('click', () => {
       if (state.marked[state.cur]) { state.marked[state.cur] = false; persist(); renderQuestion(); renderPalette(); say('Review mark removed.'); return; }
       state.marked[state.cur] = true; persist();
-      if (state.cur < Q.length - 1) goto(state.cur + 1);
-      else { renderQuestion(); renderPalette(); say('Marked for review.'); }
+      if (state.cur < Q.length - 1) goto(state.cur + 1); else { renderQuestion(); renderPalette(); say('Marked for review.'); }
     });
-    $('b-clear').addEventListener('click', function () {
-      state.answers[state.cur] = null; persist(); renderQuestion(); renderPalette(); say('Your response has been cleared.');
-    });
+    $('b-clear').addEventListener('click', () => { state.answers[state.cur] = null; persist(); renderQuestion(); renderPalette(); say('Your response has been cleared.'); });
 
-    /* text size */
-    var scale = 1;
+    let scale = 1;
     function setScale(v) { scale = Math.max(.9, Math.min(1.6, v)); document.documentElement.style.setProperty('--font-scale', scale); }
-    $('fs-minus').addEventListener('click', function () { setScale(scale - .1); });
-    $('fs-plus').addEventListener('click', function () { setScale(scale + .1); });
+    $('fs-minus').addEventListener('click', () => setScale(scale - .1));
+    $('fs-plus').addEventListener('click', () => setScale(scale + .1));
 
-    /* mobile palette drawer */
     function openPalette() { $('palette').classList.add('open'); $('pal-open').setAttribute('aria-expanded', 'true'); $('pal-close').focus(); }
     function closePalette() { $('palette').classList.remove('open'); $('pal-open').setAttribute('aria-expanded', 'false'); }
     $('pal-open').addEventListener('click', openPalette);
-    $('pal-close').addEventListener('click', function () { closePalette(); $('pal-open').focus(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('palette').classList.contains('open')) { closePalette(); $('pal-open').focus(); } });
+    $('pal-close').addEventListener('click', () => { closePalette(); $('pal-open').focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('palette').classList.contains('open')) { closePalette(); $('pal-open').focus(); } });
 
-    /* ---------- timer ---------- */
     function tick() {
-      var left = Math.ceil((state.endsAt - Date.now()) / 1000);
-      var total = quiz.durationMinutes * 60;
+      const left = Math.ceil((state.endsAt - Date.now()) / 1000), total = quiz.durationMinutes * 60;
       if (left <= 0) { $('timer-val').textContent = '00:00'; finish('timeup'); return; }
       if (left === lastSec) return;
       lastSec = left;
-      $('timer-val').textContent = M.fmtClock(left);
-      var t = $('timer');
+      $('timer-val').textContent = fmtClock(left);
+      const t = $('timer');
       t.className = 'timer' + (left <= Math.max(60, total * .1) ? ' danger' : (left <= total * .25 ? ' warn' : ''));
-      t.setAttribute('aria-label', 'Time left ' + M.fmtDuration(left));
+      t.setAttribute('aria-label', 'Time left ' + fmtDuration(left));
       if (total > 600 && left <= 300 && !announced.five) { announced.five = 1; say('Five minutes left.'); }
       if (total > 120 && left <= 60 && !announced.one) { announced.one = 1; $('alert').textContent = 'One minute left.'; }
     }
 
-    /* ---------- submit ---------- */
-    $('b-submit').addEventListener('click', function () {
-      var c = renderPalette(), unans = c.notanswered + c.notvisited + c.marked;
-      $('sum-table').innerHTML =
-        '<tr><th scope="row">Total questions</th><td>' + Q.length + '</td></tr>' +
-        '<tr><th scope="row">Answered</th><td>' + (c.answered + c.answeredmarked) + '</td></tr>' +
-        '<tr><th scope="row">Not answered</th><td>' + unans + '</td></tr>' +
-        '<tr><th scope="row">Marked for review</th><td>' + (c.marked + c.answeredmarked) + '</td></tr>';
-      var w = $('sum-warn');
-      w.hidden = !unans; w.textContent = unans ? 'You still have ' + plural(unans, 'unanswered question') + '.' : '';
+    $('b-submit').addEventListener('click', () => {
+      const c = renderPalette(), unans = c.notanswered + c.notvisited + c.marked;
+      $('sum-table').innerHTML = '<tr><th scope="row">Total questions</th><td>' + Q.length + '</td></tr><tr><th scope="row">Answered</th><td>' + (c.answered + c.answeredmarked) + '</td></tr>' +
+        '<tr><th scope="row">Not answered</th><td>' + unans + '</td></tr><tr><th scope="row">Marked for review</th><td>' + (c.marked + c.answeredmarked) + '</td></tr>';
+      const w = $('sum-warn'); w.hidden = !unans; w.textContent = unans ? 'You still have ' + plural(unans, 'unanswered question') + '.' : '';
       $('dlg-submit').showModal();
     });
-    $('dlg-back').addEventListener('click', function () { $('dlg-submit').close(); });
-    $('dlg-yes').addEventListener('click', function () { $('dlg-submit').close(); finish('manual'); });
-    $('dlg-time-ok').addEventListener('click', function () { $('dlg-time').close(); $('r-title').focus(); });
+    $('dlg-back').addEventListener('click', () => $('dlg-submit').close());
+    $('dlg-yes').addEventListener('click', () => { $('dlg-submit').close(); finish('manual'); });
+    $('dlg-time-ok').addEventListener('click', () => { $('dlg-time').close(); $('r-title').focus(); });
 
     function finish(reason, silent) {
       if (state.done) return;
-      state.done = true; state.reason = reason;
-      state.submittedAt = Math.min(Date.now(), state.endsAt);
-      clearInterval(timerH);
-      window.removeEventListener('beforeunload', onUnload);
+      state.done = true; state.reason = reason; state.submittedAt = Math.min(Date.now(), state.endsAt);
+      clearInterval(timerH); window.removeEventListener('beforeunload', onExamUnload);
       if ($('dlg-submit').open) $('dlg-submit').close();
-      closePalette();
-      persist();
-      var res = computeResult();
-      renderResult(res, reason);
-      show('result');
-      sendResult(res);
+      closePalette(); persist();
+      const res = computeResult();
+      renderResult(res, reason); show('result'); sendResult(res);
       if (reason === 'timeup' && !silent) $('dlg-time').showModal(); else $('r-title').focus();
     }
-
-    /* ---------- result ---------- */
     function computeResult() {
-      var correct = 0, wrong = 0, un = 0, score = 0, total = 0;
-      var rows = Q.map(function (q, i) {
-        var a = state.answers[i], st;
-        total += q.marks;
+      let correct = 0, wrong = 0, un = 0, score = 0, total = 0;
+      const rows = Q.map((q, i) => {
+        const a = state.answers[i]; let st; total += q.marks;
         if (a === null || a === undefined) { st = 'un'; un++; }
         else if (a === q.answer) { st = 'ok'; correct++; score += q.marks; }
         else { st = 'bad'; wrong++; score -= quiz.negativeMarks; }
-        return { i: i, status: st, sel: a === undefined ? null : a };
+        return { i, status: st, sel: a === undefined ? null : a };
       });
-      var taken = Math.max(0, Math.round(((state.submittedAt || Date.now()) - state.startedAt) / 1000));
-      return {
-        rows: rows, correct: correct, wrong: wrong, un: un, score: mk(score), total: mk(total),
-        pct: total ? Math.max(0, mk(score / total * 100)) : 0, taken: taken
-      };
+      const taken = Math.max(0, Math.round(((state.submittedAt || Date.now()) - state.startedAt) / 1000));
+      return { rows, correct, wrong, un, score: mk(score), total: mk(total), pct: total ? Math.max(0, mk(score / total * 100)) : 0, taken };
     }
-
     function renderResult(r, reason) {
-      var s = state.student, rows = r.rows;
-      var html = '';
-      html += '<div class="score-hero"><div class="big" aria-label="Score ' + r.score + ' out of ' + r.total + '">' + r.score + ' / ' + r.total + '</div>' +
-        '<p>' + r.pct + '% · ' + esc(quiz.title) + '</p></div>';
-      if (reason === 'timeup') html += '<p class="msg info">Time was up, so your quiz was submitted automatically.</p>';
-      html += '<div id="send-status" class="msg ok no-print" role="status" hidden></div>';
-      html += '<ul class="stat-grid">' +
-        '<li class="stat ok"><span class="v">' + r.correct + '</span>Correct</li>' +
-        '<li class="stat bad"><span class="v">' + r.wrong + '</span>Wrong</li>' +
-        '<li class="stat"><span class="v">' + r.un + '</span>Not attempted</li>' +
-        '<li class="stat"><span class="v">' + M.fmtDuration(r.taken) + '</span>Time taken</li></ul>';
-      html += '<p class="muted"><strong>Name:</strong> ' + esc(s.name) + ' · <strong>' + esc(who(s)) + '</strong>' +
-        ' · Quiz: Class ' + esc(entry['class']) + ' · ' + esc(entry.subject) + ' · ' + esc(entry.chapter) + '</p>';
-      html += '<div class="toolbar no-print">' +
-        '<button type="button" class="btn success" id="r-pdf">⬇ Download result (PDF)</button>' +
-        '<button type="button" class="btn ghost" id="r-print">Print</button>' +
-        '<button type="button" class="btn ghost" id="r-retake">Try again</button>' +
-        '<a class="btn ghost" href="index.html">Back to all quizzes</a></div>';
-      html += '<h2>Answer review</h2>';
-      html += '<div class="filters no-print" role="group" aria-label="Filter answers">' +
-        '<button type="button" data-f="all" aria-pressed="true">All (' + rows.length + ')</button>' +
-        '<button type="button" data-f="ok" aria-pressed="false">Correct (' + r.correct + ')</button>' +
-        '<button type="button" data-f="bad" aria-pressed="false">Wrong (' + r.wrong + ')</button>' +
-        '<button type="button" data-f="un" aria-pressed="false">Not attempted (' + r.un + ')</button></div>';
-      html += '<div id="rv-list">' + rows.map(function (row) {
-        var q = Q[row.i], delta, badge;
-        if (row.status === 'ok') { delta = '+' + mk(q.marks); badge = '<span class="badge ok">✓ Correct (' + delta + ')</span>'; }
-        else if (row.status === 'bad') { delta = quiz.negativeMarks ? '−' + quiz.negativeMarks : '0'; badge = '<span class="badge bad">✗ Wrong (' + delta + ')</span>'; }
-        else { badge = '<span class="badge un">— Not attempted (0)</span>'; }
-        var opts = q.options.map(function (o, k) {
-          var cls = '', tags = '';
+      const s = state.student, rows = r.rows;
+      let h = '<div class="score-hero"><div class="big" aria-label="Score ' + r.score + ' out of ' + r.total + '">' + r.score + ' / ' + r.total + '</div><p>' + r.pct + '% · ' + esc(quiz.title) + '</p></div>';
+      if (reason === 'timeup') h += '<p class="alert info">Time was up, so your test was submitted automatically.</p>';
+      h += '<div id="send-status" class="alert no-print" role="status" hidden></div>';
+      h += '<ul class="stat-grid"><li class="stat ok"><span class="v">' + r.correct + '</span>Correct</li><li class="stat bad"><span class="v">' + r.wrong + '</span>Wrong</li>' +
+        '<li class="stat"><span class="v">' + r.un + '</span>Not attempted</li><li class="stat"><span class="v">' + fmtDuration(r.taken) + '</span>Time taken</li></ul>';
+      h += '<p class="muted"><strong>Name:</strong> ' + esc(s.name) + (who(s) ? ' · <strong>' + esc(who(s)) + '</strong>' : '') + ' · ' + esc(['Class ' + entry['class'], entry.subject, entry.chapter].filter(Boolean).join(' · ')) + '</p>';
+      h += '<div class="toolbar no-print"><button type="button" class="btn btn-success" id="r-pdf">⬇ Download result (PDF)</button><button type="button" class="btn btn-ghost" id="r-print">Print</button>' +
+        '<button type="button" class="btn btn-ghost" id="r-retake">Try again</button><a class="btn btn-ghost" href="' + (preview ? 'admin.html#tests' : 'dashboard.html') + '">' + (preview ? 'Back to admin' : 'My dashboard') + '</a></div>';
+      h += '<h2>Answer review</h2><div class="filters no-print" role="group" aria-label="Filter answers">' +
+        '<button type="button" data-f="all" aria-pressed="true">All (' + rows.length + ')</button><button type="button" data-f="ok" aria-pressed="false">Correct (' + r.correct + ')</button>' +
+        '<button type="button" data-f="bad" aria-pressed="false">Wrong (' + r.wrong + ')</button><button type="button" data-f="un" aria-pressed="false">Not attempted (' + r.un + ')</button></div>';
+      h += '<div id="rv-list">' + rows.map((row) => {
+        const q = Q[row.i]; let badge;
+        if (row.status === 'ok') badge = '<span class="tag ok">✓ Correct (+' + mk(q.marks) + ')</span>';
+        else if (row.status === 'bad') badge = '<span class="tag bad">✗ Wrong (' + (quiz.negativeMarks ? '−' + quiz.negativeMarks : '0') + ')</span>';
+        else badge = '<span class="tag grey">— Not attempted (0)</span>';
+        const opts = q.options.map((o, k) => {
+          let cls = '', tags = '';
           if (k === q.answer) { cls = ' ro-correct'; tags += '<span class="tag ok">✓ Correct answer</span>'; }
-          if (k === row.sel) {
-            if (k === q.answer) tags += '<span class="tag ok">Your answer</span>';
-            else { cls = ' ro-wrong'; tags += '<span class="tag bad">✗ Your answer (wrong)</span>'; }
-          }
+          if (k === row.sel) { if (k === q.answer) tags += '<span class="tag ok">Your answer</span>'; else { cls = ' ro-wrong'; tags += '<span class="tag bad">✗ Your answer (wrong)</span>'; } }
           return '<li class="ro' + cls + '"><span class="opt-key">' + LETTERS[k] + '</span><span class="opt-text">' + san(o) + '</span>' + tags + '</li>';
         }).join('');
         return '<article class="rv rv-' + row.status + '" data-s="' + row.status + '"><div class="rv-head"><h3>Question ' + (row.i + 1) + '</h3>' + badge + '</div>' +
-          '<div class="q-text" style="font-weight:600">' + san(q.q) + '</div><ul class="rv-opts">' + opts + '</ul>' +
-          (q.explanation ? '<div class="expl"><strong>Explanation:</strong> ' + san(q.explanation) + '</div>' : '') + '</article>';
+          '<div class="q-text">' + san(q.q) + '</div><ul class="rv-opts">' + opts + '</ul>' + (q.explanation ? '<div class="expl"><strong>Explanation:</strong> ' + san(q.explanation) + '</div>' : '') + '</article>';
       }).join('') + '</div>';
-      $('r-body').innerHTML = html;
+      $('r-body').innerHTML = h;
       showSendStatus();
     }
-
-    function showSendStatus() {
-      var el = $('send-status'); if (!el) return;
-      if (CFG.resultsEndpoint && state.sent) { el.hidden = false; el.textContent = 'Your result has been sent to your teacher.'; }
+    function showSendStatus(err) {
+      const el = $('send-status'); if (!el) return;
+      if (preview) { el.hidden = false; el.className = 'alert warn no-print'; el.textContent = 'Preview mode: this result was not saved.'; }
+      else if (state.sent) { el.hidden = false; el.className = 'alert ok no-print'; el.textContent = '✓ Your result has been saved and shared with your teacher.'; }
+      else if (err) { el.hidden = false; el.className = 'alert err no-print'; el.textContent = 'Your result could not be saved (' + err + '). It will be tried again when you reopen this test. You can also download the PDF and show it to your teacher.'; }
       else el.hidden = true;
     }
-
-    $('r-body').addEventListener('click', function (e) {
-      var f = e.target.closest('button[data-f]');
+    $('r-body').addEventListener('click', (e) => {
+      const f = e.target.closest('button[data-f]');
       if (f) {
-        Array.prototype.forEach.call(document.querySelectorAll('.filters button'), function (b) { b.setAttribute('aria-pressed', b === f ? 'true' : 'false'); });
-        Array.prototype.forEach.call(document.querySelectorAll('#rv-list .rv'), function (a) { a.hidden = !(f.dataset.f === 'all' || a.dataset.s === f.dataset.f); });
+        document.querySelectorAll('.filters button').forEach((b) => b.setAttribute('aria-pressed', b === f ? 'true' : 'false'));
+        document.querySelectorAll('#rv-list .rv').forEach((a) => { a.hidden = !(f.dataset.f === 'all' || a.dataset.s === f.dataset.f); });
         return;
       }
       if (e.target.id === 'r-pdf') downloadPdf();
-      if (e.target.id === 'r-print') printResult();
+      if (e.target.id === 'r-print') { const all = document.querySelector('.filters [data-f=all]'); if (all) all.click(); window.print(); }
       if (e.target.id === 'r-retake') { clearSaved(); location.reload(); }
     });
-
-    function printResult() {
-      var all = document.querySelector('.filters [data-f=all]'); if (all) all.click();
-      window.print();
+    async function sendResult(r) {
+      if (preview || state.sent) return;
+      const s = state.student;
+      try {
+        await addDoc(collection(db, 'results'), {
+          uid: S.user.uid, name: s.name, loginId: s.loginId || '', studentClass: s.cls || '', section: s.section || '', roll: s.roll || '',
+          quizId, quizTitle: quiz.title, quizClass: entry['class'] || '', subject: entry.subject || '', chapter: entry.chapter || '',
+          score: r.score, total: r.total, percent: r.pct, correct: r.correct, wrong: r.wrong, unattempted: r.un,
+          timeTaken: fmtClock(r.taken), timeTakenSec: r.taken, grade: '',
+          answers: r.rows.map((x) => (x.i + 1) + ':' + (x.sel === null ? '-' : LETTERS[x.sel])).join(' '),
+          format: 'template', createdAt: serverTimestamp()
+        });
+        state.sent = true; persist(); showSendStatus();
+      } catch (e) { showSendStatus(friendlyError(e)); }
     }
 
-    /* Send result to the teacher (only when an endpoint is set in config.js) */
-    function sendResult(r) {
-      if (!CFG.resultsEndpoint || state.sent) return;
-      var payload = {
-        time: new Date().toISOString(), quizId: quizId, quizTitle: quiz.title,
-        'class': entry['class'], subject: entry.subject, chapter: entry.chapter,
-        name: state.student.name, studentClass: state.student.cls || '', section: state.student.section || '', roll: state.student.roll,
-        quizClass: entry['class'], score: r.score, total: r.total, percent: r.pct,
-        correct: r.correct, wrong: r.wrong, unattempted: r.un, timeTaken: M.fmtClock(r.taken), timeTakenSec: r.taken,
-        answers: r.rows.map(function (x) { return (x.i + 1) + ':' + (x.sel === null ? '-' : LETTERS[x.sel]); }).join(' ')
-      };
-      fetch(CFG.resultsEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-        .then(function () { state.sent = true; persist(); showSendStatus(); })
-        .catch(function () { /* result stays on this device; student can still download the PDF */ });
-    }
-
-    /* ---------- PDF (uses the bundled pdf-lib.min.js, loaded only when needed) ---------- */
+    /* ---------- PDF (bundled pdf-lib.min.js, loaded only when needed) ---------- */
     function loadPdfLib() {
-      return new Promise(function (resolve, reject) {
+      return new Promise((resolve, reject) => {
         if (window.PDFLib) return resolve(window.PDFLib);
-        var s = document.createElement('script');
-        s.src = 'pdf-lib.min.js';
-        s.onload = function () { window.PDFLib ? resolve(window.PDFLib) : reject(new Error('PDF tool missing')); };
-        s.onerror = function () { reject(new Error('Could not load the PDF tool')); };
+        const s = document.createElement('script'); s.src = 'pdf-lib.min.js';
+        s.onload = () => (window.PDFLib ? resolve(window.PDFLib) : reject(new Error('PDF tool missing')));
+        s.onerror = () => reject(new Error('Could not load the PDF tool'));
         document.head.appendChild(s);
       });
     }
-    function pdfText(html) {
-      html = String(html == null ? '' : html).replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1');
-      return M.toText(html).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014\u2212]/g, '-')
-        .replace(/\u2022/g, '*').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ').replace(/\u00BD/g, '1/2');
+    function pdfText(h) {
+      h = String(h == null ? '' : h).replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1');
+      return toText(h).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014\u2212]/g, '-').replace(/\u2022/g, '*').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ').replace(/\u00BD/g, '1/2');
     }
-    function plain(t) { return pdfText(esc(t)); }
+    const plain = (t) => pdfText(esc(t));
     function downloadPdf() {
-      var r = computeResult();
-      var btn = $('r-pdf'); btn.disabled = true; btn.textContent = 'Preparing PDF…';
-      var done = function () { btn.disabled = false; btn.textContent = '⬇ Download result (PDF)'; };
-      var fallback = function (why) { done(); alert(why + ' In the next window, choose "Save as PDF" as the printer.'); printResult(); };
-      /* The PDF fonts only support Latin text; for other scripts use the browser's Save as PDF */
-      var all = [quiz.title, entry.subject, entry.chapter, state.student.name, state.student.roll].map(plain).concat(Q.map(function (q) { return pdfText(q.q) + pdfText(q.explanation) + q.options.map(pdfText).join(''); })).join('');
-      if (/[^\u0000-\u00FF]/.test(all)) return fallback('This quiz uses special characters or another language.');
-      loadPdfLib().then(function (L) { return buildPdf(L, r); })
-        .then(done)
-        .catch(function () { fallback('The PDF could not be created.'); });
+      const r = computeResult(), btn = $('r-pdf');
+      btn.disabled = true; btn.textContent = 'Preparing PDF…';
+      const done = () => { btn.disabled = false; btn.textContent = '⬇ Download result (PDF)'; };
+      const fallback = (why) => { done(); alert(why + ' In the next window, choose "Save as PDF" as the printer.'); window.print(); };
+      const all = [quiz.title, entry.subject, entry.chapter, state.student.name, state.student.roll].map(plain).concat(Q.map((q) => pdfText(q.q) + pdfText(q.explanation) + q.options.map(pdfText).join(''))).join('');
+      if (/[^\u0000-\u00FF]/.test(all)) return fallback('This test uses special characters or another language.');
+      loadPdfLib().then((L) => buildPdf(L, r)).then(done).catch(() => fallback('The PDF could not be created.'));
     }
     function buildPdf(L, r) {
-      var rgb = L.rgb, NAVY = rgb(11 / 255, 42 / 255, 91 / 255), INK = rgb(20 / 255, 24 / 255, 31 / 255),
-          GREEN = rgb(15 / 255, 107 / 255, 55 / 255), RED = rgb(168 / 255, 32 / 255, 15 / 255), GREY = rgb(70 / 255, 77 / 255, 94 / 255);
-      var PW = 595.28, PH = 841.89, ML = 42, MB = 52, CW = PW - 2 * ML;
-      var doc, reg, bold, ital, page, y, pages = [];
-      function newPage() { page = doc.addPage([PW, PH]); pages.push(page); y = PH - 50; }
+      const rgb = L.rgb, NAVY = rgb(11 / 255, 31 / 255, 68 / 255), GOLD = rgb(229 / 255, 168 / 255, 35 / 255), INK = rgb(15 / 255, 23 / 255, 42 / 255),
+        GREEN = rgb(21 / 255, 115 / 255, 71 / 255), RED = rgb(180 / 255, 35 / 255, 24 / 255), GREY = rgb(91 / 255, 101 / 255, 119 / 255);
+      const PW = 595.28, PH = 841.89, ML = 42, MB = 52, CW = PW - 2 * ML;
+      let d, reg, bold, ital, page, y; const pages = [];
+      const newPage = () => { page = d.addPage([PW, PH]); pages.push(page); y = PH - 50; };
       function wrap(text, font, size, maxW) {
-        var out = [];
-        String(text).split(/\n/).forEach(function (para) {
-          var words = para.split(/\s+/).filter(Boolean), line = '';
-          words.forEach(function (w) {
-            var t = line ? line + ' ' + w : w;
+        const out = [];
+        String(text).split(/\n/).forEach((para) => {
+          let line = '';
+          para.split(/\s+/).filter(Boolean).forEach((w) => {
+            const t = line ? line + ' ' + w : w;
             if (font.widthOfTextAtSize(t, size) <= maxW) { line = t; return; }
             if (line) out.push(line);
-            while (font.widthOfTextAtSize(w, size) > maxW) {          /* very long word: split it */
-              var k = w.length; while (k > 1 && font.widthOfTextAtSize(w.slice(0, k), size) > maxW) k--;
-              out.push(w.slice(0, k)); w = w.slice(k);
-            }
+            while (font.widthOfTextAtSize(w, size) > maxW) { let k = w.length; while (k > 1 && font.widthOfTextAtSize(w.slice(0, k), size) > maxW) k--; out.push(w.slice(0, k)); w = w.slice(k); }
             line = w;
           });
           out.push(line);
@@ -644,69 +624,48 @@
         return out;
       }
       function write(text, o) {
-        o = o || {};
-        var size = o.size || 10, font = o.font || reg, lh = size * 1.4, indent = o.indent || 0;
-        wrap(text, font, size, CW - indent).forEach(function (ln) {
-          if (y - lh < MB) newPage();
-          page.drawText(ln, { x: ML + indent, y: y - size, size: size, font: font, color: o.color || INK });
-          y -= lh;
-        });
+        o = o || {}; const size = o.size || 10, font = o.font || reg, lh = size * 1.4, indent = o.indent || 0;
+        wrap(text, font, size, CW - indent).forEach((ln) => { if (y - lh < MB) newPage(); page.drawText(ln, { x: ML + indent, y: y - size, size, font, color: o.color || INK }); y -= lh; });
       }
-      function rule() { page.drawLine({ start: { x: ML, y: y }, end: { x: PW - ML, y: y }, thickness: 1, color: NAVY }); }
-
-      return L.PDFDocument.create().then(function (d) {
-        doc = d;
-        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), doc.embedFont(L.StandardFonts.HelveticaOblique)]);
-      }).then(function (f) {
-        reg = f[0]; bold = f[1]; ital = f[2];
-        newPage();
-        page.drawRectangle({ x: 0, y: PH - 86, width: PW, height: 86, color: NAVY });
-        page.drawText('Online MCQ Portal - Result Report', { x: ML, y: PH - 38, size: 19, font: bold, color: rgb(1, 1, 1) });
-        page.drawText(wrap(plain(quiz.title), reg, 11, CW)[0], { x: ML, y: PH - 62, size: 11, font: reg, color: rgb(1, 1, 1) });
-        y = PH - 86 - 24;
-        write('Student: ' + plain(state.student.name) + '     ' + plain(who(state.student)), { font: bold, size: 12 }); y -= 2;
-        write('Class ' + plain(entry['class']) + '   |   ' + plain(entry.subject) + '   |   ' + plain(entry.chapter));
-        write('Date: ' + new Date(state.submittedAt || Date.now()).toLocaleString() + '     Time taken: ' + M.fmtDuration(r.taken));
-        y -= 6; rule(); y -= 10;
-        write('Score: ' + r.score + ' / ' + r.total + '   (' + r.pct + '%)', { font: bold, size: 18 }); y -= 2;
-        write('Correct: ' + r.correct + '      Wrong: ' + r.wrong + '      Not attempted: ' + r.un + (quiz.negativeMarks ? '      Negative marking: -' + quiz.negativeMarks + ' per wrong answer' : ''));
-        y -= 8; rule(); y -= 12;
-        write('Answer review', { font: bold, size: 14 }); y -= 4;
-        r.rows.forEach(function (row) {
-          var q = Q[row.i];
-          var lbl = row.status === 'ok' ? 'CORRECT' : (row.status === 'bad' ? 'WRONG' : 'NOT ATTEMPTED');
-          var col = row.status === 'ok' ? GREEN : (row.status === 'bad' ? RED : GREY);
-          if (y - 60 < MB) newPage();
-          y -= 6;
-          write('Q' + (row.i + 1) + '.   ' + lbl, { font: bold, color: col, size: 10.5 });
-          write(pdfText(q.q), { font: bold, size: 11 });
-          q.options.forEach(function (o, k) {
-            var tag = '';
-            if (k === q.answer) tag += '   <- correct answer';
-            if (k === row.sel) tag += (k === q.answer ? '   (your answer)' : '   <- your answer (wrong)');
-            write(LETTERS[k] + ')  ' + pdfText(o) + tag, { indent: 12, font: (k === q.answer || k === row.sel) ? bold : reg, color: k === q.answer ? GREEN : (k === row.sel ? RED : INK) });
+      const rule = () => page.drawLine({ start: { x: ML, y }, end: { x: PW - ML, y }, thickness: 1, color: NAVY });
+      return L.PDFDocument.create().then((doc_) => { d = doc_; return Promise.all([d.embedFont(L.StandardFonts.Helvetica), d.embedFont(L.StandardFonts.HelveticaBold), d.embedFont(L.StandardFonts.HelveticaOblique)]); })
+        .then((f) => {
+          [reg, bold, ital] = f; newPage();
+          page.drawRectangle({ x: 0, y: PH - 92, width: PW, height: 92, color: NAVY });
+          page.drawRectangle({ x: 0, y: PH - 96, width: PW, height: 4, color: GOLD });
+          page.drawText(plain(SCHOOL.name), { x: ML, y: PH - 36, size: 17, font: bold, color: rgb(1, 1, 1) });
+          page.drawText('Online Test Portal - Result Report', { x: ML, y: PH - 56, size: 11, font: reg, color: GOLD });
+          page.drawText(wrap(plain(quiz.title), reg, 10.5, CW)[0], { x: ML, y: PH - 76, size: 10.5, font: reg, color: rgb(1, 1, 1) });
+          y = PH - 96 - 24;
+          write('Student: ' + plain(state.student.name) + '     ' + plain(who(state.student)), { font: bold, size: 12 }); y -= 2;
+          write(['Class ' + plain(entry['class']), plain(entry.subject), plain(entry.chapter)].filter(Boolean).join('   |   '));
+          write('Date: ' + new Date(state.submittedAt || Date.now()).toLocaleString('en-IN') + '     Time taken: ' + fmtDuration(r.taken));
+          y -= 6; rule(); y -= 10;
+          write('Score: ' + r.score + ' / ' + r.total + '   (' + r.pct + '%)', { font: bold, size: 18 }); y -= 2;
+          write('Correct: ' + r.correct + '      Wrong: ' + r.wrong + '      Not attempted: ' + r.un + (quiz.negativeMarks ? '      Negative marking: -' + quiz.negativeMarks + ' per wrong answer' : ''));
+          y -= 8; rule(); y -= 12;
+          write('Answer review', { font: bold, size: 14 }); y -= 4;
+          r.rows.forEach((row) => {
+            const q = Q[row.i], lbl = row.status === 'ok' ? 'CORRECT' : (row.status === 'bad' ? 'WRONG' : 'NOT ATTEMPTED'), col = row.status === 'ok' ? GREEN : (row.status === 'bad' ? RED : GREY);
+            if (y - 60 < MB) newPage(); y -= 6;
+            write('Q' + (row.i + 1) + '.   ' + lbl, { font: bold, color: col, size: 10.5 });
+            write(pdfText(q.q), { font: bold, size: 11 });
+            q.options.forEach((o, k) => {
+              let tag = ''; if (k === q.answer) tag += '   <- correct answer'; if (k === row.sel) tag += (k === q.answer ? '   (your answer)' : '   <- your answer (wrong)');
+              write(LETTERS[k] + ')  ' + pdfText(o) + tag, { indent: 12, font: (k === q.answer || k === row.sel) ? bold : reg, color: k === q.answer ? GREEN : (k === row.sel ? RED : INK) });
+            });
+            if (row.sel === null) write('Your answer: (none)', { indent: 12, font: ital, color: GREY });
+            if (q.explanation) write('Explanation: ' + pdfText(q.explanation), { indent: 12, font: ital, color: GREY });
+            y -= 4;
           });
-          if (row.sel === null) write('Your answer: (none)', { indent: 12, font: ital, color: GREY });
-          if (q.explanation) write('Explanation: ' + pdfText(q.explanation), { indent: 12, font: ital, color: GREY });
-          y -= 4;
+          pages.forEach((p, i) => { const t = plain(SCHOOL.name) + '  |  Page ' + (i + 1) + ' of ' + pages.length; p.drawText(t, { x: PW / 2 - reg.widthOfTextAtSize(t, 8) / 2, y: 24, size: 8, font: reg, color: GREY }); });
+          return d.save();
+        }).then((bytes) => {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          a.download = 'Result-' + slug(state.student.name) + '-' + slug(quiz.title) + '.pdf';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         });
-        pages.forEach(function (p, i) {
-          var t = 'Online MCQ Portal  |  Page ' + (i + 1) + ' of ' + pages.length;
-          p.drawText(t, { x: PW / 2 - reg.widthOfTextAtSize(t, 8) / 2, y: 24, size: 8, font: reg, color: GREY });
-        });
-        return doc.save();
-      }).then(function (bytes) {
-        var blob = new Blob([bytes], { type: 'application/pdf' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'Result-' + M.slug(state.student.name) + '-' + M.slug(quiz.title) + '.pdf';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      });
     }
-
-    init();
-  })();
   </script>
 </body>
 </html>

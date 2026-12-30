@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// ==================================================================
+//  KPSI Online Test Portal – Cloud Storage security rules
+//  Paste into: Firebase console → Storage → Rules → Publish
+// ==================================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Study material (PDFs, sheets, documents, images)
+    match /resources/{file=**} {
+      allow read: if true;                                   // links are shared via the portal
+      allow create, update: if isAdmin() && request.resource.size < 50 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+
+    match /{everythingElse=**} {
+      allow read, write: if false;
+    }
+  }
+}

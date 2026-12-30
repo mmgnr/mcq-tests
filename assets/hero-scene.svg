@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" width="620" height="500" role="img" aria-label="A laptop showing an online test, with books, a graduation cap, a trophy and score badges">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#e5a823" stop-opacity=".38"/>
+      <stop offset=".55" stop-color="#2f5fd0" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#0b1f44" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f8"/><stop offset="1" stop-color="#a9b6cc"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a2b52"/><stop offset="1" stop-color="#0a1430"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd76a"/><stop offset=".5" stop-color="#e5a823"/><stop offset="1" stop-color="#b47a0c"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#e5a823"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#020817" flood-opacity=".38"/>
+    </filter>
+    <filter id="sh2" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#020817" flood-opacity=".30"/>
+    </filter>
+    <clipPath id="screen"><rect x="144" y="164" width="302" height="196" rx="6"/></clipPath>
+    <style>
+      text { font-family: "Inter", "Segoe UI", Arial, sans-serif; }
+      .fl1 { animation: fl 6s ease-in-out infinite; }
+      .fl2 { animation: fl 7s ease-in-out -2.5s infinite; }
+      .fl3 { animation: fl 5.5s ease-in-out -1s infinite; }
+      .tw { animation: tw 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .tw.b { animation-delay: -1.6s; }
+      @keyframes fl { 50% { transform: translateY(-9px); } }
+      @keyframes tw { 50% { opacity: .35; transform: scale(.7); } }
+      @media (prefers-reduced-motion: reduce) { .fl1, .fl2, .fl3, .tw { animation: none; } }
+    </style>
+  </defs>
+
+  <!-- background glow and rings -->
+  <circle cx="310" cy="240" r="245" fill="url(#glow)"/>
+  <circle cx="310" cy="250" r="205" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5" stroke-dasharray="4 9"/>
+  <circle cx="310" cy="250" r="150" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>
+
+  <!-- subject bubbles -->
+  <g fill="#fff" fill-opacity=".09" stroke="#fff" stroke-opacity=".18">
+    <circle cx="566" cy="222" r="24"/><circle cx="52" cy="248" r="20"/><circle cx="500" cy="64" r="17"/>
+  </g>
+  <g fill="#fff" fill-opacity=".85" font-weight="700" text-anchor="middle">
+    <text x="566" y="231" font-size="24">π</text>
+    <text x="52" y="256" font-size="20">∑</text>
+    <text x="500" y="70" font-size="15">%</text>
+  </g>
+
+  <!-- desk shadow -->
+  <ellipse cx="300" cy="432" rx="275" ry="16" fill="#020817" fill-opacity=".35"/>
+
+  <!-- ===== laptop ===== -->
+  <g filter="url(#sh)">
+    <rect x="130" y="150" width="330" height="224" rx="16" fill="url(#bezel)" stroke="#2a3d6a" stroke-width="1.5"/>
+    <circle cx="295" cy="157.5" r="2.2" fill="#3b4f80"/>
+    <rect x="144" y="164" width="302" height="196" rx="6" fill="#fff"/>
+    <g clip-path="url(#screen)">
+      <!-- test header -->
+      <rect x="144" y="164" width="302" height="36" fill="#0f2a5c"/>
+      <text x="158" y="186" font-size="12" font-weight="700" fill="#fff">Science · Class IX</text>
+      <text x="282" y="186" font-size="10" fill="#9fb2d8">Q 7 of 20</text>
+      <rect x="390" y="173" width="44" height="18" rx="9" fill="#e5a823"/>
+      <text x="412" y="186" font-size="10" font-weight="800" fill="#0b1f44" text-anchor="middle">12:48</text>
+      <!-- question -->
+      <text x="158" y="222" font-size="12.5" font-weight="700" fill="#0f172a">What is the SI unit of velocity?</text>
+      <!-- options -->
+      <g font-size="10.5" fill="#334155">
+        <rect x="158" y="232" width="274" height="22" rx="6" fill="#fff" stroke="#e2e8f0"/>
+        <circle cx="171" cy="243" r="7" fill="#fff" stroke="#cbd5e1"/><text x="171" y="246.5" font-size="8" font-weight="700" text-anchor="middle" fill="#64748b">A</text>
+        <text x="185" y="247">metre (m)</text>
+
+        <rect x="158" y="259" width="274" height="22" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+        <circle cx="171" cy="270" r="7" fill="#1d4ed8"/><path d="m167.5 270 2.4 2.4 4.4-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="185" y="274" font-weight="700" fill="#1e3a8a">metre per second (m/s)</text>
+
+        <rect x="158" y="286" width="274" height="22" rx="6" fill="#fff" stroke="#e2e8f0"/>
+        <circle cx="171" cy="297" r="7" fill="#fff" stroke="#cbd5e1"/><text x="171" y="300.5" font-size="8" font-weight="700" text-anchor="middle" fill="#64748b">C</text>
+        <text x="185" y="301">metre per second² (m/s²)</text>
+
+        <rect x="158" y="313" width="274" height="22" rx="6" fill="#fff" stroke="#e2e8f0"/>
+        <circle cx="171" cy="324" r="7" fill="#fff" stroke="#cbd5e1"/><text x="171" y="327.5" font-size="8" font-weight="700" text-anchor="middle" fill="#64748b">D</text>
+        <text x="185" y="328">kilometre (km)</text>
+      </g>
+      <!-- progress -->
+      <rect x="158" y="346" width="274" height="5" rx="2.5" fill="#e2e8f0"/>
+      <rect x="158" y="346" width="172" height="5" rx="2.5" fill="url(#bar)"/>
+      <!-- glass shine -->
+      <path d="M144 164 H330 L230 360 H144 Z" fill="url(#shine)"/>
+    </g>
+    <!-- base -->
+    <path d="M96 374 H494 L526 398 Q528 406 518 406 H72 Q62 406 64 398 Z" fill="url(#metal)"/>
+    <rect x="262" y="374" width="66" height="6" rx="3" fill="#8e9bb3"/>
+    <path d="M72 406 H518 Q514 412 504 412 H86 Q76 412 72 406 Z" fill="#7d8aa3"/>
+  </g>
+
+  <!-- ===== books + graduation cap (left) ===== -->
+  <g filter="url(#sh2)">
+    <!-- bottom book -->
+    <rect x="14" y="380" width="150" height="32" rx="5" fill="#1d4ed8"/>
+    <rect x="146" y="385" width="14" height="22" rx="2" fill="#f1f5f9"/>
+    <path d="M146 390h14M146 395h14M146 400h14" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="32" y="393" width="70" height="5" rx="2.5" fill="#fff" fill-opacity=".55"/>
+    <!-- middle book -->
+    <rect x="26" y="350" width="134" height="30" rx="5" fill="#e5a823"/>
+    <rect x="30" y="355" width="14" height="20" rx="2" fill="#fff7e0"/>
+    <path d="M30 360h14M30 365h14M30 370h14" stroke="#e8cf8c" stroke-width="1"/>
+    <rect x="62" y="362" width="62" height="5" rx="2.5" fill="#0b1f44" fill-opacity=".35"/>
+    <!-- top book -->
+    <rect x="18" y="322" width="140" height="28" rx="5" fill="#dc2626"/>
+    <rect x="140" y="327" width="14" height="18" rx="2" fill="#fef2f2"/>
+    <path d="M140 332h14M140 337h14M140 341h14" stroke="#f3b8b2" stroke-width="1"/>
+    <rect x="36" y="333" width="56" height="5" rx="2.5" fill="#fff" fill-opacity=".5"/>
+    <!-- graduation cap -->
+    <path d="M60 300 Q86 292 112 300 V318 Q86 328 60 318 Z" fill="#13285a"/>
+    <path d="M86 270 L150 292 L86 314 L22 292 Z" fill="#0b1f44" stroke="#24396b" stroke-width="1.5"/>
+    <path d="M86 292 L128 300 V328" fill="none" stroke="#e5a823" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="123.5" y="326" width="9" height="15" rx="2.5" fill="#e5a823"/>
+    <circle cx="86" cy="292" r="4" fill="#e5a823"/>
+  </g>
+
+  <!-- ===== trophy (right) ===== -->
+  <g filter="url(#sh2)">
+    <rect x="514" y="392" width="72" height="20" rx="4" fill="#0b1f44"/>
+    <rect x="524" y="382" width="52" height="12" rx="3" fill="#13285a"/>
+    <rect x="542" y="350" width="16" height="34" fill="#c58a12"/>
+    <path d="M512 326 Q490 326 492 344 Q494 360 516 360" fill="none" stroke="#e5a823" stroke-width="7" stroke-linecap="round"/>
+    <path d="M588 326 Q610 326 608 344 Q606 360 584 360" fill="none" stroke="#e5a823" stroke-width="7" stroke-linecap="round"/>
+    <path d="M510 300 H590 V318 Q590 360 550 366 Q510 360 510 318 Z" fill="url(#gold)"/>
+    <ellipse cx="550" cy="300" rx="40" ry="6" fill="#ffe08a"/>
+    <path d="M550 316 l5.3 10.7 11.8 1.7 -8.5 8.3 2 11.7 -10.6 -5.5 -10.6 5.5 2 -11.7 -8.5 -8.3 11.8 -1.7z" fill="#fff" fill-opacity=".92"/>
+  </g>
+
+  <!-- ===== floating cards ===== -->
+  <g class="fl1">
+    <g filter="url(#sh2)">
+      <rect x="4" y="80" width="156" height="62" rx="14" fill="#fff"/>
+      <rect x="16" y="92" width="38" height="38" rx="10" fill="#e8f6ee"/>
+      <path d="m26 111 6 6 12-13" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="64" y="110" font-size="18" font-weight="800" fill="#0f172a">18 / 20</text>
+      <text x="64" y="128" font-size="11.5" fill="#5b6577">Score · 90%</text>
+    </g>
+  </g>
+  <g class="fl2">
+    <g filter="url(#sh2)">
+      <rect x="432" y="96" width="170" height="62" rx="14" fill="#fff"/>
+      <rect x="444" y="108" width="38" height="38" rx="10" fill="#fff4e0"/>
+      <path d="M463 115 l4.4 8.9 9.8 1.4 -7.1 6.9 1.7 9.8 -8.8 -4.6 -8.8 4.6 1.7 -9.8 -7.1 -6.9 9.8 -1.4z" fill="#e5a823"/>
+      <text x="492" y="126" font-size="17" font-weight="800" fill="#0f172a">Grade A1</text>
+      <text x="492" y="144" font-size="11.5" fill="#5b6577">Excellent work!</text>
+    </g>
+  </g>
+  <g class="fl3">
+    <g filter="url(#sh2)">
+      <rect x="352" y="442" width="196" height="38" rx="19" fill="#0f2a5c" stroke="#2a4b8f"/>
+      <circle cx="374" cy="461" r="11" fill="#16a34a"/>
+      <path d="m369 461 3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="393" y="465.5" font-size="12.5" font-weight="700" fill="#fff">Result saved to teacher</text>
+    </g>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#ffd76a">
+    <path class="tw" d="M232 92 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+    <path class="tw b" d="M598 268 l2.2 6.5 6.5 2.2 -6.5 2.2 -2.2 6.5 -2.2 -6.5 -6.5 -2.2 6.5 -2.2z"/>
+    <path class="tw b" d="M118 222 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
+    <path class="tw" d="M372 58 l1.6 4.8 4.8 1.6 -4.8 1.6 -1.6 4.8 -1.6 -4.8 -4.8 -1.6 4.8 -1.6z"/>
+  </g>
+  <g fill="#fff" fill-opacity=".5">
+    <circle cx="200" cy="120" r="2.5"/><circle cx="420" cy="300" r="2"/><circle cx="600" cy="170" r="2.5"/><circle cx="24" cy="440" r="2"/>
+  </g>
+</svg>

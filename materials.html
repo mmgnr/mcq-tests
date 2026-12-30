@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Material – KPSI Online Test Portal</title>
+  <meta name="description" content="Notes, worksheets, sample papers and sheets shared by the teachers of Krishna Public School International.">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" tabindex="-1">
+    <section class="welcome" style="padding-bottom:56px">
+      <div class="container" style="display:block">
+        <span class="eyebrow" style="color:var(--gold)">Resources</span>
+        <h1 id="m-h">Study material</h1>
+        <p id="m-p">Notes, worksheets, sample papers and sheets shared by your teachers.</p>
+      </div>
+    </section>
+
+    <div class="container page">
+      <div id="s-msg" class="alert info" role="status" hidden></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="f-search" class="sr-only">Search material</label>
+          <input type="search" id="f-search" placeholder="Search by title, subject or chapter…">
+        </div>
+        <label for="f-class" class="sr-only">Class</label>
+        <select id="f-class"><option value="">All classes</option></select>
+        <label for="f-subject" class="sr-only">Subject</label>
+        <select id="f-subject"><option value="">All subjects</option></select>
+        <label for="f-chapter" class="sr-only">Chapter</label>
+        <select id="f-chapter"><option value="">All chapters</option></select>
+        <label for="f-type" class="sr-only">Type of material</label>
+        <select id="f-type"><option value="">All types</option></select>
+      </div>
+      <p id="count" class="muted small" role="status" aria-live="polite"></p>
+      <ul class="mat-list" id="list"><li class="skeleton" style="min-height:90px"></li><li class="skeleton" style="min-height:90px"></li></ul>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script type="module">
+    import { configured, db, $, esc, icon, toast, renderChrome, loadSettings, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, materialExt, openMaterial } from './js/app.js';
+    import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+    const S = await renderChrome('materials');
+    const settings = await loadSettings();
+    const student = !!(S.user && !S.isAdmin);
+    const myClass = (S.profile && S.profile['class']) || '';
+    let items = [];
+    const LABEL = { pdf: 'PDF', xls: 'XLS', doc: 'DOC', ppt: 'PPT', img: 'IMG', link: 'LINK', zip: 'FILE' };
+    const same = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
+
+    function fillSelect(id, values, allLabel) {
+      const keep = $(id).value;
+      $(id).innerHTML = '<option value="">' + allLabel + '</option>' + values.map((v) => '<option>' + esc(v) + '</option>').join('');
+      if (values.includes(keep)) $(id).value = keep;
+    }
+    function render() {
+      const c = $('f-class').value, s = $('f-subject').value, ch = $('f-chapter').value, t = $('f-type').value, term = $('f-search').value.trim().toLowerCase();
+      const inClass = items.filter((r) => !c || !r['class'] || same(r['class'], c));
+      fillSelect('f-subject', uniqSorted(inClass.map((r) => r.subject)), 'All subjects');
+      fillSelect('f-chapter', uniqSorted(inClass.filter((r) => !$('f-subject').value || r.subject === $('f-subject').value).map((r) => r.chapter)), 'All chapters');
+      fillSelect('f-type', uniqSorted(inClass.map((r) => r.materialType)), 'All types');
+      const rows = inClass.filter((r) => (!$('f-subject').value || r.subject === $('f-subject').value) && (!$('f-chapter').value || r.chapter === $('f-chapter').value) &&
+        (!$('f-type').value || r.materialType === $('f-type').value) && (!term || [r.title, r.subject, r.chapter, r.materialType, r.description].join(' ').toLowerCase().includes(term)));
+      $('count').textContent = items.length ? 'Showing ' + rows.length + ' of ' + items.length + ' items' : '';
+      $('list').innerHTML = rows.length ? rows.map((r) => {
+        const k = materialExt(r), isLink = k === 'link';
+        return '<li class="mat"><span class="ficon ' + k + '" aria-hidden="true">' + LABEL[k] + '</span><div class="m-body">' +
+          '<h3>' + esc(r.title) + '</h3>' + (r.description ? '<p>' + esc(r.description) + '</p>' : '') +
+          '<ul class="tags"><li class="tag">' + (r['class'] ? 'Class ' + esc(r['class']) : 'All classes') + '</li>' + (r.subject ? '<li class="tag gold">' + esc(r.subject) + '</li>' : '') +
+          (r.materialType ? '<li class="tag purple">' + esc(r.materialType) + '</li>' : '') + '</ul>' +
+          (r.chapter ? '<p class="small" style="margin:6px 0 0"><strong>Chapter:</strong> ' + esc(r.chapter) + '</p>' : '') +
+          '<p class="t-sub small" style="margin:4px 0 0">' + fmtDate(r.createdAt) + (r.size ? ' · ' + fmtSize(r.size) : '') + '</p>' +
+          '<div class="m-actions"><button type="button" class="btn btn-sm" data-open="' + esc(r.id) + '">' + icon(isLink ? 'external' : 'eye') + (isLink ? 'Open link' : 'View') + '<span class="sr-only"> ' + esc(r.title) + ' (new tab)</span></button>' +
+          (!isLink ? '<button type="button" class="btn btn-ghost btn-sm" data-dl="' + esc(r.id) + '">' + icon('download') + 'Download<span class="sr-only"> ' + esc(r.title) + '</span></button>' : '') +
+          '</div></div></li>';
+      }).join('') : '<li class="empty">' + icon('file') + '<h3>' + (items.length ? 'Nothing matches your filters' : 'No study material yet') + '</h3><p class="mb-0">' +
+        (items.length ? 'Try another subject, chapter or type.' : student && myClass ? 'Your teachers have not shared any material for Class ' + esc(myClass) + ' yet.' : 'Material shared by your teachers will appear here.') + '</p></li>';
+    }
+    $('list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-open],[data-dl]'); if (!b) return;
+      const r = items.find((x) => x.id === (b.dataset.open || b.dataset.dl)); if (!r) return;
+      const old = b.innerHTML; b.disabled = true; if (b.dataset.dl) b.textContent = 'Downloading…';
+      try { await openMaterial(r, !!b.dataset.dl); }
+      catch (er) { toast(er.code === 'permission-denied' ? 'This material is not available for your class.' : er.code ? friendlyError(er) : er.message, 'err'); }
+      b.disabled = false; b.innerHTML = old;
+    });
+
+    if (!S.user) {
+      const m = $('s-msg'); m.hidden = false;
+      m.innerHTML = 'You are seeing public material only. <a href="login.html?next=materials.html">Sign in</a> to see everything shared with your class.';
+    }
+
+    if (configured) {
+      const pub = query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'));
+      const q = S.user ? query(collection(db, 'resources'), where('published', '==', true)) : pub;
+      try { items = (await getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() })); }
+      catch (e) {
+        console.warn(e);
+        try { items = (await getDocs(pub)).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e2) { items = []; }
+      }
+      /* a student sees the material of their own class and material for all classes */
+      if (student) items = items.filter((r) => !r['class'] || same(r['class'], myClass));
+      items.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+    }
+    if (student) {
+      $('f-class').hidden = true; document.querySelector('label[for="f-class"]').hidden = true;
+      if (myClass) { $('m-h').textContent = 'Study material for Class ' + myClass; $('m-p').textContent = 'Notes, worksheets, sample papers and more shared by your teachers for your class.'; }
+    } else {
+      const classes = sortClasses(uniqSorted(items.map((r) => r['class'])), settings.classes);
+      $('f-class').innerHTML = '<option value="">All classes</option>' + classes.map((c) => '<option value="' + esc(c) + '">Class ' + esc(c) + '</option>').join('');
+    }
+    ['f-class', 'f-subject', 'f-chapter', 'f-type'].forEach((id) => $(id).addEventListener('change', render));
+    $('f-search').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

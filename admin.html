@@ -3,432 +3,1779 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teacher / Admin – Online MCQ Portal</title>
+  <title>Admin Panel – KPSI Online Test Portal</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%230b2a5b'/%3E%3Cpath d='M10 18.5l5.5 5.5L26 12.5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <div class="bar">
-      <a class="brand" href="index.html">
-        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="18" r="16" fill="#fff"/>
-          <path d="M10 18.5l5.5 5.5L26 12.5" fill="none" stroke="#0b2a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Online MCQ Portal</span>
-      </a>
-      <nav aria-label="Main"><a href="index.html">Student home</a></nav>
-    </div>
-  </header>
+  <header id="site-header" class="site-header"></header>
 
-  <main id="main" tabindex="-1" class="container">
-    <h1>Teacher / Admin</h1>
-    <p class="muted">Upload quiz files here. Students will see them on the home page.</p>
+  <div id="gate" class="loading-screen"><span class="spinner"></span><p>Checking your access…</p></div>
 
-    <!-- 1. Connect -->
-    <section class="card" aria-labelledby="c-title">
-      <h2 id="c-title">1. Connect to your GitHub</h2>
-      <form id="connect-form" novalidate>
-        <div class="grid-3">
-          <div class="field"><label for="g-owner">GitHub username</label><input type="text" id="g-owner" autocomplete="off"></div>
-          <div class="field"><label for="g-repo">Repository name</label><input type="text" id="g-repo" autocomplete="off"></div>
-          <div class="field"><label for="g-branch">Branch</label><input type="text" id="g-branch" autocomplete="off"></div>
-        </div>
-        <div class="field">
-          <label for="g-token">Access token</label>
-          <input type="password" id="g-token" autocomplete="off" aria-describedby="token-hint">
-          <p class="hint" id="token-hint">Your private key that lets this page add files to your repository. It is only used from your browser and is never shown to students.</p>
-        </div>
-        <div class="field">
-          <label class="check" for="g-show"><input type="checkbox" id="g-show"><span>Show token</span></label>
-          <label class="check" for="g-remember" style="margin-top:8px"><input type="checkbox" id="g-remember"><span>Remember on this device (do not tick on a shared or school computer)</span></label>
-        </div>
-        <button type="submit" class="btn" id="btn-connect">Connect</button>
-        <button type="button" class="btn ghost" id="btn-forget" hidden>Disconnect and forget token</button>
-      </form>
-      <div id="c-status" class="msg info" role="status" hidden></div>
-    </section>
+  <div class="admin-shell" id="shell" hidden>
+    <nav class="admin-side" aria-label="Admin sections" role="tablist" id="side"></nav>
+    <main class="admin-main" id="main" tabindex="-1">
 
-    <!-- 2. Upload -->
-    <section class="card" id="up-card" aria-labelledby="u-title" hidden>
-      <h2 id="u-title">2. Upload a quiz</h2>
-      <form id="up-form" novalidate>
-        <div class="grid-3">
-          <div class="field">
-            <label for="u-class">Class</label>
-            <select id="u-class"><option value="">Select class</option></select>
+      <!-- ================= OVERVIEW ================= -->
+      <section data-tab="overview" aria-labelledby="h-ov">
+        <h1 id="h-ov">Overview</h1>
+        <p class="page-sub" id="ov-sub">Your portal at a glance.</p>
+        <div class="kpis">
+          <div class="kpi"><span class="ic" id="ic-tests"></span><div><span>Published tests</span><b id="k-tests">–</b><small id="k-tests-sub"></small></div></div>
+          <div class="kpi"><span class="ic" style="background:var(--gold-50);color:var(--gold-600)" id="ic-stu"></span><div><span>Students</span><b id="k-stu">–</b><small id="k-stu-sub"></small></div></div>
+          <div class="kpi"><span class="ic" style="background:var(--ok-50);color:var(--ok)" id="ic-att"></span><div><span>Test attempts</span><b id="k-att">–</b><small>all time</small></div></div>
+          <div class="kpi"><span class="ic" style="background:var(--review-50);color:var(--review)" id="ic-avg"></span><div><span>Average score</span><b id="k-avg">–</b><small>all attempts</small></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2 style="font-size:1.15rem">Latest attempts</h2><button type="button" class="btn btn-ghost btn-sm" data-go="results">All results</button></div>
+            <div class="table-wrap"><table class="data"><thead><tr><th>Student</th><th>Test</th><th>Score</th><th>When</th></tr></thead><tbody id="ov-recent"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table></div>
           </div>
-          <div class="field">
-            <label for="u-subject">Subject</label>
-            <input type="text" id="u-subject" list="dl-subject" autocomplete="off" aria-describedby="u-subject-h">
-            <datalist id="dl-subject"></datalist>
-            <p class="hint" id="u-subject-h">Pick from the list or type a new subject.</p>
-          </div>
-          <div class="field">
-            <label for="u-chapter">Chapter</label>
-            <input type="text" id="u-chapter" list="dl-chapter" autocomplete="off" aria-describedby="u-chapter-h">
-            <datalist id="dl-chapter"></datalist>
-            <p class="hint" id="u-chapter-h">Pick from the list or type a new chapter.</p>
+          <div>
+            <div class="card">
+              <h2 style="font-size:1.15rem">Quick actions</h2>
+              <div class="quick" id="quick"></div>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.15rem">Getting started</h2>
+              <ol class="steps-mini">
+                <li>Upload your quiz pages (.html) under <strong>Upload test</strong>.</li>
+                <li>Create student logins under <strong>Students</strong> – one by one or from an Excel sheet.</li>
+                <li>Hand out the Login IDs and passwords (download the credentials sheet).</li>
+                <li>Follow scores live under <strong>Results</strong> and export them to Excel.</li>
+              </ol>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label for="u-file">Quiz file (.html)</label>
-          <p class="hint" id="u-file-hint">Choose your own quiz page. Students will see it exactly as you made it.</p>
-          <input type="file" id="u-file" accept=".html,.htm,text/html" aria-describedby="u-file-hint">
+      </section>
+
+      <!-- ================= TESTS ================= -->
+      <section data-tab="tests" aria-labelledby="h-tests" hidden>
+        <div class="row between"><div><h1 id="h-tests">Tests</h1><p class="page-sub">All uploaded tests. Students only see tests that are published.</p></div>
+          <button type="button" class="btn" data-go="upload" id="btn-new-test"></button></div>
+        <div id="legacy-box" class="alert info" hidden></div>
+        <div class="toolbar">
+          <div class="search"><span id="ic-s1"></span><label for="t-search" class="sr-only">Search tests</label><input type="search" id="t-search" placeholder="Search tests…"></div>
+          <label for="t-class" class="sr-only">Class</label><select id="t-class"><option value="">All classes</option></select>
+          <label for="t-status" class="sr-only">Status</label><select id="t-status"><option value="">All statuses</option><option value="pub">Published</option><option value="draft">Draft</option></select>
         </div>
-        <div id="u-preview" hidden>
-          <div class="msg ok" id="u-summary" role="status"></div>
-          <div class="grid-2">
-            <div class="field"><label for="u-title-in">Quiz title shown to students</label><input type="text" id="u-title-in" maxlength="120"></div>
-            <div class="field"><label for="u-dur">Time allowed (minutes)</label><input type="number" id="u-dur" min="1" max="300"></div>
-            <div class="field" id="u-q-wrap" hidden><label for="u-q">Number of questions (optional)</label><input type="number" id="u-q" min="1" max="500"></div>
+        <div class="table-wrap">
+          <table class="data">
+            <caption class="sr-only">Uploaded tests</caption>
+            <thead><tr><th>Test</th><th>Class</th><th>Type</th><th>Qs / Time</th><th>Attempts</th><th>Published</th><th class="actions">Actions</th></tr></thead>
+            <tbody id="t-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= UPLOAD ================= -->
+      <section data-tab="upload" aria-labelledby="h-up" hidden>
+        <h1 id="h-up">Upload HTML quiz</h1>
+        <p class="page-sub" id="up-sub">Choose the class, subject and chapter, then upload your quiz page (.html). Students of that class see it on their dashboard under “Tests available”, in exactly the format you made it.</p>
+        <div class="two-col">
+          <form id="up-form" novalidate>
+            <!-- STEP 1 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">1</span><div><h2>Who is this test for?</h2><p>Only students of the class you choose can see and attempt this test.</p></div></div>
+              <div class="grid-2">
+                <div class="field"><label for="up-class">Class <span class="req">*</span></label><select id="up-class"></select></div>
+                <div class="field"><label for="up-subject">Subject <span class="req">*</span></label><input type="text" id="up-subject" list="dl-subjects" autocomplete="off" placeholder="Choose or type"></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label for="up-chapter">Chapter(s) / topic</label><input type="text" id="up-chapter" list="dl-chapters" autocomplete="off" placeholder="e.g. Ch 3 – Light, or All chapters"><p class="hint">For several chapters, separate them with commas.</p></div>
+                <div class="field"><label for="up-type">Type of test</label><select id="up-type">
+                  <option value="">Practice test</option><option>Chapter test</option><option>Unit test</option><option>Periodic test</option><option>Half-yearly exam</option><option>Pre-board exam</option><option>Annual exam</option><option>Revision quiz</option><option>Olympiad practice</option>
+                </select></div>
+              </div>
+              <div class="field mb-0"><label for="up-title">Test title <span class="req">*</span></label><input type="text" id="up-title" maxlength="140" placeholder="Filled in for you – change it if you like"><p class="hint">This is the name students see on their dashboard.</p></div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">2</span><div><h2>Upload the quiz file</h2><p>Your own .html quiz page – it is shown to students exactly as you made it.</p></div></div>
+              <div class="drop" id="up-drop">
+                <span id="ic-drop"></span>
+                <strong id="up-drop-t">Drop your quiz file (.html) here</strong>
+                <span id="up-drop-s">or click to choose a file · up to 5 MB</span>
+                <input type="file" id="up-file" accept=".html,.htm,text/html" aria-label="Choose quiz file">
+              </div>
+              <div id="up-detect" class="alert" role="status" hidden></div>
+              <div id="up-classwarn" class="alert warn" role="status" hidden></div>
+              <div class="grid-3" style="margin-top:16px">
+                <div class="field"><label for="up-dur">Time (minutes)</label><input type="number" id="up-dur" min="1" max="600"></div>
+                <div class="field"><label for="up-q">Questions</label><input type="number" id="up-q" min="1" max="1000"></div>
+                <div class="field"><label for="up-marks">Total marks</label><input type="number" id="up-marks" min="1" max="10000" step="any"></div>
+              </div>
+              <p class="hint mb-0" style="margin-top:-8px">Detected from your file where possible – please check. They are shown on the test card; the timer inside your own page is what counts.</p>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">3</span><div><h2>Check and publish</h2><p>Preview the quiz, then make it available to students.</p></div></div>
+              <div class="field"><label for="up-instr">Extra instructions for students (optional)</label><textarea id="up-instr" maxlength="600" style="min-height:70px"></textarea></div>
+              <div class="field"><label class="check"><input type="checkbox" id="up-pub" checked><span>Publish now – show it to students as “Test available”</span></label></div>
+              <div class="audience" id="up-who" aria-live="polite"></div>
+              <div id="up-err" class="alert err" role="alert" hidden></div>
+              <div class="row">
+                <button type="submit" class="btn btn-success btn-lg" id="up-btn">Upload test</button>
+                <button type="button" class="btn btn-ghost btn-lg" id="up-preview" disabled>Preview</button>
+                <button type="button" class="btn btn-ghost btn-lg" id="up-cancel" hidden>Cancel editing</button>
+              </div>
+            </div>
+          </form>
+          <aside>
+            <div class="card">
+              <h2 style="font-size:1.1rem">How it works</h2>
+              <ol class="steps-mini">
+                <li><span>Choose the <strong>class</strong>, <strong>subject</strong> and <strong>chapter</strong>.</span></li>
+                <li><span>Drop your quiz page (.html). Questions, time and marks are detected automatically – check them.</span></li>
+                <li><span>Click <strong>Preview</strong> to see it exactly as students will.</span></li>
+                <li><span>Upload. It appears at once on the dashboard of every student of that class.</span></li>
+                <li><span>Students of other classes cannot open it – they see a message that the test is not for their class.</span></li>
+              </ol>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.1rem">Saving scores automatically</h2>
+              <p class="small muted">The portal reads the score from your page when the student submits, if either:</p>
+              <ul class="small" style="padding-left:1.1em;color:var(--text-2)">
+                <li>your page has a result screen with <code>id="results-screen"</code> and the score in <code>id="res-score-big"</code> (like your CBSE AI quiz), or</li>
+                <li>your page calls this line when the student submits:</li>
+              </ul>
+              <div class="cred-box" style="white-space:pre-wrap;font-size:.8rem">window.reportResult &amp;&amp; window.reportResult({
+  score: 18, total: 25,
+  correct: 18, wrong: 5, unattempted: 2,
+  timeTaken: "12:40"
+});</div>
+              <p class="small muted" style="margin-top:10px">Tip: when you generate a quiz with an AI tool, ask it to <em>“call window.reportResult({score,total,correct,wrong,unattempted,timeTaken}) when the quiz is submitted”</em>.</p>
+              <p class="small muted mb-0">Prefer a simple format? Use <a href="quiz-template.html" download>quiz-template.html</a> – the portal then shows its own exam screen with a question palette.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= MATERIALS ================= -->
+      <section data-tab="materials" aria-labelledby="h-mat" hidden>
+        <h1 id="h-mat">Upload study material</h1>
+        <p class="page-sub" id="mt-sub">Share PDFs, Word files, Excel sheets, presentations, images or links – for a class, subject and chapter. Students of that class find it under “Study material”.</p>
+        <div class="two-col">
+          <form id="mt-form" novalidate>
+            <!-- STEP 1 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">1</span><div><h2>Who is this material for?</h2><p>Students see only the material of their own class (and material for all classes).</p></div></div>
+              <div class="grid-2">
+                <div class="field"><label for="mt-class">Class <span class="req">*</span></label><select id="mt-class"></select></div>
+                <div class="field"><label for="mt-subject">Subject <span class="req">*</span></label><input type="text" id="mt-subject" list="dl-subjects" autocomplete="off" placeholder="Choose or type"></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label for="mt-chapter">Chapter(s) / topic</label><input type="text" id="mt-chapter" list="dl-mchapters" autocomplete="off" placeholder="e.g. Ch 3 – Metals, or All chapters"><p class="hint">For several chapters, separate them with commas.</p></div>
+                <div class="field mb-0"><label for="mt-type">Type of material</label><select id="mt-type">
+                  <option>Notes</option><option>Worksheet</option><option>Sample paper</option><option>Previous year paper</option><option>Question bank</option><option>Assignment / homework</option><option>Answer key / solutions</option><option>Syllabus</option><option>Mind map / chart</option><option>Practical / lab file</option><option>Presentation</option><option>Video / website link</option><option>Other</option>
+                </select></div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">2</span><div><h2>Add the file or link</h2><p>You can choose several files at once – each one is added with the details from step 1.</p></div></div>
+              <div class="tabs" role="tablist" style="max-width:380px;margin-top:0">
+                <button type="button" role="tab" id="mt-k-file" aria-selected="true">Upload file(s)</button>
+                <button type="button" role="tab" id="mt-k-link" aria-selected="false">Add a link</button>
+              </div>
+              <div id="mt-file-wrap">
+                <div class="drop" id="mt-drop" style="padding:22px">
+                  <span id="ic-mdrop"></span>
+                  <strong id="mt-drop-t">Drop files here or click to choose</strong>
+                  <span id="mt-drop-s">PDF, Word, Excel, CSV, PowerPoint, images, ZIP · up to 15 MB each</span>
+                  <input type="file" id="mt-file" multiple accept=".pdf,.xls,.xlsx,.csv,.ods,.doc,.docx,.odt,.ppt,.pptx,.odp,.txt,.png,.jpg,.jpeg,.webp,.gif,.zip" aria-label="Choose files">
+                </div>
+                <ul class="file-list" id="mt-files"></ul>
+              </div>
+              <div id="mt-link-wrap" hidden>
+                <div class="field"><label for="mt-url">Link (https://…)</label><input type="url" id="mt-url" placeholder="https://drive.google.com/… or https://youtube.com/…"><p class="hint">For Google Drive, set sharing to “Anyone with the link can view”.</p></div>
+              </div>
+              <div class="grid-2" style="margin-top:14px">
+                <div class="field"><label for="mt-title">Title <span class="req">*</span></label><input type="text" id="mt-title" maxlength="140" placeholder="Filled in from the file name"><p class="hint" id="mt-title-hint">With several files, each file's own name is used.</p></div>
+                <div class="field"><label for="mt-desc">Short description (optional)</label><input type="text" id="mt-desc" maxlength="200"></div>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="card up-step">
+              <div class="step-head"><span class="step-no" aria-hidden="true">3</span><div><h2>Publish</h2><p>Choose who can see it, then add it.</p></div></div>
+              <div class="grid-2">
+                <div class="field"><label for="mt-access">Who can see it</label><select id="mt-access"><option value="students">Signed-in students of the class only</option><option value="public">Everyone (public, no sign-in needed)</option></select></div>
+                <div class="field" style="align-self:end"><label class="check"><input type="checkbox" id="mt-pub" checked><span>Publish now</span></label></div>
+              </div>
+              <div class="audience" id="mt-who" aria-live="polite"></div>
+              <div class="progress" id="mt-prog" hidden><span></span></div>
+              <p class="small muted" id="mt-prog-t" role="status" hidden></p>
+              <div id="mt-err" class="alert err" role="alert" hidden></div>
+              <div class="row">
+                <button type="submit" class="btn btn-success btn-lg" id="mt-btn">Add material</button>
+                <button type="button" class="btn btn-ghost btn-lg" id="mt-cancel" hidden>Cancel editing</button>
+              </div>
+            </div>
+          </form>
+          <aside>
+            <div class="card">
+              <h2 style="font-size:1.1rem">How it works</h2>
+              <ol class="steps-mini">
+                <li><span>Choose the <strong>class</strong>, <strong>subject</strong>, <strong>chapter</strong> and type (notes, worksheet, sample paper…).</span></li>
+                <li><span>Drop one or more files, or paste a Google Drive / YouTube link.</span></li>
+                <li><span>Click <strong>Add material</strong>. It appears at once in “Study material” for students of that class.</span></li>
+                <li><span>Students can <strong>view</strong> PDFs and images in the browser and <strong>download</strong> any file.</span></li>
+              </ol>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.1rem">Good to know</h2>
+              <ul class="small" style="padding-left:1.1em;color:var(--text-2);margin:0">
+                <li>Files are saved in your Firebase database – no paid plan needed. Keep each file under 15 MB (compress large PDFs).</li>
+                <li>For big videos or very large files, upload them to Google Drive or YouTube and use <strong>Add a link</strong>.</li>
+                <li>Use the switch in the list below to hide material without deleting it.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <div class="row between" style="margin:28px 0 12px"><h2 style="font-size:1.25rem;margin:0">All study material</h2><span class="muted small" id="mt-count"></span></div>
+        <div class="toolbar">
+          <div class="search"><span id="ic-s4"></span><label for="mt-search" class="sr-only">Search material</label><input type="search" id="mt-search" placeholder="Search title, subject or chapter…"></div>
+          <label for="mt-fclass" class="sr-only">Class</label><select id="mt-fclass"></select>
+          <label for="mt-fsubject" class="sr-only">Subject</label><select id="mt-fsubject"><option value="">All subjects</option></select>
+          <label for="mt-ftype" class="sr-only">Type</label><select id="mt-ftype"><option value="">All types</option></select>
+        </div>
+        <div class="table-wrap">
+          <table class="data"><caption class="sr-only">Study material</caption>
+            <thead><tr><th>Title</th><th>Class / Subject / Chapter</th><th>Type</th><th>Visible to</th><th>Published</th><th>Added</th><th class="actions">Actions</th></tr></thead>
+            <tbody id="mt-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= STUDENTS ================= -->
+      <section data-tab="students" aria-labelledby="h-stu" hidden>
+        <div class="row between"><div><h1 id="h-stu">Students &amp; logins</h1><p class="page-sub">Create login credentials, reset passwords and manage accounts.</p></div>
+          <div class="row"><button type="button" class="btn btn-ghost" id="s-bulk-btn">Bulk import (Excel / CSV)</button><button type="button" class="btn" id="s-add-btn">Add student</button></div></div>
+        <div class="toolbar">
+          <div class="search"><span id="ic-s2"></span><label for="s-search" class="sr-only">Search students</label><input type="search" id="s-search" placeholder="Search name, Login ID or roll no…"></div>
+          <label for="s-class" class="sr-only">Class</label><select id="s-class"><option value="">All classes</option></select>
+          <label for="s-section" class="sr-only">Section</label><select id="s-section"><option value="">All sections</option></select>
+          <label for="s-role" class="sr-only">Role</label><select id="s-role"><option value="">Everyone</option><option value="student">Students</option><option value="admin">Admins</option><option value="disabled">Disabled</option></select>
+          <button type="button" class="btn btn-ghost" id="s-export">Download list + passwords</button>
+        </div>
+        <p class="muted small" id="s-count"></p>
+        <div class="table-wrap">
+          <table class="data"><caption class="sr-only">Accounts</caption>
+            <thead><tr><th>Name</th><th>Login ID</th><th>Class</th><th>Roll</th><th>Role / status</th><th>Last sign-in</th><th class="actions">Actions</th></tr></thead>
+            <tbody id="s-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= STUDENT ACTIVITY ================= -->
+      <section data-tab="activity" aria-labelledby="h-act" hidden>
+        <div class="row between"><div><h1 id="h-act">Student activity</h1><p class="page-sub">Who attempted tests, day by day and class by class.</p></div>
+          <button type="button" class="btn btn-success" id="ac-xlsx">Download Excel</button></div>
+        <div class="card filter-card">
+          <div class="filter-row">
+            <div class="field"><label for="ac-from">From</label><input type="date" id="ac-from"></div>
+            <div class="field"><label for="ac-to">To</label><input type="date" id="ac-to"></div>
+            <div class="field"><label for="ac-class">Class</label><select id="ac-class"></select></div>
+            <div class="field"><label for="ac-section">Section</label><select id="ac-section"><option value="">All sections</option></select></div>
+            <button type="button" class="btn" id="ac-go">Show activity</button>
+          </div>
+          <div class="pills mb-0" id="ac-quick" role="group" aria-label="Quick date range">
+            <button type="button" class="pill" data-q="0">Today</button><button type="button" class="pill" data-q="1">Yesterday</button>
+            <button type="button" class="pill" data-q="7">Last 7 days</button><button type="button" class="pill" data-q="30">Last 30 days</button><button type="button" class="pill" data-q="m">This month</button>
           </div>
         </div>
-        <div id="u-err" class="msg err" role="alert" hidden></div>
-        <button type="submit" class="btn success" id="btn-upload" disabled>Upload quiz</button>
-      </form>
-      <div id="u-status" class="msg info" role="status" hidden></div>
-    </section>
-
-    <!-- 3. Manage -->
-    <section class="card" id="m-card" aria-labelledby="m-title" hidden>
-      <h2 id="m-title">3. Quizzes on your website</h2>
-      <p id="m-empty" class="muted" hidden>No quizzes uploaded yet.</p>
-      <div class="table-wrap">
-        <table class="data" id="m-table" hidden>
-          <caption class="sr-only">Uploaded quizzes</caption>
-          <thead><tr><th scope="col">Title</th><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Chapter</th><th scope="col">Questions</th><th scope="col">Minutes</th><th scope="col">Actions</th></tr></thead>
-          <tbody id="m-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 4. Results -->
-    <section class="card" id="r-card" aria-labelledby="r-title" hidden>
-      <h2 id="r-title">4. Student results (Google Sheet)</h2>
-      <p class="muted">Every student's result (name, class, section, roll number and score) is saved as a new row in your own Google Sheet.</p>
-      <div id="r-state" class="msg info" role="status"></div>
-      <form id="r-form" novalidate>
-        <div class="field">
-          <label for="r-endpoint">Web app URL from Google Apps Script</label>
-          <input type="url" id="r-endpoint" placeholder="https://script.google.com/macros/s/.../exec" aria-describedby="r-endpoint-h">
-          <p class="hint" id="r-endpoint-h">Paste the link you copied after clicking Deploy in Apps Script. It ends with /exec.</p>
+        <div id="ac-msg" class="alert" role="status" hidden></div>
+        <div class="kpis" id="ac-kpis"></div>
+        <div class="card">
+          <div class="card-head"><h2 style="font-size:1.1rem" id="ac-chart-h">Attempts per day</h2><span class="muted small" id="ac-chart-sub"></span></div>
+          <div class="chart-wrap" id="ac-chart"></div>
         </div>
-        <div class="field">
-          <label for="r-sheet">Link to your results sheet (optional)</label>
-          <input type="url" id="r-sheet" placeholder="https://docs.google.com/spreadsheets/d/..." aria-describedby="r-sheet-h">
-          <p class="hint" id="r-sheet-h">Only used for the "Open results sheet" button on this page. Students never see it.</p>
+        <div class="two-col" style="margin-top:20px">
+          <div class="card pad-0"><div class="card-head" style="padding:18px 20px 0"><h2 style="font-size:1.1rem">Day-wise</h2></div>
+            <div class="table-wrap" style="border:0;border-radius:0;max-height:420px"><table class="data"><caption class="sr-only">Attempts per day</caption><thead><tr><th>Date</th><th>Attempts</th><th>Active students</th><th>Average</th></tr></thead><tbody id="ac-days"></tbody></table></div></div>
+          <div class="card pad-0" style="margin-top:0"><div class="card-head" style="padding:18px 20px 0"><h2 style="font-size:1.1rem">Class-wise</h2></div>
+            <div class="table-wrap" style="border:0;border-radius:0;max-height:420px"><table class="data"><caption class="sr-only">Activity per class</caption><thead><tr><th>Class</th><th>Students</th><th>Active</th><th>Attempts</th><th>Average</th></tr></thead><tbody id="ac-classes"></tbody></table></div></div>
         </div>
-        <div id="r-err" class="msg err" role="alert" hidden></div>
-        <button type="submit" class="btn success" id="r-save">Save settings</button>
-        <button type="button" class="btn ghost" id="r-test">Send a test result</button>
-        <a class="btn ghost" id="r-open" href="#" target="_blank" rel="noopener" hidden>Open results sheet<span class="sr-only"> (opens in a new tab)</span></a>
-      </form>
-      <div id="r-status" class="msg info" role="status" hidden></div>
-    </section>
-  </main>
+        <div class="card" style="margin-top:20px">
+          <div class="card-head"><h2 style="font-size:1.1rem">Student-wise</h2>
+            <div class="row"><label class="check small" style="margin:0"><input type="checkbox" id="ac-inactive"><span>Only students with no attempts</span></label></div></div>
+          <div class="table-wrap"><table class="data"><caption class="sr-only">Activity per student</caption>
+            <thead><tr><th>Student</th><th>Class</th><th>Roll</th><th>Attempts</th><th>Tests</th><th>Average</th><th>Best</th><th>Last attempt</th><th class="actions"><span class="sr-only">Report</span></th></tr></thead>
+            <tbody id="ac-students"></tbody></table></div>
+        </div>
+      </section>
 
-  <dialog id="dlg-del" aria-labelledby="dlg-del-title">
-    <h2 id="dlg-del-title">Delete this quiz?</h2>
-    <p id="dlg-del-text"></p>
-    <div class="dlg-actions">
-      <button type="button" class="btn ghost" id="del-no">Cancel</button>
-      <button type="button" class="btn danger" id="del-yes">Yes, delete</button>
-    </div>
+      <!-- ================= CLASS TEST REPORT ================= -->
+      <section data-tab="classreport" aria-labelledby="h-cr" hidden>
+        <div class="row between"><div><h1 id="h-cr">Class test report</h1><p class="page-sub">Choose the class of the test and the date – see every student's marks, including who was absent.</p></div>
+          <div class="row"><button type="button" class="btn btn-ghost" id="cr-print">Print</button><button type="button" class="btn btn-success" id="cr-xlsx">Download Excel</button></div></div>
+        <div class="card filter-card">
+          <div class="filter-row">
+            <div class="field"><label for="cr-class">Class of test <span class="req">*</span></label><select id="cr-class"></select></div>
+            <div class="field"><label for="cr-section">Section</label><select id="cr-section"><option value="">All sections</option></select></div>
+            <div class="field"><label for="cr-from">From</label><input type="date" id="cr-from"></div>
+            <div class="field"><label for="cr-to">To</label><input type="date" id="cr-to"></div>
+            <div class="field"><label for="cr-mode">If attempted twice</label><select id="cr-mode"><option value="best">Show best score</option><option value="first">Show first attempt</option><option value="last">Show latest attempt</option></select></div>
+            <button type="button" class="btn" id="cr-go">Show report</button>
+          </div>
+          <div class="field mb-0" id="cr-tests-wrap" hidden><span class="label">Tests in this report</span><div class="pills mb-0" id="cr-tests" role="group" aria-label="Tests to include"></div></div>
+        </div>
+        <div id="cr-msg" class="alert" role="status" hidden></div>
+        <div id="cr-out"></div>
+      </section>
+
+      <!-- ================= RESULTS ================= -->
+      <section data-tab="results" aria-labelledby="h-res" hidden>
+        <div class="row between"><div><h1 id="h-res">Results</h1><p class="page-sub">Every submitted attempt, newest first.</p></div>
+          <div class="row"><button type="button" class="btn btn-ghost" id="r-refresh">Refresh</button><button type="button" class="btn btn-success" id="r-xlsx">Download Excel</button></div></div>
+        <div class="toolbar">
+          <div class="search"><span id="ic-s3"></span><label for="r-search" class="sr-only">Search</label><input type="search" id="r-search" placeholder="Search student name, Login ID or roll…"></div>
+          <label for="r-test" class="sr-only">Test</label><select id="r-test" style="max-width:280px"><option value="">All tests</option></select>
+          <label for="r-class" class="sr-only">Class</label><select id="r-class"><option value="">All classes</option></select>
+          <label for="r-section" class="sr-only">Section</label><select id="r-section"><option value="">All sections</option></select>
+          <label for="r-from" class="sr-only">From date</label><input type="date" id="r-from" style="width:auto" title="From date">
+          <label for="r-to" class="sr-only">To date</label><input type="date" id="r-to" style="width:auto" title="To date">
+          <label class="check small" style="margin:0"><input type="checkbox" id="r-best"><span>Best attempt only</span></label>
+        </div>
+        <div class="kpis" id="r-kpis"></div>
+        <div class="table-wrap">
+          <table class="data"><caption class="sr-only">Results</caption>
+            <thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Test</th><th>Score</th><th>%</th><th>C / W / S</th><th>Time</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="r-body"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="center" style="margin-top:16px"><button type="button" class="btn btn-ghost" id="r-more" hidden>Load older results</button></p>
+      </section>
+
+      <!-- ================= NOTICES ================= -->
+      <section data-tab="notices" aria-labelledby="h-not" hidden>
+        <h1 id="h-not">Notice board</h1>
+        <p class="page-sub">Announcements shown on the home page for everyone.</p>
+        <div class="two-col">
+          <div class="card">
+            <h2 style="font-size:1.1rem" id="n-form-h">Post a notice</h2>
+            <form id="n-form" novalidate>
+              <div class="field"><label for="n-title">Title <span class="req">*</span></label><input type="text" id="n-title" maxlength="120"></div>
+              <div class="field"><label for="n-body">Details</label><textarea id="n-body" maxlength="1200"></textarea></div>
+              <div class="field"><label class="check"><input type="checkbox" id="n-pin"><span>Pin to the top</span></label></div>
+              <div class="row"><button type="submit" class="btn btn-success" id="n-btn">Post notice</button><button type="button" class="btn btn-ghost" id="n-cancel" hidden>Cancel</button></div>
+            </form>
+          </div>
+          <div><ul class="notices" id="n-list"></ul></div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section data-tab="settings" aria-labelledby="h-set" hidden>
+        <h1 id="h-set">Settings</h1>
+        <p class="page-sub">Portal options. Changes apply to everyone immediately.</p>
+        <div class="two-col">
+          <form class="card" id="set-form" novalidate>
+            <div class="switch"><div><strong>Allow students to create their own account</strong><span>Shows a “Create account” tab on the sign-in page (students use their e-mail). Leave off if you create all logins yourself.</span></div><input type="checkbox" id="set-signup" aria-label="Allow self registration"></div>
+            <div class="field" style="margin-top:14px"><label for="set-classes">Classes (comma separated, in order)</label><input type="text" id="set-classes"></div>
+            <div class="field"><label for="set-subjects">Subjects (one per line)</label><textarea id="set-subjects" style="min-height:180px"></textarea></div>
+            <button type="submit" class="btn btn-success" id="set-btn">Save settings</button>
+          </form>
+          <div>
+            <div class="card">
+              <h2 style="font-size:1.1rem">Google sign-in admins</h2>
+              <p class="small muted">People on this list can open the Admin panel with <strong>Admin login → Sign in with Google</strong> – no password needed. Use their Google (Gmail) address.</p>
+              <form id="ga-form" class="row" novalidate style="align-items:flex-end">
+                <div class="field" style="flex:1 1 220px;margin:0"><label for="ga-email">Google e-mail</label><input type="email" id="ga-email" placeholder="name@gmail.com"></div>
+                <div class="field" style="flex:1 1 160px;margin:0"><label for="ga-name">Name</label><input type="text" id="ga-name" maxlength="60"></div>
+                <button type="submit" class="btn btn-success" id="ga-btn">Add admin</button>
+              </form>
+              <ul class="ga-list" id="ga-list"></ul>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.1rem">Firebase connection</h2>
+              <table class="sum-table" id="fb-info"></table>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.1rem">Import from the old site</h2>
+              <p class="small muted">Copies the tests that were uploaded with the old GitHub-based admin page (folder <code>quizzes/</code>) into Firebase. Old test links keep working.</p>
+              <button type="button" class="btn btn-ghost" id="legacy-btn2">Check for old tests</button>
+              <div id="legacy-msg2" class="alert" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="dl-subjects"></datalist>
+  <datalist id="dl-chapters"></datalist>
+  <datalist id="dl-mchapters"></datalist>
+
+  <!-- dialogs -->
+  <dialog id="dlg-confirm" aria-labelledby="cf-title">
+    <div class="dlg-head"><h2 id="cf-title"></h2></div>
+    <div class="dlg-body"><p id="cf-text" class="mb-0"></p></div>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="cf-no">Cancel</button><button type="button" class="btn btn-danger" id="cf-yes">Yes</button></div>
   </dialog>
 
-  <script src="config.js"></script>
-  <script src="common.js"></script>
-  <script>
-  (function () {
-    'use strict';
-    var M = window.MCQ, CFG = M.CFG, esc = M.esc;
-    var $ = function (id) { return document.getElementById(id); };
-    var T = null;            /* connection: owner, repo, branch, token */
-    var parsed = null; var own = false;       /* quiz read from the chosen file */
-    var fileText = '';
-    var index = [];          /* quizzes currently in the repo */
-    var STORE = 'mcq-admin-v1';
-    var DEFAULT_SUBJECTS = ['English', 'Hindi', 'Mathematics', 'Science', 'Social Science', 'Computer Applications', 'Artificial Intelligence', 'Information Technology',
-      'Physics', 'Chemistry', 'Biology', 'English Core', 'Computer Science', 'Informatics Practices', 'Accountancy', 'Business Studies', 'Economics', 'Physical Education'];
+  <dialog id="dlg-preview" aria-labelledby="pv-title" style="max-width:1200px;width:96vw">
+    <div class="dlg-head"><h2 id="pv-title">Preview</h2><button type="button" class="icon-btn" id="pv-close" aria-label="Close preview">✕</button></div>
+    <div class="dlg-body" style="padding:12px;max-height:none"><iframe id="pv-frame" title="Test preview" sandbox="allow-scripts allow-forms allow-modals allow-popups" style="width:100%;height:76vh;border:1px solid var(--line);border-radius:10px"></iframe><div id="pv-list" hidden></div></div>
+  </dialog>
 
-    CFG.classes.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = 'Class ' + c; $('u-class').appendChild(o); });
+  <dialog id="dlg-student" aria-labelledby="st-title">
+    <form id="st-form" novalidate>
+      <div class="dlg-head"><h2 id="st-title">Add student</h2></div>
+      <div class="dlg-body">
+        <div class="field"><label for="st-name">Full name <span class="req">*</span></label><input type="text" id="st-name" maxlength="60"></div>
+        <div class="grid-3">
+          <div class="field"><label for="st-class">Class</label><select id="st-class"></select></div>
+          <div class="field"><label for="st-section">Section</label><input type="text" id="st-section" maxlength="5"></div>
+          <div class="field"><label for="st-roll">Roll no.</label><input type="text" id="st-roll" maxlength="12"></div>
+        </div>
+        <div id="st-new-fields">
+          <div class="grid-2">
+            <div class="field"><label for="st-login">Login ID <span class="req">*</span></label><input type="text" id="st-login" maxlength="60" autocapitalize="none" spellcheck="false"><p class="hint">Letters, numbers, - _ . (or a full e-mail address)</p></div>
+            <div class="field"><label for="st-pw">Password <span class="req">*</span></label><div class="pw-wrap"><input type="text" id="st-pw" maxlength="40"><button type="button" id="st-gen">New</button></div><p class="hint">At least 6 characters.</p></div>
+          </div>
+        </div>
+        <div id="st-edit-fields" hidden>
+          <p class="small muted">Login ID: <strong id="st-login-ro"></strong></p>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="st-role">Role</label><select id="st-role"><option value="student">Student</option><option value="admin">Admin / Teacher (full access)</option></select></div>
+          <div class="field" id="st-active-wrap" hidden><label for="st-active">Status</label><select id="st-active"><option value="1">Active</option><option value="0">Disabled (cannot sign in)</option></select></div>
+        </div>
+        <div id="st-err" class="alert err" role="alert" hidden></div>
+        <div id="st-done" hidden></div>
+      </div>
+      <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="st-close">Cancel</button><button type="submit" class="btn btn-success" id="st-save">Create login</button></div>
+    </form>
+  </dialog>
 
-    /* ---------- base64 for UTF-8 text ---------- */
-    function b64enc(str) {
-      var bytes = new TextEncoder().encode(str), bin = '';
-      for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-      return btoa(bin);
-    }
-    function b64dec(b64) {
-      var bin = atob(String(b64).replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
+  <dialog id="dlg-sreport" class="wide" aria-labelledby="sr-title" style="max-width:960px">
+    <div class="dlg-head"><h2 id="sr-title">Student report</h2><button type="button" class="icon-btn" id="sr-x" aria-label="Close">✕</button></div>
+    <div class="dlg-body" id="sr-body"></div>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="sr-close">Close</button><button type="button" class="btn btn-success" id="sr-xlsx">Download Excel</button></div>
+  </dialog>
 
-    /* ---------- GitHub API ---------- */
-    function gh(method, path, body) {
-      return fetch('https://api.github.com' + path, {
-        method: method, cache: 'no-store',
-        headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + T.token, 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
-        body: body ? JSON.stringify(body) : undefined
-      }).then(function (res) {
-        return res.json().catch(function () { return null; }).then(function (data) {
-          if (!res.ok) {
-            var msg = (data && data.message) || ('GitHub error ' + res.status);
-            if (res.status === 401) msg = 'GitHub did not accept the token. It may be wrong or expired.';
-            if (res.status === 403 || res.status === 404) msg += ' (Check that the token has "Contents: Read and write" access to this repository.)';
-            var e = new Error(msg); e.status = res.status; throw e;
-          }
-          return data;
-        });
-      });
-    }
-    function cp(p) { return '/repos/' + encodeURIComponent(T.owner) + '/' + encodeURIComponent(T.repo) + '/contents/' + p; }
-    function getFile(p) {
-      return gh('GET', cp(p) + '?ref=' + encodeURIComponent(T.branch)).catch(function (e) { if (e.status === 404) return null; throw e; });
-    }
-    function putFile(p, text, message, sha) {
-      var body = { message: message, content: b64enc(text), branch: T.branch };
-      if (sha) body.sha = sha;
-      return gh('PUT', cp(p), body);
-    }
-    function readIndex() {
-      return getFile('quizzes/index.json').then(function (f) {
-        if (!f) return { sha: null, data: { quizzes: [] } };
-        var data; try { data = JSON.parse(b64dec(f.content)); } catch (e) { data = { quizzes: [] }; }
-        if (!data || !Array.isArray(data.quizzes)) data = { quizzes: [] };
-        return { sha: f.sha, data: data };
-      });
-    }
-    /* read -> change -> write, with a few retries if GitHub says the file moved */
-    function updateIndex(mutate, message, attempt) {
-      attempt = attempt || 0;
-      return readIndex().then(function (cur) {
-        mutate(cur.data); cur.data.updated = new Date().toISOString();
-        return putFile('quizzes/index.json', JSON.stringify(cur.data, null, 2) + '\n', message, cur.sha).then(function () { return cur.data; });
-      }).catch(function (e) {
-        if ((e.status === 409 || e.status === 422) && attempt < 3) return updateIndex(mutate, message, attempt + 1);
-        throw e;
-      });
-    }
+  <dialog id="dlg-reset" aria-labelledby="rp-title">
+    <form id="rp-form" novalidate>
+      <div class="dlg-head"><h2 id="rp-title">Reset password</h2></div>
+      <div class="dlg-body">
+        <p class="small" id="rp-who"></p>
+        <div class="field"><label for="rp-pw">New password</label><div class="pw-wrap"><input type="text" id="rp-pw" maxlength="40"><button type="button" id="rp-gen">New</button></div></div>
+        <div id="rp-err" class="alert err" role="alert" hidden></div>
+        <div id="rp-ok" hidden></div>
+      </div>
+      <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="rp-close">Close</button><button type="submit" class="btn btn-success" id="rp-save">Set new password</button></div>
+    </form>
+  </dialog>
 
-    /* ---------- messages ---------- */
-    function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg ' + (kind || 'info'); }
+  <dialog id="dlg-bulk" class="wide" aria-labelledby="bk-title">
+    <div class="dlg-head"><h2 id="bk-title">Bulk import students</h2><button type="button" class="icon-btn" id="bk-x" aria-label="Close">✕</button></div>
+    <div class="dlg-body">
+      <ol class="steps-mini" style="margin-bottom:14px">
+        <li>Prepare an Excel or CSV sheet with the columns <strong>Name, Class, Section, Roll</strong> (optional: <strong>Login ID, Password</strong>). <button type="button" class="link-btn" id="bk-sample">Download a sample sheet</button></li>
+        <li>Choose the file. Missing Login IDs and passwords are created automatically (e.g. <code>x-a-12</code>).</li>
+        <li>Check the preview, then click <strong>Create accounts</strong>. Download the credentials sheet at the end.</li>
+      </ol>
+      <div class="drop" style="padding:20px"><strong id="bk-drop-t">Choose an Excel (.xlsx) or CSV file</strong><span>First row must be the column headings</span><input type="file" id="bk-file" accept=".xlsx,.xls,.csv,.ods" aria-label="Choose sheet"></div>
+      <div id="bk-msg" class="alert" role="status" hidden></div>
+      <div class="table-wrap" id="bk-table-wrap" hidden style="max-height:320px;margin-top:12px"><table class="data"><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Section</th><th>Roll</th><th>Login ID</th><th>Password</th><th>Status</th></tr></thead><tbody id="bk-body"></tbody></table></div>
+      <p class="hint">Firebase allows about 100 new accounts per hour from one internet connection. If some fail with “too many attempts”, wait an hour and import the same sheet again – existing accounts are skipped.</p>
+    </div>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="bk-close">Close</button><button type="button" class="btn btn-ghost" id="bk-dl" hidden>Download credentials</button><button type="button" class="btn btn-success" id="bk-go" disabled>Create accounts</button></div>
+  </dialog>
 
-    /* ---------- 1. connect ---------- */
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) { }
-    $('g-owner').value = (saved && saved.owner) || CFG.github.owner;
-    $('g-repo').value = (saved && saved.repo) || CFG.github.repo;
-    $('g-branch').value = (saved && saved.branch) || CFG.github.branch;
-    if (saved && saved.token) { $('g-token').value = saved.token; $('g-remember').checked = true; }
+  <script type="module">
+    import {
+      configured, app, auth, db, CFG, SDK, $, esc, icon, msg, toast, renderChrome, requireLogin, loadSettings, sortClasses, uniqSorted, slug, plural,
+      fmtDate, toDate, fmtSize, normLoginId, loginToEmail, emailToLogin, friendlyError, downloadCsv, loadSheetJs,
+      inspectQuizFile, prepareQuizHtml, stripOldHooks, batchQuizContent, parseQuiz, sanitize,
+      MAX_FILE_MB, saveFileChunks, deleteFileChunks, openMaterial, materialExt
+    } from './js/app.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+    import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, updatePassword, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+    import {
+      collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, startAfter,
+      writeBatch, serverTimestamp, getAggregateFromServer, count, average, Timestamp
+    } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-    $('g-show').addEventListener('change', function () { $('g-token').type = this.checked ? 'text' : 'password'; });
+    /* ================= access check ================= */
+    renderChrome('admin');
+    const S = await requireLogin('admin-login.html');
+    if (!configured) {
+      $('gate').innerHTML = '<div class="card" style="max-width:640px;text-align:left"><h1 style="font-size:1.4rem">Connect Firebase first</h1><p>Open <code>config.js</code> and paste your Firebase web-app config. The file <code>FIREBASE-SETUP.md</code> explains every step.</p></div>';
+      throw new Error('not configured');
+    }
+    if (!S.isAdmin) {
+      $('gate').innerHTML = '<div class="card" style="max-width:680px;text-align:left"><h1 style="font-size:1.4rem">Admin access only</h1>' +
+        '<p>You are signed in as <strong>' + esc(S.user.email) + '</strong>, which is not an admin account.</p>' +
+        '<p class="small muted">Setting up the first admin? In the Firebase console open <strong>Firestore Database</strong>, create the collection <code>users</code> with a document whose ID is your user ID below, and add the field <code>role</code> = <code>admin</code> (see FIREBASE-SETUP.md, step 6).</p>' +
+        '<p class="small">Your user ID: <code id="my-uid">' + esc(S.user.uid) + '</code> <button type="button" class="btn btn-ghost btn-sm" id="copy-uid">Copy</button></p>' +
+        '<div class="row"><button type="button" class="btn" id="switch-acc">Sign in with an admin account</button><a class="btn btn-ghost" href="index.html">Back to home</a></div></div>';
+      $('switch-acc').onclick = async () => { await signOut(auth); location.href = 'admin-login.html'; };
+      $('copy-uid').onclick = () => navigator.clipboard.writeText(S.user.uid).then(() => toast('User ID copied'));
+      throw new Error('not admin');
+    }
+    $('gate').hidden = true; $('shell').hidden = false;
 
-    $('connect-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var t = { owner: $('g-owner').value.trim(), repo: $('g-repo').value.trim(), branch: $('g-branch').value.trim() || 'main', token: $('g-token').value.trim() };
-      if (!t.owner || !t.repo) return msg($('c-status'), 'Please enter your GitHub username and repository name.', 'err');
-      if (!t.token) return msg($('c-status'), 'Please paste your access token.', 'err');
-      T = t; msg($('c-status'), 'Connecting…', 'info'); $('btn-connect').disabled = true;
-      gh('GET', '/repos/' + encodeURIComponent(t.owner) + '/' + encodeURIComponent(t.repo)).then(function (r) {
-        if (r && r.permissions && r.permissions.push === false) throw new Error('This token can read the repository but cannot change it. Give it "Contents: Read and write" access.');
-        try {
-          if ($('g-remember').checked) localStorage.setItem(STORE, JSON.stringify(t)); else localStorage.removeItem(STORE);
-        } catch (e) { }
-        return readIndex();
-      }).then(function (cur) {
-        index = cur.data.quizzes;
-        msg($('c-status'), 'Connected to ' + T.owner + '/' + T.repo + '. You can upload quizzes below.', 'ok');
-        $('up-card').hidden = false; $('m-card').hidden = false; $('r-card').hidden = false; $('btn-forget').hidden = false;
-        refreshLists();
-      }).catch(function (e) { T = null; msg($('c-status'), e.message, 'err'); })
-        .then(function () { $('btn-connect').disabled = false; });
+    /* ================= state ================= */
+    let settings = await loadSettings();
+    let quizzes = [], users = [], creds = {}, resources = [], notices = [], results = [], lastResDoc = null;
+    const byId = (arr, id) => arr.find((x) => x.id === id);
+    let dataReady = false;
+
+    /* ================= navigation ================= */
+    const TABS = [
+      ['overview', 'Overview', 'grid'], ['tests', 'Tests', 'list'], ['upload', 'Upload HTML quiz', 'upload'], ['materials', 'Upload study material', 'file'],
+      ['students', 'Students & logins', 'users'], ['activity', 'Student activity', 'clock'], ['classreport', 'Class test report', 'layers'],
+      ['results', 'All results', 'chart'], ['notices', 'Notice board', 'bell'], ['settings', 'Settings', 'settings']
+    ];
+    $('side').innerHTML = '<div class="side-label">Manage</div>' + TABS.map(([k, t, ic]) => '<button type="button" role="tab" data-go="' + k + '" aria-selected="false">' + icon(ic) + '<span>' + t + '</span></button>').join('');
+    function go(tab, noHash) {
+      if (!TABS.some((t) => t[0] === tab)) tab = 'overview';
+      document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== tab; });
+      document.querySelectorAll('#side [data-go]').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === tab ? 'true' : 'false'));
+      if (!noHash) history.replaceState(null, '', '#' + tab);
+      if (tab === 'results') ensureResults();
+      if (tab === 'activity' && dataReady && !acData) runActivity();
+      window.scrollTo(0, 0);
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (b) { if (b.dataset.go === 'upload' && b.id === 'btn-new-test') resetUpload(); go(b.dataset.go); if (b.closest('#side')) $('main').focus({ preventScroll: true }); }
     });
-    $('btn-forget').addEventListener('click', function () {
-      try { localStorage.removeItem(STORE); } catch (e) { }
-      T = null; $('g-token').value = ''; $('g-remember').checked = false;
-      $('up-card').hidden = true; $('m-card').hidden = true; $('r-card').hidden = true; $('btn-forget').hidden = true;
-      msg($('c-status'), 'Disconnected. The token was removed from this browser.', 'info');
-    });
+    ['ic-s1', 'ic-s2', 'ic-s3', 'ic-s4'].forEach((id) => { $(id).outerHTML = icon('search'); });
+    $('ic-mdrop').outerHTML = icon('upload');
+    $('ic-drop').outerHTML = icon('upload');
+    $('btn-new-test').innerHTML = icon('plus') + 'Upload new test';
+    $('ic-tests').innerHTML = icon('list'); $('ic-stu').innerHTML = icon('users'); $('ic-att').innerHTML = icon('target'); $('ic-avg').innerHTML = icon('chart');
+    $('quick').innerHTML = [['upload', 'upload', 'Upload a test'], ['students', 'users', 'Add students'], ['materials', 'file', 'Share study material'], ['notices', 'bell', 'Post a notice']]
+      .map(([g, ic, t]) => '<button type="button" data-go="' + g + '">' + icon(ic) + t + '</button>').join('');
 
-    /* ---------- 2. upload ---------- */
+    /* ================= helpers ================= */
+    function confirmBox(title, text, ok) {
+      return new Promise((resolve) => {
+        $('cf-title').textContent = title; $('cf-text').textContent = text; $('cf-yes').textContent = ok || 'Yes, continue';
+        const d = $('dlg-confirm');
+        const done = (v) => { d.close(); $('cf-yes').onclick = $('cf-no').onclick = null; resolve(v); };
+        $('cf-yes').onclick = () => done(true); $('cf-no').onclick = () => done(false);
+        d.oncancel = () => resolve(false);
+        d.showModal();
+      });
+    }
+    function fillClassSelect(sel, withAll, allLabel) {
+      sel.innerHTML = (withAll ? '<option value="">' + (allLabel || 'All classes') + '</option>' : '<option value="">Select</option>') + settings.classes.map((c) => '<option value="' + esc(c) + '">Class ' + esc(c) + '</option>').join('');
+    }
     function refreshLists() {
-      var subs = DEFAULT_SUBJECTS.slice();
-      index.forEach(function (q) { if (subs.indexOf(q.subject) < 0) subs.push(q.subject); });
-      $('dl-subject').innerHTML = subs.sort().map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
-      refreshChapters();
-      renderManage();
+      const subs = uniqSorted(settings.subjects.concat(quizzes.map((q) => q.subject), resources.map((r) => r.subject)));
+      $('dl-subjects').innerHTML = subs.map((s) => '<option value="' + esc(s) + '">').join('');
+      $('dl-chapters').innerHTML = uniqSorted(quizzes.map((q) => q.chapter)).map((s) => '<option value="' + esc(s) + '">').join('');
     }
-    function refreshChapters() {
-      var c = $('u-class').value, s = $('u-subject').value.trim().toLowerCase();
-      var ch = index.filter(function (q) { return q['class'] === c && String(q.subject).toLowerCase() === s; }).map(function (q) { return q.chapter; });
-      ch = ch.filter(function (v, i) { return ch.indexOf(v) === i; });
-      $('dl-chapter').innerHTML = ch.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
-    }
-    $('up-form').addEventListener('input', function () { msg($('u-err'), ''); });
-    $('up-form').addEventListener('change', function () { if (parsed || !$('u-file').files.length) msg($('u-err'), ''); });
-    $('u-class').addEventListener('change', refreshChapters);
-    $('u-subject').addEventListener('input', refreshChapters);
+    const genPw = () => {
+      const L = 'abcdefghjkmnpqrstuvwxyz', a = new Uint32Array(6); crypto.getRandomValues(a);
+      return Array.from(a).map((v, i) => i < 3 ? L[v % L.length] : String(v % 10)).join('');
+    };
+    const autoLogin = (c, s, r) => [c, s, r].map((x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean).join('-');
+    const validLogin = (id) => id.includes('@') ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id) : /^[a-z0-9][a-z0-9._-]{1,58}$/.test(id);
 
-    $('u-file').addEventListener('change', function () {
-      parsed = null; fileText = ''; $('u-preview').hidden = true; $('btn-upload').disabled = true; msg($('u-err'), '');
-      var f = this.files[0]; if (!f) return;
-      if (f.size > 1.5 * 1024 * 1024) return msg($('u-err'), 'This file is larger than 1.5 MB. Please make the quiz smaller.', 'err');
-      var rd = new FileReader();
-      rd.onload = function () {
-        try {
-          fileText = String(rd.result); own = false; $('u-q-wrap').hidden = true; $('u-q').value = '';
-          if (!/<script[^>]+id=["']quiz-data["']/i.test(fileText)) {
-            if (!/<(html|body|head)[\s>]/i.test(fileText)) throw new Error('This does not look like a web page (.html) file.');
-            own = true;
-            var tm = fileText.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-            var tdiv = document.createElement('div'); tdiv.innerHTML = tm ? tm[1] : '';
-            parsed = { own: true };
-            var readable = /id=["']res-score-big["']/i.test(fileText) || /reportResult\s*\(/.test(fileText);
-            $('u-summary').textContent = 'Your own quiz page. Students fill in their name, class, section and roll number, then the page opens exactly as you made it. ' +
-              (readable ? 'Their results will be saved to your results sheet.' : 'Note: the result screen of this page is not recognised, so scores may not reach your results sheet.');
-            $('u-summary').className = 'msg ' + (readable ? 'ok' : 'warn');
-            $('u-title-in').value = (tdiv.textContent || '').trim().slice(0, 120) || f.name.replace(/\.html?$/i, '');
-            $('u-dur').value = ''; $('u-q-wrap').hidden = false;
-            $('u-preview').hidden = false; $('btn-upload').disabled = false;
-            return;
-          }
-          parsed = M.parseQuiz(fileText);
-          $('u-summary').className = 'msg ok';
-          $('u-summary').textContent = 'File checked: ' + parsed.questions.length + ' questions, ' + parsed.totalMarks + ' marks' +
-            (parsed.negativeMarks ? ', negative marking −' + parsed.negativeMarks : ', no negative marking') + '.';
-          $('u-title-in').value = parsed.title; $('u-dur').value = parsed.durationMinutes;
-          $('u-preview').hidden = false; $('btn-upload').disabled = false;
-        } catch (e) { msg($('u-err'), e.message, 'err'); }
-      };
-      rd.onerror = function () { msg($('u-err'), 'The file could not be read.', 'err'); };
-      rd.readAsText(f, 'utf-8');
+    /* secondary Firebase app: creates/changes student logins without signing the admin out */
+    let secAuth = null;
+    function sec() {
+      if (!secAuth) secAuth = initializeAuth(initializeApp(CFG.firebase, 'kpsi-secondary'), { persistence: inMemoryPersistence });
+      return secAuth;
+    }
+
+    /* ================= load data ================= */
+    async function loadAll() {
+      const [q, u, c, r, n] = await Promise.allSettled([
+        getDocs(collection(db, 'quizzes')), getDocs(collection(db, 'users')), getDocs(collection(db, 'credentials')),
+        getDocs(collection(db, 'resources')), getDocs(query(collection(db, 'notices'), orderBy('createdAt', 'desc')))
+      ]);
+      const rows = (x) => x.status === 'fulfilled' ? x.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      quizzes = rows(q).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      users = rows(u);
+      creds = {}; rows(c).forEach((x) => { creds[x.id] = x; });
+      resources = rows(r).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      notices = rows(n);
+      const failed = [q, u, r, n].find((x) => x.status === 'rejected');
+      if (failed) toast('Some data could not be loaded: ' + friendlyError(failed.reason), 'err');
+      refreshLists(); renderTests(); renderMaterials(); renderStudents(); renderNotices(); renderOverview();
+    }
+
+    /* ================= OVERVIEW ================= */
+    async function renderOverview() {
+      const pub = quizzes.filter((q) => q.published).length;
+      $('k-tests').textContent = pub; $('k-tests-sub').textContent = quizzes.length + ' uploaded in total';
+      const stu = users.filter((u) => u.role !== 'admin');
+      $('k-stu').textContent = stu.length; $('k-stu-sub').textContent = stu.filter((u) => u.active === false).length + ' disabled';
+      $('ov-sub').textContent = 'Welcome, ' + (S.profile.name || 'Admin') + '. Here is your portal at a glance.';
+      try {
+        const ag = await getAggregateFromServer(collection(db, 'results'), { n: count(), avg: average('percent') });
+        $('k-att').textContent = ag.data().n; $('k-avg').textContent = ag.data().avg == null ? '–' : Math.round(ag.data().avg) + '%';
+      } catch (e) { $('k-att').textContent = '–'; }
+      try {
+        const rs = await getDocs(query(collection(db, 'results'), orderBy('createdAt', 'desc'), limit(8)));
+        const rows = rs.docs.map((d) => d.data());
+        $('ov-recent').innerHTML = rows.length ? rows.map((r) => '<tr><td><div class="t-title">' + esc(r.name) + '</div><div class="t-sub">' + esc([r.studentClass && 'Class ' + r.studentClass + (r.section ? '-' + r.section : ''), r.roll && 'Roll ' + r.roll].filter(Boolean).join(' · ')) + '</div></td>' +
+          '<td>' + esc(r.quizTitle) + '</td><td class="num"><strong>' + esc(r.score) + '</strong>/' + esc(r.total) + ' <span class="muted">(' + esc(r.percent) + '%)</span></td><td class="num t-sub">' + fmtDate(r.createdAt, true) + '</td></tr>').join('')
+          : '<tr><td colspan="4" class="muted">No attempts yet. Results appear here as soon as students submit a test.</td></tr>';
+      } catch (e) { $('ov-recent').innerHTML = '<tr><td colspan="4" class="muted">' + esc(friendlyError(e)) + '</td></tr>'; }
+    }
+
+    /* ================= TESTS ================= */
+    fillClassSelect($('t-class'), true);
+    const attemptsByQuiz = {};
+    function renderTests() {
+      const c = $('t-class').value, st = $('t-status').value, term = $('t-search').value.trim().toLowerCase();
+      const rows = quizzes.filter((q) => (!c || q['class'] === c) && (!st || (st === 'pub') === !!q.published) && (!term || [q.title, q.subject, q.chapter].join(' ').toLowerCase().includes(term)));
+      $('t-body').innerHTML = rows.length ? rows.map((q) => '<tr>' +
+        '<td><div class="t-title">' + esc(q.title) + '</div><div class="t-sub">' + esc([q.subject, q.chapter, q.testType].filter(Boolean).join(' · ')) + ' · added ' + fmtDate(q.createdAt) + '</div></td>' +
+        '<td>' + esc(q['class']) + '</td>' +
+        '<td>' + (q.format === 'template' ? '<span class="tag purple">Portal template</span>' : '<span class="tag">Own HTML</span>') + '</td>' +
+        '<td class="num">' + esc(q.questions || '–') + ' Qs · ' + esc(q.duration || '–') + ' min</td>' +
+        '<td class="num">' + (attemptsByQuiz[q.id] != null ? attemptsByQuiz[q.id] : '<button type="button" class="link-btn small" data-act="count" data-id="' + esc(q.id) + '">show</button>') + '</td>' +
+        '<td><label class="switch" style="padding:0"><span class="sr-only">Published: ' + esc(q.title) + '</span><input type="checkbox" data-act="pub" data-id="' + esc(q.id) + '"' + (q.published ? ' checked' : '') + '></label></td>' +
+        '<td class="actions">' +
+          '<a class="btn btn-ghost btn-sm" href="quiz.html?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener" title="Preview">' + icon('eye') + '<span class="sr-only">Preview ' + esc(q.title) + '</span></a>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="' + esc(q.id) + '" title="Edit details or replace file">' + icon('edit') + '<span class="sr-only">Edit</span></button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="results" data-id="' + esc(q.id) + '" title="Results">' + icon('chart') + '<span class="sr-only">Results</span></button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="link" data-id="' + esc(q.id) + '" title="Copy student link">' + icon('link') + '<span class="sr-only">Copy link</span></button>' +
+          '<button type="button" class="btn btn-danger-ghost btn-sm" data-act="del" data-id="' + esc(q.id) + '" title="Delete">' + icon('trash') + '<span class="sr-only">Delete</span></button>' +
+        '</td></tr>').join('')
+        : '<tr><td colspan="7"><div class="empty" style="border:0">' + icon('list') + '<h3>' + (quizzes.length ? 'No tests match' : 'No tests yet') + '</h3><p class="mb-0">' + (quizzes.length ? 'Change the filters above.' : 'Click “Upload new test” to add your first quiz.') + '</p></div></td></tr>';
+    }
+    ['t-class', 't-status'].forEach((id) => $(id).addEventListener('change', renderTests));
+    $('t-search').addEventListener('input', renderTests);
+    $('t-body').addEventListener('change', async (e) => {
+      const cb = e.target.closest('input[data-act="pub"]'); if (!cb) return;
+      const q = byId(quizzes, cb.dataset.id);
+      try { await updateDoc(doc(db, 'quizzes', q.id), { published: cb.checked, updatedAt: serverTimestamp() }); q.published = cb.checked; toast(cb.checked ? '“' + q.title + '” is now visible to students' : '“' + q.title + '” is hidden from students'); renderOverview(); }
+      catch (er) { cb.checked = !cb.checked; toast(friendlyError(er), 'err'); }
     });
-
-    $('up-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (!T) return msg($('u-err'), 'Please connect first.', 'err');
-      var cls = $('u-class').value, sub = $('u-subject').value.trim(), chap = $('u-chapter').value.trim();
-      var title = $('u-title-in').value.trim(), dur = Number($('u-dur').value);
-      if (!cls) { $('u-class').focus(); return msg($('u-err'), 'Please select the class.', 'err'); }
-      if (!sub) { $('u-subject').focus(); return msg($('u-err'), 'Please enter the subject.', 'err'); }
-      if (!chap) { $('u-chapter').focus(); return msg($('u-err'), 'Please enter the chapter.', 'err'); }
-      if (!parsed) return msg($('u-err'), 'Please choose a valid quiz file.', 'err');
-      if (!title) { $('u-title-in').focus(); return msg($('u-err'), 'Please enter a quiz title.', 'err'); }
-      if (!own && !(dur >= 1)) { $('u-dur').focus(); return msg($('u-err'), 'Please enter the time allowed in minutes.', 'err'); }
-      msg($('u-err'), '');
-
-      var id = cls.toLowerCase() + '-' + M.slug(sub) + '-' + M.slug(chap) + '-' + Date.now().toString(36);
-      var file = 'quizzes/' + id + '.html';
-      var entry = {
-        id: id, title: title, 'class': cls, subject: sub, chapter: chap, file: file,
-        questions: own ? (Number($('u-q').value) || null) : parsed.questions.length,
-        duration: dur >= 1 ? dur : null, marks: own ? null : parsed.totalMarks,
-        added: new Date().toISOString().slice(0, 10)
-      };
-      if (own) entry.own = true;
-      $('btn-upload').disabled = true;
-      msg($('u-status'), 'Uploading quiz file…', 'info');
-      putFile(file, own ? addHook(fileText, id) : fileText, 'Add quiz: ' + title).then(function () {
-        msg($('u-status'), 'Updating the quiz list…', 'info');
-        return updateIndex(function (d) { d.quizzes.push(entry); }, 'Add to quiz list: ' + title);
-      }).then(function (d) {
-        index = d.quizzes; refreshLists();
-        msg($('u-status'), 'Done! "' + title + '" was uploaded. It will appear for students in about 1 to 2 minutes (GitHub needs a moment to publish).', 'ok');
-        $('up-form').reset(); parsed = null; fileText = ''; $('u-preview').hidden = true; $('btn-upload').disabled = true;
-      }).catch(function (e) {
-        msg($('u-status'), 'Upload failed: ' + e.message, 'err'); $('btn-upload').disabled = false;
-      });
-    });
-
-    /* Adds the portal's result add-on to a teacher's own quiz page */
-    function addHook(html, id) {
-      html = html.replace(/<script[^>]*data-mcq-hook[^>]*>\s*<\/script>\s*/gi, '');
-      var tag = '<scr' + 'ipt src="../config.js" data-mcq-hook><\/script>\n<scr' + 'ipt src="../result-hook.js" data-mcq-hook data-quiz-id="' + esc(id) + '"><\/script>\n';
-      var at = html.search(/<\/body>(?![\s\S]*<\/body>)/i);
-      return at >= 0 ? html.slice(0, at) + tag + html.slice(at) : html + '\n' + tag;
-    }
-
-    /* ---------- 4. results sheet ---------- */
-    var RES = { endpoint: CFG.resultsEndpoint || '', sheet: CFG.resultsSheetUrl || '' };
-    function showResState() {
-      $('r-endpoint').value = RES.endpoint; $('r-sheet').value = RES.sheet;
-      $('r-open').hidden = !RES.sheet; $('r-open').href = RES.sheet || '#';
-      $('r-test').disabled = !RES.endpoint;
-      if (RES.endpoint) msg($('r-state'), 'Results are being saved to your Google Sheet.', 'ok');
-      else msg($('r-state'), 'Not set up yet: student results are not being saved. Follow the setup guide, then paste the web app URL below.', 'warn');
-    }
-    showResState();
-    function configText(c) {
-      return '/* ------------------------------------------------------------------\n' +
-        '   Online MCQ Portal - settings (written by the Admin page)\n' +
-        '------------------------------------------------------------------- */\n' +
-        'window.PORTAL_CONFIG = ' + JSON.stringify(c, null, 2) + ';\n';
-    }
-    $('r-form').addEventListener('input', function () { msg($('r-err'), ''); });
-    $('r-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var ep = $('r-endpoint').value.trim(), sh = $('r-sheet').value.trim();
-      if (ep && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec(\?.*)?$/.test(ep)) {
-        $('r-endpoint').focus(); return msg($('r-err'), 'This does not look like an Apps Script web app URL. It should start with https://script.google.com/ and end with /exec.', 'err');
+    $('t-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pub') return;
+      const q = byId(quizzes, b.dataset.id); if (!q) return;
+      const act = b.dataset.act;
+      if (act === 'edit') { startEdit(q); go('upload'); }
+      if (act === 'results') { go('results'); await ensureResults(); $('r-test').value = q.id; renderResults(); }
+      if (act === 'link') { const url = new URL('quiz.html?id=' + encodeURIComponent(q.id), location.href).href; navigator.clipboard.writeText(url).then(() => toast('Link copied: ' + url)); }
+      if (act === 'count') {
+        try { const a = await getAggregateFromServer(query(collection(db, 'results'), where('quizId', '==', q.id)), { n: count() }); attemptsByQuiz[q.id] = a.data().n; renderTests(); } catch (er) { toast(friendlyError(er), 'err'); }
       }
-      if (sh && !/^https:\/\//.test(sh)) { $('r-sheet').focus(); return msg($('r-err'), 'The sheet link should start with https://', 'err'); }
-      var c = JSON.parse(JSON.stringify(CFG)); c.resultsEndpoint = ep; c.resultsSheetUrl = sh;
-      $('r-save').disabled = true; msg($('r-status'), 'Saving settings…', 'info');
-      getFile('config.js').then(function (f) {
-        return putFile('config.js', configText(c), 'Update results settings', f && f.sha);
-      }).then(function () {
-        CFG.resultsEndpoint = ep; CFG.resultsSheetUrl = sh; RES = { endpoint: ep, sheet: sh }; showResState();
-        msg($('r-status'), 'Saved. Students\' results will start arriving in about 1 to 2 minutes (GitHub needs a moment to publish).', 'ok');
-      }).catch(function (e) { msg($('r-status'), 'Could not save: ' + e.message, 'err'); })
-        .then(function () { $('r-save').disabled = false; });
-    });
-    $('r-test').addEventListener('click', function () {
-      var ep = RES.endpoint; if (!ep) return;
-      msg($('r-status'), 'Sending a test result…', 'info');
-      fetch(ep, {
-        method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ time: new Date().toISOString(), name: 'TEST - please delete', studentClass: 'X', section: 'A', roll: '0', quizTitle: 'Test from admin page', score: 0, total: 0, percent: 0, correct: 0, wrong: 0, unattempted: 0, timeTaken: '00:00', attempt: 1, quizId: 'test' })
-      }).then(function () {
-        msg($('r-status'), 'Test sent. Open your Google Sheet: a row named "TEST - please delete" should appear within a few seconds. If it does not, check the setup guide (step "Deploy").', 'ok');
-      }).catch(function () { msg($('r-status'), 'The test could not be sent. Check your internet connection and the web app URL.', 'err'); });
+      if (act === 'del') {
+        if (!(await confirmBox('Delete this test?', '“' + q.title + '” will be removed for all students. Results already submitted are kept.', 'Yes, delete'))) return;
+        try {
+          const parts = await getDocs(collection(db, 'quizzes', q.id, 'content'));
+          const batch = writeBatch(db);
+          parts.docs.forEach((d) => batch.delete(d.ref));
+          batch.delete(doc(db, 'quizzes', q.id));
+          await batch.commit();
+          quizzes = quizzes.filter((x) => x.id !== q.id); renderTests(); renderOverview(); toast('Test deleted');
+        } catch (er) { toast(friendlyError(er), 'err'); }
+      }
     });
 
-    /* ---------- 3. manage ---------- */
-    function renderManage() {
-      var rows = index.slice().sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
-      $('m-empty').hidden = rows.length > 0; $('m-table').hidden = rows.length === 0;
-      $('m-body').innerHTML = rows.map(function (q) {
-        return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q['class']) + '</td><td>' + esc(q.subject) + '</td><td>' + esc(q.chapter) + '</td><td>' + esc(q.questions || '–') + '</td><td>' + esc(q.duration || '–') + '</td>' +
-          '<td><a class="btn ghost small" href="quiz.html?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">Preview<span class="sr-only"> ' + esc(q.title) + ' (opens in a new tab)</span></a> ' +
-          '<button type="button" class="btn danger small" data-del="' + esc(q.id) + '">Delete<span class="sr-only"> ' + esc(q.title) + '</span></button></td></tr>';
-      }).join('');
+    /* ================= UPLOAD / EDIT ================= */
+    fillClassSelect($('up-class'), false);
+    let upText = '', upInfo = null, editing = null, titleTouched = false;
+    function resetUpload() {
+      editing = null; upText = ''; upInfo = null; titleTouched = false;
+      $('up-form').reset(); $('up-pub').checked = true;
+      $('h-up').textContent = 'Upload HTML quiz';
+      $('up-sub').textContent = 'Choose the class, subject and chapter, then upload your quiz page (.html). Students of that class see it on their dashboard under “Tests available”, in exactly the format you made it.';
+      $('up-btn').textContent = 'Upload test'; $('up-cancel').hidden = true; $('up-preview').disabled = true;
+      $('up-drop').classList.remove('has-file'); $('up-drop-t').textContent = 'Drop your quiz file (.html) here'; $('up-drop-s').textContent = 'or click to choose a file · up to 5 MB';
+      msg('up-detect', ''); msg('up-err', ''); msg('up-classwarn', '');
+      upSummary();
     }
-    var toDelete = null, lastBtn = null;
-    $('m-body').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-del]'); if (!b) return;
-      toDelete = index.filter(function (q) { return q.id === b.dataset.del; })[0]; lastBtn = b;
-      if (!toDelete) return;
-      $('dlg-del-text').textContent = '"' + toDelete.title + '" (Class ' + toDelete['class'] + ', ' + toDelete.subject + ', ' + toDelete.chapter + ') will be removed from your website.';
-      $('dlg-del').showModal();
+    function startEdit(q) {
+      resetUpload(); editing = q; titleTouched = true;
+      $('h-up').textContent = 'Edit test';
+      $('up-sub').textContent = 'Change the details below. Choose a new file only if you want to replace the quiz itself.';
+      $('up-drop-t').textContent = 'Drop a new file here to replace the quiz (optional)';
+      $('up-drop-s').textContent = 'Current file: ' + (q.fileName || 'quiz.html') + (q.size ? ' · ' + fmtSize(q.size) : '');
+      $('up-title').value = q.title || ''; $('up-class').value = q['class'] || ''; $('up-subject').value = q.subject || ''; $('up-chapter').value = q.chapter || '';
+      $('up-type').value = q.testType || '';
+      $('up-dur').value = q.duration || ''; $('up-q').value = q.questions || ''; $('up-marks').value = q.marks || ''; $('up-instr').value = q.instructions || '';
+      $('up-pub').checked = !!q.published; $('up-btn').textContent = 'Save changes'; $('up-cancel').hidden = false; $('up-preview').disabled = true;
+      upSummary();
+    }
+    /* suggested title from the details, e.g. "Science – Ch 3 Light (Chapter test)" */
+    function autoTitle() {
+      if (titleTouched) return;
+      const sub = $('up-subject').value.trim(), ch = $('up-chapter').value.trim(), ty = $('up-type').value;
+      $('up-title').value = sub ? sub + (ch ? ' – ' + ch : '') + (ty ? ' (' + ty + ')' : (ch ? '' : ' – Practice test')) : (upInfo && upInfo.title) || '';
+    }
+    /* "Class 10", "class X", "Grade 9" in the file's title → the class it was made for */
+    const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'XI', 12: 'XII' };
+    function classInText(t) {
+      const m = String(t || '').match(/\b(?:class|grade|std\.?|standard)\s*[-:]?\s*(1[0-2]|[1-9]|xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i)\b/i);
+      if (!m) return '';
+      return /^\d+$/.test(m[1]) ? ROMAN[Number(m[1])] : m[1].toUpperCase();
+    }
+    function checkClassMatch() {
+      const fc = upInfo ? classInText(upInfo.title) : '', sel = $('up-class').value;
+      const norm = (c) => { const n = String(c).toUpperCase().trim(); return /^\d+$/.test(n) ? ROMAN[Number(n)] || n : n; };
+      if (fc && sel && norm(sel) !== fc) msg('up-classwarn', '⚠ The quiz file says it is for Class ' + fc + ', but you selected Class ' + sel + '. Please check the class before uploading.', 'warn');
+      else msg('up-classwarn', '');
+    }
+    function upSummary() {
+      const c = $('up-class').value, sub = $('up-subject').value.trim(), ch = $('up-chapter').value.trim();
+      $('up-who').className = 'audience' + ($('up-pub').checked ? '' : ' draft');
+      $('up-who').innerHTML = !c ? icon('users') + '<span>Select a class in step 1 to choose who can attempt this test.</span>'
+        : $('up-pub').checked ? icon('users') + '<span><strong>Visible to Class ' + esc(c) + ' students only</strong>' + (sub ? ' · ' + esc(sub) : '') + (ch ? ' · ' + esc(ch) : '') + '. Students of other classes cannot open it.</span>'
+        : icon('eye') + '<span><strong>Saved as a draft</strong> – no student can see it until you publish it (Tests → Published switch).</span>';
+    }
+    function chapterList() {
+      const sub = $('up-subject').value.trim().toLowerCase(), c = $('up-class').value;
+      const same = quizzes.filter((q) => (!sub || String(q.subject || '').toLowerCase() === sub) && (!c || q['class'] === c));
+      $('dl-chapters').innerHTML = uniqSorted((same.length ? same : quizzes).map((q) => q.chapter)).map((s) => '<option value="' + esc(s) + '">').join('');
+    }
+    $('up-title').addEventListener('input', () => { titleTouched = $('up-title').value.trim() !== ''; });
+    ['up-subject', 'up-chapter'].forEach((id) => $(id).addEventListener('input', () => { autoTitle(); upSummary(); }));
+    $('up-subject').addEventListener('change', chapterList);
+    $('up-type').addEventListener('change', autoTitle);
+    $('up-class').addEventListener('change', () => { upSummary(); checkClassMatch(); chapterList(); });
+    $('up-pub').addEventListener('change', upSummary);
+    upSummary();
+    $('up-cancel').addEventListener('click', () => { resetUpload(); go('tests'); });
+
+    const drop = $('up-drop');
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) readQuizFile(e.dataTransfer.files[0]); });
+    $('up-file').addEventListener('change', function () { if (this.files[0]) readQuizFile(this.files[0]); });
+
+    function readQuizFile(f) {
+      msg('up-err', ''); msg('up-detect', '');
+      if (!/\.html?$/i.test(f.name) && f.type !== 'text/html') return msg('up-err', 'Please choose a web page file ending in .html', 'err');
+      if (f.size > 5 * 1024 * 1024) return msg('up-err', 'This file is larger than 5 MB. Please make the quiz smaller (for example, use smaller images).', 'err');
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const text = stripOldHooks(String(rd.result));
+          const info = inspectQuizFile(text);
+          upText = text; upInfo = Object.assign(info, { fileName: f.name, size: f.size });
+          drop.classList.add('has-file'); $('up-drop-t').textContent = f.name; $('up-drop-s').textContent = fmtSize(f.size) + ' · click to choose a different file';
+          if (!titleTouched) {
+            if ($('up-subject').value.trim()) autoTitle();
+            else $('up-title').value = info.title || f.name.replace(/\.html?$/i, '');
+          }
+          if (!$('up-class').value) { const fc = classInText(info.title); if (fc && settings.classes.includes(fc)) { $('up-class').value = fc; upSummary(); } }
+          checkClassMatch();
+          if (info.duration && (!editing || !$('up-dur').value)) $('up-dur').value = info.duration;
+          if (info.questions && (!editing || !$('up-q').value)) $('up-q').value = info.questions;
+          if (info.marks && (!editing || !$('up-marks').value)) $('up-marks').value = info.marks;
+          if (info.format === 'template') msg('up-detect', '✓ Portal template detected: ' + info.questions + ' questions, ' + info.marks + ' marks' + (info.negative ? ', −' + info.negative + ' per wrong answer' : '') + '. The portal will show its own exam screen.', 'ok');
+          else if (info.reportable) msg('up-detect', '✓ Your own quiz page. It will be shown exactly as you made it, and scores will be saved automatically.', 'ok');
+          else msg('up-detect', 'Your own quiz page – it will be shown exactly as you made it. Note: no result screen was recognised, so scores may not be saved automatically. See “Saving scores automatically” on the right.', 'warn');
+          $('up-preview').disabled = false;
+        } catch (er) { upText = ''; upInfo = null; msg('up-err', er.message, 'err'); }
+      };
+      rd.onerror = () => msg('up-err', 'The file could not be read.', 'err');
+      rd.readAsText(f, 'utf-8');
+    }
+
+    $('up-preview').addEventListener('click', () => {
+      if (!upText) return;
+      $('pv-title').textContent = 'Preview: ' + ($('up-title').value || upInfo.fileName);
+      if (upInfo.format === 'template') {
+        const q = parseQuiz(upText);
+        $('pv-frame').hidden = true; $('pv-list').hidden = false;
+        $('pv-list').innerHTML = q.questions.map((x, i) => '<div class="rv"><div class="rv-head"><h3>Q' + (i + 1) + '</h3><span class="tag">' + x.marks + ' mark(s)</span></div><div class="q-text">' + sanitize(x.q) + '</div><ul class="rv-opts">' +
+          x.options.map((o, k) => '<li class="ro' + (k === x.answer ? ' ro-correct' : '') + '"><span class="opt-key">' + 'ABCDEF'[k] + '</span><span class="opt-text">' + sanitize(o) + '</span>' + (k === x.answer ? '<span class="tag ok">✓ Answer</span>' : '') + '</li>').join('') + '</ul></div>').join('');
+      } else { $('pv-list').hidden = true; $('pv-frame').hidden = false; $('pv-frame').srcdoc = prepareQuizHtml(upText); }
+      $('dlg-preview').showModal();
     });
-    $('del-no').addEventListener('click', function () { $('dlg-del').close(); if (lastBtn) lastBtn.focus(); });
-    $('del-yes').addEventListener('click', function () {
-      var q = toDelete; $('dlg-del').close(); if (!q) return;
-      msg($('u-status'), 'Deleting "' + q.title + '"…', 'info'); $('u-status').scrollIntoView({ block: 'nearest' });
-      getFile(q.file).then(function (f) {
-        return f ? gh('DELETE', cp(q.file), { message: 'Delete quiz: ' + q.title, sha: f.sha, branch: T.branch }) : null;
-      }).then(function () {
-        return updateIndex(function (d) { d.quizzes = d.quizzes.filter(function (x) { return x.id !== q.id; }); }, 'Remove from quiz list: ' + q.title);
-      }).then(function (d) {
-        index = d.quizzes; refreshLists(); msg($('u-status'), '"' + q.title + '" was deleted.', 'ok');
-      }).catch(function (e) { msg($('u-status'), 'Delete failed: ' + e.message, 'err'); });
+    $('pv-close').addEventListener('click', () => { $('dlg-preview').close(); $('pv-frame').srcdoc = ''; });
+
+    $('up-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); msg('up-err', '');
+      const v = { title: $('up-title').value.trim(), cls: $('up-class').value, subject: $('up-subject').value.trim(), chapter: $('up-chapter').value.trim(), testType: $('up-type').value,
+        duration: Number($('up-dur').value) || null, questions: Number($('up-q').value) || null, marks: Number($('up-marks').value) || null, instructions: $('up-instr').value.trim(), published: $('up-pub').checked };
+      if (!v.cls) { $('up-class').focus(); return msg('up-err', 'Step 1: please select the class this test is for.', 'err'); }
+      if (!v.subject) { $('up-subject').focus(); return msg('up-err', 'Step 1: please enter the subject.', 'err'); }
+      if (!v.title) { $('up-title').focus(); return msg('up-err', 'Step 1: please enter the test title.', 'err'); }
+      if (!editing && !upText) { $('up-file').focus(); return msg('up-err', 'Step 2: please choose the quiz file (.html).', 'err'); }
+      const id = editing ? editing.id : (v.cls + '-' + slug(v.subject) + '-' + slug(v.chapter || 'test')).toLowerCase().slice(0, 70) + '-' + Date.now().toString(36);
+      const data = { title: v.title, 'class': v.cls, subject: v.subject, chapter: v.chapter, testType: v.testType, duration: v.duration, questions: v.questions, marks: v.marks, instructions: v.instructions, published: v.published, updatedAt: serverTimestamp() };
+      $('up-btn').disabled = true; $('up-btn').textContent = editing ? 'Saving…' : 'Uploading…';
+      try {
+        const batch = writeBatch(db);
+        if (upText) {
+          data.parts = batchQuizContent(batch, id, upText, editing ? editing.parts : 0);
+          data.format = upInfo.format; data.fileName = upInfo.fileName; data.size = upInfo.size; data.version = ((editing && editing.version) || 0) + 1;
+        }
+        if (!editing) { data.createdAt = serverTimestamp(); data.createdBy = S.user.uid; }
+        batch.set(doc(db, 'quizzes', id), data, { merge: true });
+        await batch.commit();
+        const fresh = await getDoc(doc(db, 'quizzes', id));
+        const obj = { id, ...fresh.data() };
+        quizzes = editing ? quizzes.map((q) => q.id === id ? obj : q) : [obj].concat(quizzes);
+        toast(editing ? 'Changes saved' : '“' + v.title + '” uploaded' + (v.published ? ' and published' : ' as a draft'), 'ok');
+        refreshLists(); renderTests(); renderOverview(); resetUpload(); go('tests');
+      } catch (er) {
+        msg('up-err', 'Could not save: ' + friendlyError(er), 'err');
+      }
+      $('up-btn').disabled = false; $('up-btn').textContent = editing ? 'Save changes' : 'Upload test';
     });
-  })();
+
+    /* ---------- import from the old GitHub version ---------- */
+    async function findLegacy() {
+      try {
+        const r = await fetch('quizzes/index.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return [];
+        const j = await r.json();
+        return (Array.isArray(j.quizzes) ? j.quizzes : []).filter((q) => q && q.id && q.file && !byId(quizzes, q.id));
+      } catch (e) { return []; }
+    }
+    async function importLegacy(list, box) {
+      let ok = 0; const errs = [];
+      for (const q of list) {
+        msg(box, 'Importing ' + (ok + errs.length + 1) + ' of ' + list.length + ': ' + q.title + '…', 'info');
+        try {
+          const r = await fetch(q.file + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) throw new Error('file not found');
+          const text = stripOldHooks(await r.text());
+          const info = inspectQuizFile(text);
+          const batch = writeBatch(db);
+          const parts = batchQuizContent(batch, q.id, text, 0);
+          batch.set(doc(db, 'quizzes', q.id), {
+            title: q.title || info.title, 'class': q['class'] || '', subject: q.subject || '', chapter: q.chapter || '',
+            duration: q.duration || info.duration || null, questions: q.questions || info.questions || null, marks: q.marks || info.marks || null,
+            instructions: '', published: true, format: info.format, fileName: q.file.split('/').pop(), size: text.length, parts, version: 1,
+            createdAt: serverTimestamp(), updatedAt: serverTimestamp(), createdBy: S.user.uid, legacy: true
+          });
+          await batch.commit(); ok++;
+        } catch (er) { errs.push(q.title + ' (' + (er.code ? friendlyError(er) : er.message) + ')'); }
+      }
+      msg(box, 'Imported ' + ok + ' test(s).' + (errs.length ? ' Not imported: ' + errs.join('; ') : ''), errs.length ? 'warn' : 'ok');
+      await loadAll();
+    }
+    async function showLegacyBanner() {
+      const list = await findLegacy();
+      const box = $('legacy-box');
+      if (!list.length) { box.hidden = true; return; }
+      box.hidden = false; box.className = 'alert info';
+      box.innerHTML = '<strong>' + list.length + ' test(s) from the old version of this site</strong> are not in Firebase yet. <button type="button" class="btn btn-sm" id="legacy-btn">Import them now</button>';
+      $('legacy-btn').onclick = () => importLegacy(list, box);
+    }
+    $('legacy-btn2').addEventListener('click', async () => {
+      const list = await findLegacy();
+      if (!list.length) return msg('legacy-msg2', 'No old tests left to import.', 'ok');
+      importLegacy(list, $('legacy-msg2'));
+    });
+
+    /* ================= STUDY MATERIAL ================= */
+    function fillMtClass() {
+      $('mt-class').innerHTML = '<option value="__">Select class</option><option value="">All classes</option>' + settings.classes.map((c) => '<option value="' + esc(c) + '">Class ' + esc(c) + '</option>').join('');
+      $('mt-fclass').innerHTML = '<option value="__all">All classes</option><option value="">For all classes</option>' + settings.classes.map((c) => '<option value="' + esc(c) + '">Class ' + esc(c) + '</option>').join('');
+    }
+    fillMtClass();
+    let mtKind = 'file', mtFiles = [], mtEdit = null;
+    const MT_DROP_S = 'PDF, Word, Excel, CSV, PowerPoint, images, ZIP · up to ' + MAX_FILE_MB + ' MB each';
+    function setKind(k) {
+      mtKind = k; $('mt-k-file').setAttribute('aria-selected', k === 'file'); $('mt-k-link').setAttribute('aria-selected', k === 'link');
+      $('mt-file-wrap').hidden = k !== 'file'; $('mt-link-wrap').hidden = k !== 'link';
+      if (k === 'link' && $('mt-type').value === 'Notes') $('mt-type').value = 'Video / website link';
+      mtTitleState(); mtSummary();
+    }
+    $('mt-k-file').addEventListener('click', () => setKind('file'));
+    $('mt-k-link').addEventListener('click', () => setKind('link'));
+    const niceName = (n) => n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    function mtTitleState() {
+      const many = mtKind === 'file' && mtFiles.length > 1;
+      $('mt-title').disabled = many; $('mt-title-hint').hidden = !many;
+      if (many) $('mt-title').value = '';
+    }
+    function renderPicked() {
+      $('mt-files').innerHTML = mtFiles.map((f, i) => '<li><span class="ficon ' + materialExt({ fileName: f.name }) + '" aria-hidden="true">' + esc((f.name.split('.').pop() || '').toUpperCase().slice(0, 4)) + '</span><span class="fl-name">' + esc(f.name) + '</span><span class="t-sub">' + fmtSize(f.size) + '</span>' +
+        '<button type="button" class="icon-btn" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">✕</button></li>').join('');
+      $('mt-drop').classList.toggle('has-file', mtFiles.length > 0);
+      $('mt-drop-t').textContent = mtFiles.length ? plural(mtFiles.length, 'file') + ' selected' : (mtEdit ? 'Drop a new file here to replace it (optional)' : 'Drop files here or click to choose');
+      $('mt-drop-s').textContent = mtFiles.length ? 'Click or drop to add more' : (mtEdit && mtEdit.fileName ? 'Current file: ' + mtEdit.fileName + (mtEdit.size ? ' · ' + fmtSize(mtEdit.size) : '') : MT_DROP_S);
+      mtTitleState(); mtSummary();
+    }
+    function addFiles(list) {
+      msg('mt-err', '');
+      const bad = [];
+      for (const f of list) {
+        if (f.size > MAX_FILE_MB * 1024 * 1024) { bad.push(f.name + ' (' + fmtSize(f.size) + ')'); continue; }
+        if (f.size === 0) { bad.push(f.name + ' (empty file)'); continue; }
+        if (mtEdit) mtFiles = [f]; else if (!mtFiles.some((x) => x.name === f.name && x.size === f.size)) mtFiles.push(f);
+      }
+      if (bad.length) msg('mt-err', 'These files are larger than ' + MAX_FILE_MB + ' MB and were not added: ' + bad.join(', ') + '. Compress them, or upload them to Google Drive and use “Add a link”.', 'err');
+      if (mtFiles.length === 1 && !$('mt-title').value.trim()) $('mt-title').value = niceName(mtFiles[0].name);
+      renderPicked();
+    }
+    $('mt-files').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; mtFiles.splice(Number(b.dataset.rm), 1); renderPicked(); });
+    $('mt-file').addEventListener('change', function () { addFiles([...this.files]); this.value = ''; });
+    const mdrop = $('mt-drop');
+    ['dragenter', 'dragover'].forEach((ev) => mdrop.addEventListener(ev, (e) => { e.preventDefault(); mdrop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => mdrop.addEventListener(ev, () => mdrop.classList.remove('over')));
+    mdrop.addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+
+    function mtSummary() {
+      const c = $('mt-class').value, sub = $('mt-subject').value.trim(), ch = $('mt-chapter').value.trim(), pub = $('mt-pub').checked, everyone = $('mt-access').value === 'public';
+      const what = esc($('mt-type').value) + (sub ? ' · ' + esc(sub) : '') + (ch ? ' · ' + esc(ch) : '');
+      $('mt-who').className = 'audience' + (pub ? '' : ' draft');
+      $('mt-who').innerHTML = c === '__' ? icon('users') + '<span>Select a class in step 1 to choose who gets this material.</span>'
+        : !pub ? icon('eye') + '<span><strong>Saved as hidden</strong> – no student can see it until you switch it on in the list below.</span>'
+        : icon('users') + '<span><strong>' + (everyone ? 'Visible to everyone' + (c ? ' (shown under Class ' + esc(c) + ')' : '') : c ? 'Visible to Class ' + esc(c) + ' students only' : 'Visible to students of all classes') + '</strong> · ' + what + '</span>';
+    }
+    ['mt-class', 'mt-type', 'mt-access', 'mt-pub'].forEach((id) => $(id).addEventListener('change', mtSummary));
+    ['mt-subject', 'mt-chapter'].forEach((id) => $(id).addEventListener('input', mtSummary));
+    function mtChapterList() {
+      const sub = $('mt-subject').value.trim().toLowerCase();
+      const pool = resources.map((r) => [r.subject, r.chapter]).concat(quizzes.map((q) => [q.subject, q.chapter]));
+      const same = pool.filter(([s]) => !sub || String(s || '').toLowerCase() === sub);
+      $('dl-mchapters').innerHTML = uniqSorted((same.length ? same : pool).map((x) => x[1])).map((s) => '<option value="' + esc(s) + '">').join('');
+    }
+    $('mt-subject').addEventListener('change', mtChapterList);
+
+    function resetMt() {
+      mtEdit = null; mtFiles = [];
+      $('mt-form').reset(); $('mt-class').value = '__'; $('mt-pub').checked = true;
+      $('h-mat').textContent = 'Upload study material'; $('mt-btn').textContent = 'Add material'; $('mt-cancel').hidden = true;
+      $('mt-k-link').disabled = false; $('mt-k-file').disabled = false; $('mt-file').multiple = true;
+      msg('mt-err', ''); setKind('file'); renderPicked();
+    }
+    function editMt(r) {
+      resetMt(); mtEdit = r;
+      $('h-mat').textContent = 'Edit study material'; $('mt-btn').textContent = 'Save changes'; $('mt-cancel').hidden = false;
+      $('mt-class').value = r['class'] || ''; $('mt-subject').value = r.subject || ''; $('mt-chapter').value = r.chapter || '';
+      if (r.materialType) $('mt-type').value = r.materialType;
+      $('mt-title').value = r.title || ''; $('mt-desc').value = r.description || ''; $('mt-access').value = r.access === 'public' ? 'public' : 'students';
+      $('mt-pub').checked = !!r.published; $('mt-url').value = r.kind === 'link' ? r.url || '' : '';
+      setKind(r.kind === 'link' ? 'link' : 'file');
+      $('mt-k-link').disabled = r.kind !== 'link'; $('mt-k-file').disabled = r.kind === 'link'; $('mt-file').multiple = false;
+      renderPicked();
+      $('mt-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('mt-cancel').addEventListener('click', resetMt);
+
+    $('mt-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); msg('mt-err', '');
+      const cls = $('mt-class').value, subject = $('mt-subject').value.trim(), url = $('mt-url').value.trim(), title = $('mt-title').value.trim();
+      if (cls === '__') { $('mt-class').focus(); return msg('mt-err', 'Step 1: please select the class (or “All classes”).', 'err'); }
+      if (!subject) { $('mt-subject').focus(); return msg('mt-err', 'Step 1: please enter the subject.', 'err'); }
+      if (mtKind === 'file' && !mtFiles.length && !mtEdit) { $('mt-file').focus(); return msg('mt-err', 'Step 2: please choose at least one file.', 'err'); }
+      if (mtKind === 'link' && !/^https:\/\/\S+$/i.test(url)) { $('mt-url').focus(); return msg('mt-err', 'Step 2: please enter a link starting with https://', 'err'); }
+      if (!title && !(mtKind === 'file' && mtFiles.length > 1)) { $('mt-title').focus(); return msg('mt-err', 'Step 2: please enter a title.', 'err'); }
+      const base = { description: $('mt-desc').value.trim(), 'class': cls, subject, chapter: $('mt-chapter').value.trim(), materialType: $('mt-type').value,
+        access: $('mt-access').value, published: $('mt-pub').checked, updatedAt: serverTimestamp() };
+      const btn = $('mt-btn'); btn.disabled = true;
+      const prog = (p, t) => { $('mt-prog').hidden = false; $('mt-prog').firstElementChild.style.width = Math.round(p * 100) + '%'; $('mt-prog-t').hidden = !t; $('mt-prog-t').textContent = t || ''; };
+      const done = [];
+      try {
+        if (mtEdit) {
+          const data = Object.assign({}, base, { title });
+          if (mtKind === 'link') data.url = url;
+          if (mtKind === 'file' && mtFiles.length) {
+            const f = mtFiles[0];
+            prog(0, 'Uploading ' + f.name + '…');
+            await deleteFileChunks(mtEdit.id);
+            const chunks = await saveFileChunks(mtEdit.id, f, (p) => prog(p, 'Uploading ' + f.name + '… ' + Math.round(p * 100) + '%'));
+            Object.assign(data, { stored: 'firestore', chunks, fileName: f.name, size: f.size, contentType: f.type || '', url: '' });
+          }
+          await updateDoc(doc(db, 'resources', mtEdit.id), data);
+          Object.assign(mtEdit, data, { updatedAt: new Date() });
+          toast('Changes saved', 'ok');
+        } else if (mtKind === 'link') {
+          const data = Object.assign({}, base, { title, kind: 'link', url, fileName: '', createdAt: serverTimestamp(), createdBy: S.user.uid });
+          const r = await addDoc(collection(db, 'resources'), data);
+          resources.unshift(Object.assign({ id: r.id }, data, { createdAt: new Date() })); done.push(title);
+        } else {
+          for (let i = 0; i < mtFiles.length; i++) {
+            const f = mtFiles[i], label = (mtFiles.length > 1 ? '(' + (i + 1) + ' of ' + mtFiles.length + ') ' : '') + f.name;
+            const ref = doc(collection(db, 'resources'));
+            prog(i / mtFiles.length, 'Uploading ' + label + '…');
+            const chunks = await saveFileChunks(ref.id, f, (p) => prog((i + p) / mtFiles.length, 'Uploading ' + label + '… ' + Math.round(p * 100) + '%'));
+            const data = Object.assign({}, base, { title: mtFiles.length > 1 ? niceName(f.name) : title, kind: 'file', stored: 'firestore', chunks, url: '',
+              fileName: f.name, size: f.size, contentType: f.type || '', createdAt: serverTimestamp(), createdBy: S.user.uid });
+            await setDoc(ref, data);
+            resources.unshift(Object.assign({ id: ref.id }, data, { createdAt: new Date() })); done.push(data.title);
+          }
+        }
+        if (done.length) toast(done.length > 1 ? done.length + ' files added' : '“' + done[0] + '” added', 'ok');
+        renderMaterials(); refreshLists(); resetMt();
+      } catch (er) {
+        msg('mt-err', (done.length ? done.length + ' added before the problem. ' : '') + 'Could not add: ' + friendlyError(er), 'err');
+        if (done.length) { mtFiles = mtFiles.slice(done.length); renderPicked(); renderMaterials(); }
+      }
+      $('mt-prog').hidden = true; $('mt-prog-t').hidden = true; $('mt-prog').firstElementChild.style.width = '0'; btn.disabled = false;
+    });
+
+    function typeOf(r) {
+      if (r.kind === 'link') return 'Link';
+      return (String(r.fileName || '').split('.').pop() || 'file').toUpperCase();
+    }
+    function renderMaterials() {
+      const fc = $('mt-fclass').value, fs = $('mt-fsubject').value, ft = $('mt-ftype').value, term = $('mt-search').value.trim().toLowerCase();
+      const subs = uniqSorted(resources.map((r) => r.subject)), types = uniqSorted(resources.map((r) => r.materialType));
+      $('mt-fsubject').innerHTML = '<option value="">All subjects</option>' + subs.map((s) => '<option>' + esc(s) + '</option>').join(''); if (subs.includes(fs)) $('mt-fsubject').value = fs;
+      $('mt-ftype').innerHTML = '<option value="">All types</option>' + types.map((s) => '<option>' + esc(s) + '</option>').join(''); if (types.includes(ft)) $('mt-ftype').value = ft;
+      const rows = resources.filter((r) => (fc === '__all' || (r['class'] || '') === fc) && (!fs || r.subject === fs) && (!ft || r.materialType === ft) &&
+        (!term || [r.title, r.subject, r.chapter, r.description, r.fileName].join(' ').toLowerCase().includes(term)));
+      $('mt-count').textContent = rows.length + ' of ' + plural(resources.length, 'item');
+      $('mt-body').innerHTML = rows.length ? rows.map((r) => '<tr>' +
+        '<td><div class="t-title">' + esc(r.title) + '</div><div class="t-sub">' + esc(r.description || r.fileName || (r.kind === 'link' ? r.url : '')) + '</div></td>' +
+        '<td>' + esc(r['class'] ? 'Class ' + r['class'] : 'All classes') + '<div class="t-sub">' + esc([r.subject, r.chapter].filter(Boolean).join(' · ')) + '</div></td>' +
+        '<td>' + (r.materialType ? '<div style="margin-bottom:4px">' + esc(r.materialType) + '</div>' : '') + '<span class="tag grey">' + esc(typeOf(r)) + '</span>' + (r.size ? ' <span class="t-sub">' + fmtSize(r.size) + '</span>' : '') + '</td>' +
+        '<td>' + (r.access === 'public' ? '<span class="tag gold">Everyone</span>' : '<span class="tag">Students</span>') + '</td>' +
+        '<td><label class="switch" style="padding:0"><span class="sr-only">Published: ' + esc(r.title) + '</span><input type="checkbox" data-act="mpub" data-id="' + esc(r.id) + '"' + (r.published ? ' checked' : '') + '></label></td>' +
+        '<td class="t-sub">' + fmtDate(r.createdAt) + '</td>' +
+        '<td class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="mopen" data-id="' + esc(r.id) + '" title="Open">' + icon(r.kind === 'link' ? 'external' : 'eye') + '<span class="sr-only">Open ' + esc(r.title) + '</span></button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="medit" data-id="' + esc(r.id) + '" title="Edit details">' + icon('edit') + '<span class="sr-only">Edit</span></button>' +
+        '<button type="button" class="btn btn-danger-ghost btn-sm" data-act="mdel" data-id="' + esc(r.id) + '" title="Delete">' + icon('trash') + '<span class="sr-only">Delete</span></button></td></tr>').join('')
+        : '<tr><td colspan="7"><div class="empty" style="border:0">' + icon('file') + '<h3>' + (resources.length ? 'Nothing matches' : 'No study material yet') + '</h3><p class="mb-0">' + (resources.length ? 'Change the filters above.' : 'Use the steps above to add your first notes or worksheet.') + '</p></div></td></tr>';
+    }
+    ['mt-fclass', 'mt-fsubject', 'mt-ftype'].forEach((id) => $(id).addEventListener('change', renderMaterials));
+    $('mt-search').addEventListener('input', renderMaterials);
+    $('mt-body').addEventListener('change', async (e) => {
+      const cb = e.target.closest('[data-act="mpub"]'); if (!cb) return;
+      const r = byId(resources, cb.dataset.id);
+      try { await updateDoc(doc(db, 'resources', r.id), { published: cb.checked }); r.published = cb.checked; toast(cb.checked ? '“' + r.title + '” is visible to students' : '“' + r.title + '” is hidden'); }
+      catch (er) { cb.checked = !cb.checked; toast(friendlyError(er), 'err'); }
+    });
+    let storageMod = null;
+    async function storage() {
+      if (!storageMod) { const m = await import(SDK + 'firebase-storage.js'); storageMod = { m, st: m.getStorage(app) }; }
+      return storageMod;
+    }
+    $('mt-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'mpub') return;
+      const r = byId(resources, b.dataset.id); if (!r) return;
+      if (b.dataset.act === 'mopen') { try { await openMaterial(r); } catch (er) { toast(er.code ? friendlyError(er) : er.message, 'err'); } return; }
+      if (b.dataset.act === 'medit') return editMt(r);
+      if (b.dataset.act !== 'mdel') return;
+      if (!(await confirmBox('Delete this material?', '“' + r.title + '” will be removed for all students, together with its file.', 'Yes, delete'))) return;
+      try {
+        if (r.stored === 'firestore') await deleteFileChunks(r.id);
+        if (r.path) { try { const { m, st } = await storage(); await m.deleteObject(m.ref(st, r.path)); } catch (er) { if (er.code !== 'storage/object-not-found') throw er; } }
+        await deleteDoc(doc(db, 'resources', r.id));
+        resources = resources.filter((x) => x.id !== r.id); renderMaterials(); toast('Deleted');
+        if (mtEdit && mtEdit.id === r.id) resetMt();
+      } catch (er) { toast(friendlyError(er), 'err'); }
+    });
+    resetMt();
+
+    /* ================= STUDENTS ================= */
+    fillClassSelect($('s-class'), true); fillClassSelect($('st-class'), false);
+    function renderStudents() {
+      const c = $('s-class').value, sec_ = $('s-section').value, role = $('s-role').value, term = $('s-search').value.trim().toLowerCase();
+      const secs = uniqSorted(users.filter((u) => !c || u['class'] === c).map((u) => u.section)), keep = $('s-section').value;
+      $('s-section').innerHTML = '<option value="">All sections</option>' + secs.map((s) => '<option>' + esc(s) + '</option>').join('');
+      if (secs.includes(keep)) $('s-section').value = keep;
+      const rows = users.filter((u) => (!c || u['class'] === c) && (!sec_ || u.section === sec_) &&
+        (!role || (role === 'disabled' ? u.active === false : (u.role || 'student') === role)) &&
+        (!term || [u.name, u.loginId, u.roll, u.email].join(' ').toLowerCase().includes(term)))
+        .sort((a, b) => (settings.classes.indexOf(a['class']) - settings.classes.indexOf(b['class'])) || String(a.section || '').localeCompare(String(b.section || '')) || String(a.roll || '').localeCompare(String(b.roll || ''), undefined, { numeric: true }) || String(a.name).localeCompare(String(b.name)));
+      $('s-count').textContent = rows.length + ' of ' + users.length + ' accounts';
+      $('s-body').innerHTML = rows.length ? rows.map((u) => '<tr>' +
+        '<td><div class="t-title">' + esc(u.name || '–') + '</div>' + (u.google || u.selfRegistered ? '<div class="t-sub">' + [u.google && 'Google sign-in', u.selfRegistered && 'self-registered'].filter(Boolean).join(' · ') + '</div>' : '') + '</td>' +
+        '<td><code>' + esc(u.loginId || emailToLogin(u.email)) + '</code></td>' +
+        '<td>' + esc(u['class'] ? u['class'] + (u.section ? '-' + u.section : '') : '–') + '</td><td class="num">' + esc(u.roll || '–') + '</td>' +
+        '<td>' + (u.role === 'admin' ? '<span class="tag purple">Admin</span> ' : '<span class="tag">Student</span> ') + (u.active === false ? '<span class="tag red">Disabled</span>' : '') + '</td>' +
+        '<td class="t-sub">' + (u.lastLogin ? fmtDate(u.lastLogin, true) : 'never') + '</td>' +
+        '<td class="actions">' +
+          (u.role !== 'admin' ? '<button type="button" class="btn btn-ghost btn-sm" data-act="srep" data-id="' + esc(u.id) + '" title="Report: all tests and marks">' + icon('chart') + '<span class="sr-only">Report for ' + esc(u.name) + '</span></button>' : '') +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="sedit" data-id="' + esc(u.id) + '" title="Edit">' + icon('edit') + '<span class="sr-only">Edit ' + esc(u.name) + '</span></button>' +
+          (u.id !== S.user.uid ? '<button type="button" class="btn btn-ghost btn-sm" data-act="spw" data-id="' + esc(u.id) + '" title="Reset password">' + icon('key') + '<span class="sr-only">Reset password</span></button>' +
+          '<button type="button" class="btn btn-danger-ghost btn-sm" data-act="sdel" data-id="' + esc(u.id) + '" title="Delete">' + icon('trash') + '<span class="sr-only">Delete</span></button>' : '') +
+        '</td></tr>').join('')
+        : '<tr><td colspan="7"><div class="empty" style="border:0">' + icon('users') + '<h3>' + (users.length ? 'No accounts match' : 'No students yet') + '</h3><p class="mb-0">' + (users.length ? 'Change the filters above.' : 'Click “Add student” or “Bulk import” to create logins.') + '</p></div></td></tr>';
+    }
+    ['s-class', 's-section', 's-role'].forEach((id) => $(id).addEventListener('change', renderStudents));
+    $('s-search').addEventListener('input', renderStudents);
+    $('s-export').addEventListener('click', () => {
+      downloadCsv('students-and-logins.csv', [['Name', 'Class', 'Section', 'Roll', 'Login ID', 'Password', 'Role', 'Status', 'Last sign-in']]
+        .concat(users.map((u) => [u.name, u['class'], u.section, u.roll, u.loginId || emailToLogin(u.email), (creds[u.id] && creds[u.id].password) || '', u.role || 'student', u.active === false ? 'Disabled' : 'Active', u.lastLogin ? fmtDate(u.lastLogin, true) : ''])));
+    });
+
+    /* add / edit dialog */
+    let stEditing = null, stLoginTouched = false;
+    function openStudent(u) {
+      stEditing = u || null; stLoginTouched = false;
+      $('st-form').reset(); msg('st-err', ''); $('st-done').hidden = true; $('st-save').hidden = false; $('st-close').textContent = 'Cancel';
+      $('st-title').textContent = u ? 'Edit account' : 'Add student';
+      $('st-save').textContent = u ? 'Save changes' : 'Create login';
+      $('st-new-fields').hidden = !!u; $('st-edit-fields').hidden = !u; $('st-active-wrap').hidden = !u;
+      if (u) {
+        $('st-name').value = u.name || ''; $('st-class').value = u['class'] || ''; $('st-section').value = u.section || ''; $('st-roll').value = u.roll || '';
+        $('st-role').value = u.role === 'admin' ? 'admin' : 'student'; $('st-active').value = u.active === false ? '0' : '1';
+        $('st-login-ro').textContent = u.loginId || emailToLogin(u.email);
+        $('st-role').disabled = u.id === S.user.uid; $('st-active').disabled = u.id === S.user.uid;
+      } else { $('st-pw').value = genPw(); $('st-role').disabled = false; }
+      $('dlg-student').showModal(); $('st-name').focus();
+    }
+    $('s-add-btn').addEventListener('click', () => openStudent(null));
+    $('st-close').addEventListener('click', () => $('dlg-student').close());
+    $('st-gen').addEventListener('click', () => { $('st-pw').value = genPw(); });
+    $('st-login').addEventListener('input', () => { stLoginTouched = true; });
+    ['st-class', 'st-section', 'st-roll'].forEach((id) => $(id).addEventListener('input', () => {
+      if (!stEditing && !stLoginTouched) $('st-login').value = autoLogin($('st-class').value, $('st-section').value, $('st-roll').value);
+    }));
+
+    async function createAccount(v) {
+      const email = loginToEmail(v.loginId);
+      const a = sec();
+      const cred = await createUserWithEmailAndPassword(a, email, v.password);
+      const uid = cred.user.uid;
+      await signOut(a);
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'users', uid), { role: v.role || 'student', active: true, name: v.name, email, loginId: normLoginId(v.loginId), 'class': v.cls || '', section: v.section || '', roll: v.roll || '', createdAt: serverTimestamp(), createdBy: S.user.uid });
+      batch.set(doc(db, 'credentials', uid), { loginId: normLoginId(v.loginId), email, password: v.password, updatedAt: serverTimestamp() });
+      await batch.commit();
+      const u = { id: uid, role: v.role || 'student', active: true, name: v.name, email, loginId: normLoginId(v.loginId), 'class': v.cls || '', section: v.section || '', roll: v.roll || '' };
+      users.push(u); creds[uid] = { loginId: u.loginId, email, password: v.password };
+      return u;
+    }
+
+    $('st-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); msg('st-err', '');
+      const v = { name: $('st-name').value.replace(/\s+/g, ' ').trim(), cls: $('st-class').value, section: $('st-section').value.trim().toUpperCase(), roll: $('st-roll').value.trim(), role: $('st-role').value };
+      if (!v.name) { $('st-name').focus(); return msg('st-err', 'Please enter the name.', 'err'); }
+      $('st-save').disabled = true;
+      try {
+        if (stEditing) {
+          const upd = { name: v.name, 'class': v.cls, section: v.section, roll: v.roll };
+          if (stEditing.id !== S.user.uid) { upd.role = v.role; upd.active = $('st-active').value === '1'; }
+          await updateDoc(doc(db, 'users', stEditing.id), upd);
+          Object.assign(stEditing, upd); renderStudents(); renderOverview(); $('dlg-student').close(); toast('Account updated');
+        } else {
+          v.loginId = normLoginId($('st-login').value); v.password = $('st-pw').value.trim();
+          if (!validLogin(v.loginId)) { $('st-login').focus(); throw new Error('The Login ID may only use letters, numbers and - _ . (at least 2 characters), or be a full e-mail address.'); }
+          if (v.password.length < 6) { $('st-pw').focus(); throw new Error('The password must be at least 6 characters.'); }
+          await createAccount(v);
+          renderStudents(); renderOverview();
+          $('st-done').hidden = false;
+          $('st-done').innerHTML = '<div class="alert ok">✓ Login created. Give these details to the student:</div><div class="cred-box" id="cred-text">Name:      ' + esc(v.name) + '\nLogin ID:  ' + esc(v.loginId) + '\nPassword:  ' + esc(v.password) + '\nWebsite:   ' + esc(new URL('login.html', location.href).href) + '</div>' +
+            '<div class="row" style="margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" id="cred-copy">Copy</button><button type="button" class="btn btn-sm" id="cred-another">Add another student</button></div>';
+          $('st-save').hidden = true; $('st-close').textContent = 'Done';
+          $('cred-copy').onclick = () => navigator.clipboard.writeText($('cred-text').textContent).then(() => toast('Copied'));
+          $('cred-another').onclick = () => { const keepC = $('st-class').value, keepS = $('st-section').value; openStudent(null); $('st-class').value = keepC; $('st-section').value = keepS; };
+        }
+      } catch (er) { msg('st-err', er.code ? friendlyError(er) : er.message, 'err'); }
+      $('st-save').disabled = false;
+    });
+
+    /* reset password / delete — uses the stored password to act on the student's login */
+    let rpUser = null;
+    $('rp-gen').addEventListener('click', () => { $('rp-pw').value = genPw(); });
+    $('rp-close').addEventListener('click', () => $('dlg-reset').close());
+    $('rp-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); msg('rp-err', '');
+      const pw = $('rp-pw').value.trim(), u = rpUser, c = creds[u.id];
+      if (pw.length < 6) return msg('rp-err', 'The password must be at least 6 characters.', 'err');
+      if (!c || !c.password) return msg('rp-err', 'This account was not created in the admin panel (or the student signed up with e-mail), so its password is not known. Ask the student to use “Forgot password” with their e-mail, or delete the account and create a new login.', 'err');
+      $('rp-save').disabled = true;
+      try {
+        const a = sec();
+        const cr = await signInWithEmailAndPassword(a, c.email || loginToEmail(c.loginId || u.loginId), c.password);
+        await updatePassword(cr.user, pw); await signOut(a);
+        await setDoc(doc(db, 'credentials', u.id), { password: pw, updatedAt: serverTimestamp() }, { merge: true });
+        creds[u.id].password = pw;
+        $('rp-ok').hidden = false;
+        $('rp-ok').innerHTML = '<div class="alert ok">✓ Password changed.</div><div class="cred-box">Login ID:  ' + esc(u.loginId || emailToLogin(u.email)) + '\nPassword:  ' + esc(pw) + '</div>';
+      } catch (er) {
+        msg('rp-err', (er.code === 'auth/invalid-credential' || er.code === 'auth/wrong-password') ? 'The saved password no longer matches (the student may have changed it outside the portal). Delete this account and create a new login.' : friendlyError(er), 'err');
+      }
+      $('rp-save').disabled = false;
+    });
+
+    $('s-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const u = byId(users, b.dataset.id); if (!u) return;
+      if (b.dataset.act === 'srep') openStudentReport(u.id);
+      if (b.dataset.act === 'sedit') openStudent(u);
+      if (b.dataset.act === 'spw') {
+        rpUser = u; msg('rp-err', ''); $('rp-ok').hidden = true; $('rp-pw').value = genPw();
+        $('rp-who').innerHTML = 'Set a new password for <strong>' + esc(u.name) + '</strong> (Login ID <code>' + esc(u.loginId || emailToLogin(u.email)) + '</code>).' + (creds[u.id] && creds[u.id].password ? ' Current password: <code>' + esc(creds[u.id].password) + '</code>' : '');
+        $('dlg-reset').showModal();
+      }
+      if (b.dataset.act === 'sdel') {
+        if (!(await confirmBox('Delete this account?', u.name + ' (' + (u.loginId || u.email) + ') will no longer be able to sign in. Their past results are kept.', 'Yes, delete'))) return;
+        let loginRemoved = false;
+        try {
+          const c = creds[u.id];
+          if (c && c.password) {
+            try { const a = sec(); const cr = await signInWithEmailAndPassword(a, c.email || loginToEmail(c.loginId), c.password); await deleteUser(cr.user); loginRemoved = true; } catch (er) { console.warn(er); }
+          }
+          const batch = writeBatch(db);
+          batch.delete(doc(db, 'users', u.id)); batch.delete(doc(db, 'credentials', u.id));
+          await batch.commit();
+          users = users.filter((x) => x.id !== u.id); delete creds[u.id]; renderStudents(); renderOverview();
+          toast(loginRemoved ? 'Account deleted' : 'Profile deleted – the login is now blocked. (To remove it completely, delete it in Firebase console → Authentication.)', loginRemoved ? 'ok' : undefined);
+        } catch (er) { toast(friendlyError(er), 'err'); }
+      }
+    });
+
+    /* bulk import */
+    let bulk = [];
+    $('s-bulk-btn').addEventListener('click', () => { bulk = []; $('bk-file').value = ''; $('bk-drop-t').textContent = 'Choose an Excel (.xlsx) or CSV file'; $('bk-table-wrap').hidden = true; msg('bk-msg', ''); $('bk-go').disabled = true; $('bk-dl').hidden = true; $('dlg-bulk').showModal(); });
+    ['bk-close', 'bk-x'].forEach((id) => $(id).addEventListener('click', () => $('dlg-bulk').close()));
+    $('bk-sample').addEventListener('click', () => downloadCsv('students-sample.csv', [['Name', 'Class', 'Section', 'Roll', 'Login ID', 'Password'], ['Aarav Sharma', 'X', 'A', '1', '', ''], ['Diya Patel', 'X', 'A', '2', '', ''], ['Kabir Singh', 'IX', 'B', '15', 'kabir.ix', 'kps2026']]));
+    function pickCol(row, names) {
+      const keys = Object.keys(row);
+      for (const n of names) { const k = keys.find((x) => x.toLowerCase().replace(/[^a-z]/g, '') === n); if (k != null && String(row[k]).trim() !== '') return String(row[k]).trim(); }
+      return '';
+    }
+    $('bk-file').addEventListener('change', async function () {
+      const f = this.files[0]; if (!f) return;
+      $('bk-drop-t').textContent = f.name; msg('bk-msg', 'Reading the sheet…', 'info');
+      try {
+        const X = await loadSheetJs();
+        const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+        const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+        const taken = new Set(users.map((u) => normLoginId(u.loginId || emailToLogin(u.email))));
+        const seen = new Set();
+        bulk = rows.map((r) => {
+          const name = pickCol(r, ['name', 'fullname', 'studentname']).replace(/\s+/g, ' ');
+          const cls = pickCol(r, ['class', 'std', 'standard', 'grade']).toUpperCase();
+          const section = pickCol(r, ['section', 'sec', 'div', 'division']).toUpperCase();
+          const roll = pickCol(r, ['roll', 'rollno', 'rollnumber', 'rno']);
+          let loginId = normLoginId(pickCol(r, ['loginid', 'login', 'username', 'userid', 'id']) || autoLogin(cls, section, roll));
+          const password = pickCol(r, ['password', 'pass', 'pwd']) || genPw();
+          let status = 'ready';
+          if (!name) status = 'Missing name';
+          else if (!validLogin(loginId)) status = 'Invalid Login ID';
+          else if (password.length < 6) status = 'Password too short';
+          else if (taken.has(loginId)) status = 'exists';
+          else if (seen.has(loginId)) status = 'Duplicate in sheet';
+          seen.add(loginId);
+          return { name, cls, section, roll, loginId, password, status };
+        }).filter((r) => r.name || r.roll);
+        renderBulk();
+        const ready = bulk.filter((r) => r.status === 'ready').length;
+        msg('bk-msg', bulk.length ? ready + ' of ' + bulk.length + ' rows are ready to create. Rows marked “exists” already have a login and will be skipped.' : 'No rows found. Check that the first row has the headings Name, Class, Section, Roll.', bulk.length ? 'info' : 'err');
+        $('bk-go').disabled = !ready;
+      } catch (er) { msg('bk-msg', er.message, 'err'); }
+    });
+    function renderBulk() {
+      $('bk-table-wrap').hidden = !bulk.length;
+      $('bk-body').innerHTML = bulk.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.cls) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.roll) + '</td><td><code>' + esc(r.loginId) + '</code></td><td><code>' + esc(r.password) + '</code></td><td>' +
+        (r.status === 'ready' ? '<span class="tag grey">Ready</span>' : r.status === 'created' ? '<span class="tag green">✓ Created</span>' : r.status === 'exists' ? '<span class="tag gold">Exists</span>' : '<span class="tag red">' + esc(r.status) + '</span>') + '</td></tr>').join('');
+    }
+    $('bk-go').addEventListener('click', async () => {
+      $('bk-go').disabled = true;
+      const todo = bulk.filter((r) => r.status === 'ready');
+      let n = 0;
+      for (const r of todo) {
+        msg('bk-msg', 'Creating ' + (++n) + ' of ' + todo.length + ': ' + r.name + '…', 'info');
+        try { await createAccount({ name: r.name, cls: r.cls, section: r.section, roll: r.roll, loginId: r.loginId, password: r.password, role: 'student' }); r.status = 'created'; }
+        catch (er) {
+          r.status = er.code === 'auth/email-already-in-use' ? 'exists' : (er.code === 'auth/too-many-requests' ? 'Too many attempts – retry later' : friendlyError(er));
+          if (er.code === 'auth/too-many-requests') { todo.slice(n).forEach((x) => { x.status = 'Not tried – limit reached'; }); renderBulk(); break; }
+        }
+        renderBulk();
+      }
+      const made = bulk.filter((r) => r.status === 'created').length;
+      msg('bk-msg', '✓ Created ' + made + ' login(s). Download the credentials sheet now and keep it safe.', made ? 'ok' : 'warn');
+      $('bk-dl').hidden = !made; renderStudents(); renderOverview();
+    });
+    $('bk-dl').addEventListener('click', () => {
+      downloadCsv('new-student-logins.csv', [['Name', 'Class', 'Section', 'Roll', 'Login ID', 'Password', 'Website']].concat(bulk.filter((r) => r.status === 'created').map((r) => [r.name, r.cls, r.section, r.roll, r.loginId, r.password, new URL('login.html', location.href).href])));
+    });
+
+    /* ================= RESULTS ================= */
+    fillClassSelect($('r-class'), true);
+    let resultsP = null;
+    function ensureResults(force) {
+      if (resultsP && !force) return resultsP;
+      results = []; lastResDoc = null;
+      $('r-body').innerHTML = '<tr><td colspan="9" class="muted">Loading…</td></tr>';
+      resultsP = loadMoreResults();
+      return resultsP;
+    }
+    async function loadMoreResults() {
+      try {
+        const q = lastResDoc ? query(collection(db, 'results'), orderBy('createdAt', 'desc'), startAfter(lastResDoc), limit(500)) : query(collection(db, 'results'), orderBy('createdAt', 'desc'), limit(500));
+        const snap = await getDocs(q);
+        results = results.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        lastResDoc = snap.docs[snap.docs.length - 1] || lastResDoc;
+        $('r-more').hidden = snap.size < 500;
+        const keep = $('r-test').value;
+        const tests = new Map(); results.forEach((r) => tests.set(r.quizId, r.quizTitle)); quizzes.forEach((q) => tests.set(q.id, q.title));
+        $('r-test').innerHTML = '<option value="">All tests</option>' + [...tests.entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([id, t]) => '<option value="' + esc(id) + '">' + esc(t) + '</option>').join('');
+        $('r-test').value = keep;
+        renderResults();
+      } catch (er) { $('r-body').innerHTML = '<tr><td colspan="9" class="muted">' + esc(friendlyError(er)) + '</td></tr>'; }
+    }
+    function filteredResults() {
+      const t = $('r-test').value, c = $('r-class').value, s = $('r-section').value, term = $('r-search').value.trim().toLowerCase();
+      const from = $('r-from').value ? new Date($('r-from').value + 'T00:00:00') : null, to = $('r-to').value ? new Date($('r-to').value + 'T23:59:59') : null;
+      let rows = results.filter((r) => {
+        const d = toDate(r.createdAt);
+        return (!t || r.quizId === t) && (!c || r.studentClass === c) && (!s || r.section === s) && (!from || (d && d >= from)) && (!to || (d && d <= to)) &&
+          (!term || [r.name, r.loginId, r.roll].join(' ').toLowerCase().includes(term));
+      });
+      if ($('r-best').checked) {
+        const best = new Map();
+        rows.forEach((r) => { const k = r.uid + '|' + r.quizId; const b = best.get(k); if (!b || (Number(r.percent) || 0) > (Number(b.percent) || 0)) best.set(k, r); });
+        rows = rows.filter((r) => best.get(r.uid + '|' + r.quizId) === r);
+      }
+      return rows;
+    }
+    function renderResults() {
+      const keepS = $('r-section').value;
+      const secs = uniqSorted(results.filter((r) => !$('r-class').value || r.studentClass === $('r-class').value).map((r) => r.section));
+      $('r-section').innerHTML = '<option value="">All sections</option>' + secs.map((s) => '<option>' + esc(s) + '</option>').join('');
+      if (secs.includes(keepS)) $('r-section').value = keepS;
+      const rows = filteredResults();
+      const pcts = rows.map((r) => Number(r.percent) || 0);
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
+      $('r-kpis').innerHTML = [['Attempts', rows.length], ['Students', new Set(rows.map((r) => r.uid)).size], ['Average', avg == null ? '–' : avg + '%'], ['Highest / lowest', pcts.length ? Math.max(...pcts) + '% / ' + Math.min(...pcts) + '%' : '–']]
+        .map(([k, v]) => '<div class="kpi"><div><span>' + k + '</span><b>' + esc(v) + '</b></div></div>').join('');
+      $('r-body').innerHTML = rows.length ? rows.map((r) => {
+        const p = Number(r.percent) || 0;
+        return '<tr><td class="num t-sub">' + fmtDate(r.createdAt, true) + '</td>' +
+          '<td><div class="t-title">' + esc(r.name) + '</div><div class="t-sub">' + esc(r.loginId || '') + (r.roll ? ' · Roll ' + esc(r.roll) : '') + '</div></td>' +
+          '<td>' + esc(r.studentClass ? r.studentClass + (r.section ? '-' + r.section : '') : '–') + '</td>' +
+          '<td><div class="t-title" style="font-weight:500">' + esc(r.quizTitle) + '</div><div class="t-sub">' + esc(r.subject || '') + '</div></td>' +
+          '<td class="num"><strong>' + esc(r.score) + '</strong> / ' + esc(r.total) + '</td>' +
+          '<td><div class="pct-bar"><div class="bar"><span class="' + (p >= 75 ? '' : p >= 40 ? 'mid' : 'low') + '" style="width:' + Math.max(0, Math.min(100, p)) + '%"></span></div><span class="num">' + p + '%</span></div></td>' +
+          '<td class="num">' + [r.correct, r.wrong, r.unattempted].map((v) => v == null ? '–' : esc(v)).join(' / ') + '</td>' +
+          '<td class="num">' + esc(r.timeTaken || '–') + '</td>' +
+          '<td class="actions"><button type="button" class="btn btn-danger-ghost btn-sm" data-act="rdel" data-id="' + esc(r.id) + '" title="Delete this attempt">' + icon('trash') + '<span class="sr-only">Delete</span></button></td></tr>';
+      }).join('') : '<tr><td colspan="9"><div class="empty" style="border:0">' + icon('chart') + '<h3>No results</h3><p class="mb-0">' + (results.length ? 'Nothing matches these filters.' : 'Results appear here as soon as students submit a test.') + '</p></div></td></tr>';
+    }
+    ['r-test', 'r-class', 'r-section', 'r-from', 'r-to', 'r-best'].forEach((id) => $(id).addEventListener('change', renderResults));
+    $('r-search').addEventListener('input', renderResults);
+    $('r-refresh').addEventListener('click', () => ensureResults(true));
+    $('r-more').addEventListener('click', loadMoreResults);
+    $('r-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act="rdel"]'); if (!b) return;
+      const r = byId(results, b.dataset.id);
+      if (!(await confirmBox('Delete this attempt?', r.name + ' – ' + r.quizTitle + ' (' + r.score + '/' + r.total + '). This cannot be undone.', 'Yes, delete'))) return;
+      try { await deleteDoc(doc(db, 'results', r.id)); results = results.filter((x) => x.id !== r.id); renderResults(); toast('Attempt deleted'); }
+      catch (er) { toast(friendlyError(er), 'err'); }
+    });
+    $('r-xlsx').addEventListener('click', async () => {
+      await ensureResults();
+      const rows = filteredResults();
+      if (!rows.length) return toast('There are no results to download for these filters.', 'err');
+      const head = ['Date', 'Time', 'Student name', 'Login ID', 'Class', 'Section', 'Roll', 'Test', 'Test class', 'Subject', 'Chapter', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Not attempted', 'Time taken', 'Grade', 'Answers'];
+      const data = rows.map((r) => { const d = toDate(r.createdAt); return [d ? d.toLocaleDateString('en-IN') : '', d ? d.toLocaleTimeString('en-IN') : '', r.name, r.loginId, r.studentClass, r.section, r.roll, r.quizTitle, r.quizClass, r.subject, r.chapter, r.score, r.total, r.percent, r.correct, r.wrong, r.unattempted, r.timeTaken, r.grade, r.answers || '']; });
+      const name = 'results-' + new Date().toISOString().slice(0, 10);
+      try {
+        const X = await loadSheetJs();
+        const ws = X.utils.aoa_to_sheet([head].concat(data));
+        ws['!cols'] = head.map((h, i) => ({ wch: [12, 10, 24, 14, 6, 7, 6, 36, 8, 18, 18, 7, 7, 8, 8, 7, 12, 10, 14, 40][i] }));
+        const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Results');
+        X.writeFile(wb, name + '.xlsx');
+      } catch (er) { downloadCsv(name + '.csv', [head].concat(data)); }
+    });
+
+    /* ================= REPORT HELPERS ================= */
+    const dkey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const parseDay = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const dayLabel = (d, withYear) => d.toLocaleDateString('en-IN', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+    const avgOf = (a) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+    const pctOf = (r) => Number(r.percent) || 0;
+    const students = () => users.filter((u) => u.role !== 'admin');
+    function pctCell(p) {
+      if (p == null) return '<span class="muted">–</span>';
+      return '<div class="pct-bar"><div class="bar"><span class="' + (p >= 75 ? '' : p >= 40 ? 'mid' : 'low') + '" style="width:' + Math.max(0, Math.min(100, p)) + '%"></span></div><span class="num">' + p + '%</span></div>';
+    }
+    function setRange(fromEl, toEl, q) {
+      const t = new Date(); let f = new Date(t), e = new Date(t);
+      if (q === '1') { f.setDate(t.getDate() - 1); e = new Date(f); }
+      else if (q === '7') f.setDate(t.getDate() - 6);
+      else if (q === '30') f.setDate(t.getDate() - 29);
+      else if (q === 'm') f = new Date(t.getFullYear(), t.getMonth(), 1);
+      fromEl.value = dkey(f); toEl.value = dkey(e);
+    }
+    /* results submitted between two dates (inclusive), newest first */
+    async function fetchRange(fromStr, toStr) {
+      const from = parseDay(fromStr), to = parseDay(toStr); to.setHours(23, 59, 59, 999);
+      const snap = await getDocs(query(collection(db, 'results'), where('createdAt', '>=', Timestamp.fromDate(from)), where('createdAt', '<=', Timestamp.fromDate(to)), orderBy('createdAt', 'desc'), limit(5000)));
+      return { rows: snap.docs.map((d) => ({ id: d.id, ...d.data() })), capped: snap.size === 5000 };
+    }
+    async function exportSheet(file, sheet, head, rows, cols) {
+      try {
+        const X = await loadSheetJs();
+        const ws = X.utils.aoa_to_sheet([head].concat(rows));
+        if (cols) ws['!cols'] = cols.map((w) => ({ wch: w }));
+        const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, sheet.slice(0, 31));
+        X.writeFile(wb, file + '.xlsx');
+      } catch (er) { downloadCsv(file + '.csv', [head].concat(rows)); }
+    }
+    function sectionOptions(sel, cls) {
+      const keep = sel.value;
+      const secs = uniqSorted(students().filter((u) => !cls || u['class'] === cls).map((u) => u.section));
+      sel.innerHTML = '<option value="">All sections</option>' + secs.map((s) => '<option>' + esc(s) + '</option>').join('');
+      if (secs.includes(keep)) sel.value = keep;
+    }
+    const byRollName = (a, b) => String(a.section || '').localeCompare(String(b.section || '')) || String(a.roll || '').localeCompare(String(b.roll || ''), undefined, { numeric: true }) || String(a.name || '').localeCompare(String(b.name || ''));
+
+    /* Single-series bar chart (one hue, rounded data-ends on the baseline, hover tooltip).
+       The day-wise table beside it is the table view of the same numbers. */
+    function barChart(el, buckets) {
+      const W = Math.max(320, el.clientWidth || 800), H = 250, L = 40, R = 12, T = 22, B = 34;
+      const pw = W - L - R, ph = H - T - B, n = buckets.length;
+      const max = Math.max(0, ...buckets.map((b) => b.attempts));
+      const rawStep = Math.max(1, max / 4), mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= rawStep);
+      const top = Math.max(step, Math.ceil(max / step) * step);
+      const y = (v) => T + ph - (v / top) * ph;
+      const band = pw / Math.max(1, n), bw = Math.max(2, Math.min(44, band - 2));
+      const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 64))));
+      let s = '<svg class="bar-chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Attempts per ' + (buckets.weekly ? 'week' : 'day') + ', highest ' + max + '">';
+      for (let v = 0; v <= top; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="grid' + (v === 0 ? ' base' : '') + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" class="tick" text-anchor="end">' + v + '</text>';
+      const maxI = buckets.findIndex((b) => b.attempts === max && max > 0);
+      buckets.forEach((b, i) => {
+        const cx = L + band * i + band / 2, x = cx - bw / 2;
+        if (b.attempts > 0) {
+          const yt = y(b.attempts), h = T + ph - yt, r = Math.min(4, bw / 2, h);
+          s += '<path class="bar" data-i="' + i + '" d="M' + x + ',' + (T + ph) + 'V' + (yt + r) + 'Q' + x + ',' + yt + ' ' + (x + r) + ',' + yt + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + yt + ' ' + (x + bw) + ',' + (yt + r) + 'V' + (T + ph) + 'Z"/>';
+        }
+        if (i === maxI) s += '<text x="' + cx + '" y="' + (y(b.attempts) - 6) + '" class="val" text-anchor="middle">' + b.attempts + '</text>';
+        if (i % every === 0) s += '<text x="' + cx + '" y="' + (H - 12) + '" class="tick" text-anchor="middle">' + esc(b.short) + '</text>';
+        s += '<rect class="hit" data-i="' + i + '" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + ph + '" tabindex="0" aria-label="' + esc(b.label + ': ' + b.attempts + ' attempts, ' + b.active + ' students' + (b.avg != null ? ', average ' + b.avg + '%' : '')) + '"/>';
+      });
+      s += '</svg><div class="chart-tip" role="presentation" hidden></div>';
+      el.innerHTML = s;
+      const tip = el.querySelector('.chart-tip');
+      const showTip = (i, rect) => {
+        const b = buckets[i];
+        el.querySelectorAll('.bar').forEach((p) => p.classList.toggle('dim', p.dataset.i !== String(i)));
+        tip.innerHTML = '<strong>' + esc(b.label) + '</strong><span>Attempts <b>' + b.attempts + '</b></span><span>Active students <b>' + b.active + '</b></span><span>Average <b>' + (b.avg == null ? '–' : b.avg + '%') + '</b></span>';
+        tip.hidden = false;
+        const er = el.getBoundingClientRect(), rr = rect.getBoundingClientRect();
+        const bx = rr.left - er.left, gap = 6;
+        let left = bx + rr.width / 2 + bw / 2 + gap;                       // right of the bar…
+        if (left + tip.offsetWidth > er.width) left = bx + rr.width / 2 - bw / 2 - gap - tip.offsetWidth; // …or left of it
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = T + 'px';
+      };
+      const hide = () => { tip.hidden = true; el.querySelectorAll('.bar').forEach((p) => p.classList.remove('dim')); };
+      el.querySelectorAll('.hit').forEach((h) => {
+        h.addEventListener('mouseenter', () => showTip(Number(h.dataset.i), h));
+        h.addEventListener('focus', () => showTip(Number(h.dataset.i), h));
+        h.addEventListener('mouseleave', hide); h.addEventListener('blur', hide);
+      });
+    }
+
+    /* ================= STUDENT ACTIVITY ================= */
+    fillClassSelect($('ac-class'), true);
+    setRange($('ac-from'), $('ac-to'), '7');
+    let acData = null;
+    $('ac-class').addEventListener('change', () => sectionOptions($('ac-section'), $('ac-class').value));
+    $('ac-quick').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; setRange($('ac-from'), $('ac-to'), b.dataset.q); runActivity(); });
+    $('ac-go').addEventListener('click', runActivity);
+    $('ac-inactive').addEventListener('change', () => acData && renderActStudents());
+    async function runActivity() {
+      const from = $('ac-from').value, to = $('ac-to').value;
+      if (!from || !to || from > to) return msg('ac-msg', 'Please choose a valid date range (the “From” date must be before the “To” date).', 'err');
+      msg('ac-msg', 'Loading activity…', 'info');
+      try {
+        const { rows, capped } = await fetchRange(from, to);
+        const c = $('ac-class').value, sct = $('ac-section').value;
+        const res = rows.filter((r) => (!c || r.studentClass === c) && (!sct || r.section === sct));
+        const studs = students().filter((u) => (!c || u['class'] === c) && (!sct || u.section === sct));
+        /* buckets: daily, or weekly for long ranges */
+        const d0 = parseDay(from), d1 = parseDay(to), days = Math.round((d1 - d0) / 864e5) + 1, weekly = days > 62;
+        const buckets = [], idx = {};
+        for (let d = new Date(d0); d <= d1; d.setDate(d.getDate() + (weekly ? 7 : 1))) {
+          const k = dkey(d), e = new Date(d); if (weekly) e.setDate(e.getDate() + 6);
+          idx[k] = buckets.length;
+          buckets.push({ key: k, start: new Date(d), short: dayLabel(d), label: weekly ? 'Week of ' + dayLabel(d, true) : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), attempts: 0, uids: new Set(), pcts: [] });
+        }
+        buckets.weekly = weekly;
+        res.forEach((r) => {
+          const d = toDate(r.createdAt); if (!d) return;
+          let i = weekly ? Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - d0) / (7 * 864e5)) : idx[dkey(d)];
+          const b = buckets[i]; if (!b) return;
+          b.attempts++; b.uids.add(r.uid); b.pcts.push(pctOf(r));
+        });
+        buckets.forEach((b) => { b.active = b.uids.size; b.avg = avgOf(b.pcts); });
+        /* per student */
+        const per = new Map();
+        studs.forEach((u) => per.set(u.id, { id: u.id, name: u.name, loginId: u.loginId || emailToLogin(u.email), cls: u['class'], section: u.section, roll: u.roll, attempts: 0, tests: new Set(), pcts: [], last: null, known: true }));
+        res.forEach((r) => {
+          if (!per.has(r.uid)) per.set(r.uid, { id: r.uid, name: r.name, loginId: r.loginId, cls: r.studentClass, section: r.section, roll: r.roll, attempts: 0, tests: new Set(), pcts: [], last: null, known: false });
+          const p = per.get(r.uid), d = toDate(r.createdAt);
+          p.attempts++; p.tests.add(r.quizId); p.pcts.push(pctOf(r)); if (d && (!p.last || d > p.last)) p.last = d;
+        });
+        /* per class */
+        const cls = new Map();
+        per.forEach((p) => {
+          const k = p.cls || '–';
+          if (!cls.has(k)) cls.set(k, { cls: k, students: 0, active: 0, attempts: 0, pcts: [] });
+          const x = cls.get(k); x.students++; if (p.attempts) x.active++; x.attempts += p.attempts; x.pcts.push(...p.pcts);
+        });
+        const perArr = [...per.values()].sort((a, b) => (settings.classes.indexOf(a.cls) - settings.classes.indexOf(b.cls)) || byRollName(a, b));
+        acData = { from, to, c, sct, buckets, per: perArr, classes: sortClasses([...cls.keys()], settings.classes).map((k) => cls.get(k)), res, weekly };
+        const active = perArr.filter((p) => p.attempts).length;
+        $('ac-kpis').innerHTML = [['Attempts', res.length, 'target', ''], ['Active students', active + ' / ' + perArr.length, 'users', 'background:var(--ok-50);color:var(--ok)'],
+          ['No attempts', perArr.length - active, 'x', 'background:var(--bad-50);color:var(--bad)'], ['Average score', avgOf(res.map(pctOf)) == null ? '–' : avgOf(res.map(pctOf)) + '%', 'chart', 'background:var(--review-50);color:var(--review)']]
+          .map(([k, v, ic, st]) => '<div class="kpi"><span class="ic" style="' + st + '">' + icon(ic) + '</span><div><span>' + k + '</span><b>' + esc(v) + '</b></div></div>').join('');
+        $('ac-chart-h').textContent = weekly ? 'Attempts per week' : 'Attempts per day';
+        $('ac-chart-sub').textContent = dayLabel(d0, true) + ' – ' + dayLabel(d1, true) + (c ? ' · Class ' + c + (sct ? '-' + sct : '') : ' · All classes');
+        barChart($('ac-chart'), buckets);
+        $('ac-days').innerHTML = buckets.slice().reverse().map((b) => '<tr><td class="num">' + esc(b.label) + '</td><td class="num">' + b.attempts + '</td><td class="num">' + b.active + '</td><td>' + pctCell(b.avg) + '</td></tr>').join('');
+        $('ac-classes').innerHTML = acData.classes.length ? acData.classes.map((x) => '<tr><td><strong>' + esc(x.cls === '–' ? 'No class' : 'Class ' + x.cls) + '</strong></td><td class="num">' + x.students + '</td><td class="num">' + x.active + ' <span class="t-sub">(' + (x.students ? Math.round(x.active / x.students * 100) : 0) + '%)</span></td><td class="num">' + x.attempts + '</td><td>' + pctCell(avgOf(x.pcts)) + '</td></tr>').join('')
+          : '<tr><td colspan="5" class="muted">No students in this selection.</td></tr>';
+        renderActStudents();
+        msg('ac-msg', capped ? 'Showing the latest 5000 attempts in this range only. Choose a shorter range for complete numbers.' : '', 'warn');
+      } catch (er) { msg('ac-msg', friendlyError(er), 'err'); }
+    }
+    function renderActStudents() {
+      const only = $('ac-inactive').checked;
+      const rows = acData.per.filter((p) => !only || !p.attempts);
+      $('ac-students').innerHTML = rows.length ? rows.map((p) => '<tr' + (p.attempts ? '' : ' class="row-idle"') + '><td><div class="t-title">' + esc(p.name || '–') + '</div><div class="t-sub">' + esc(p.loginId || '') + (p.known ? '' : ' · account removed') + '</div></td>' +
+        '<td>' + esc(p.cls ? p.cls + (p.section ? '-' + p.section : '') : '–') + '</td><td class="num">' + esc(p.roll || '–') + '</td>' +
+        '<td class="num">' + (p.attempts ? '<strong>' + p.attempts + '</strong>' : '<span class="tag red">None</span>') + '</td><td class="num">' + p.tests.size + '</td>' +
+        '<td>' + pctCell(avgOf(p.pcts)) + '</td><td class="num">' + (p.pcts.length ? Math.max(...p.pcts) + '%' : '–') + '</td><td class="num t-sub">' + (p.last ? fmtDate(p.last, true) : '–') + '</td>' +
+        '<td class="actions"><button type="button" class="btn btn-ghost btn-sm" data-srep="' + esc(p.id) + '" title="Full report">' + icon('chart') + '<span class="sr-only">Report for ' + esc(p.name) + '</span></button></td></tr>').join('')
+        : '<tr><td colspan="9" class="muted">' + (only ? 'Every student in this selection attempted at least one test. 🎉' : 'No students in this selection.') + '</td></tr>';
+    }
+    $('ac-students').addEventListener('click', (e) => { const b = e.target.closest('[data-srep]'); if (b) openStudentReport(b.dataset.srep); });
+    window.addEventListener('resize', debounceResize);
+    let rsz; function debounceResize() { clearTimeout(rsz); rsz = setTimeout(() => { if (acData && !$('ac-chart').closest('[hidden]')) barChart($('ac-chart'), acData.buckets); }, 200); }
+    $('ac-xlsx').addEventListener('click', async () => {
+      if (!acData) await runActivity();
+      if (!acData) return;
+      const name = 'activity-' + acData.from + '-to-' + acData.to + (acData.c ? '-class-' + acData.c : '');
+      exportSheet(name, 'Student activity', ['Student name', 'Login ID', 'Class', 'Section', 'Roll', 'Attempts', 'Tests attempted', 'Average %', 'Best %', 'Last attempt'],
+        acData.per.map((p) => [p.name, p.loginId, p.cls, p.section, p.roll, p.attempts, p.tests.size, avgOf(p.pcts) ?? '', p.pcts.length ? Math.max(...p.pcts) : '', p.last ? fmtDate(p.last, true) : '']), [24, 18, 7, 8, 6, 9, 14, 10, 8, 20]);
+    });
+
+    /* ================= CLASS TEST REPORT ================= */
+    fillClassSelect($('cr-class'), false);
+    setRange($('cr-from'), $('cr-to'), '7');
+    let crData = null, crOn = new Set();
+    $('cr-class').addEventListener('change', () => sectionOptions($('cr-section'), $('cr-class').value));
+    $('cr-go').addEventListener('click', runClassReport);
+    $('cr-mode').addEventListener('change', () => crData && renderClassReport());
+    $('cr-section').addEventListener('change', () => crData && renderClassReport());
+    $('cr-tests').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-t]'); if (!b) return;
+      if (crOn.has(b.dataset.t)) crOn.delete(b.dataset.t); else crOn.add(b.dataset.t);
+      b.setAttribute('aria-pressed', crOn.has(b.dataset.t)); renderClassReport();
+    });
+    async function runClassReport() {
+      const cls = $('cr-class').value, from = $('cr-from').value, to = $('cr-to').value;
+      if (!cls) { $('cr-class').focus(); return msg('cr-msg', 'Please select the class of the test.', 'err'); }
+      if (!from || !to || from > to) return msg('cr-msg', 'Please choose a valid date range.', 'err');
+      msg('cr-msg', 'Loading results…', 'info');
+      try {
+        const { rows, capped } = await fetchRange(from, to);
+        const classOf = (r) => r.quizClass || (byId(quizzes, r.quizId) || {})['class'] || '';
+        const res = rows.filter((r) => classOf(r) === cls).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
+        const tests = new Map();
+        res.forEach((r) => { if (!tests.has(r.quizId)) tests.set(r.quizId, { id: r.quizId, title: r.quizTitle || (byId(quizzes, r.quizId) || {}).title || 'Test', subject: r.subject || '', total: r.total, first: toDate(r.createdAt) }); });
+        crData = { cls, from, to, res, tests: [...tests.values()] };
+        crOn = new Set(crData.tests.map((t) => t.id));
+        $('cr-tests-wrap').hidden = !crData.tests.length;
+        $('cr-tests').innerHTML = crData.tests.map((t) => '<button type="button" class="pill" data-t="' + esc(t.id) + '" aria-pressed="true">' + esc(t.title) + ' <span class="t-sub">(' + dayLabel(t.first) + ')</span></button>').join('');
+        msg('cr-msg', capped ? 'Only the latest 5000 attempts in this range were read. Choose a shorter range for a complete report.' : '', 'warn');
+        renderClassReport();
+      } catch (er) { msg('cr-msg', friendlyError(er), 'err'); }
+    }
+    function pickAttempt(list, mode) {
+      if (!list || !list.length) return null;
+      if (mode === 'first') return list[0];
+      if (mode === 'last') return list[list.length - 1];
+      return list.reduce((a, b) => (pctOf(b) > pctOf(a) ? b : a));
+    }
+    function buildClassMatrix() {
+      const { cls, res } = crData, sct = $('cr-section').value, mode = $('cr-mode').value;
+      const tests = crData.tests.filter((t) => crOn.has(t.id));
+      const rowsMap = new Map();
+      students().filter((u) => u['class'] === cls && (!sct || u.section === sct))
+        .forEach((u) => rowsMap.set(u.id, { id: u.id, name: u.name, loginId: u.loginId || emailToLogin(u.email), section: u.section, roll: u.roll, att: {} }));
+      res.forEach((r) => {
+        if (sct && r.section !== sct) return;
+        if (!rowsMap.has(r.uid)) rowsMap.set(r.uid, { id: r.uid, name: r.name, loginId: r.loginId, section: r.section, roll: r.roll, att: {}, extra: r.studentClass !== cls ? r.studentClass : '' });
+        const row = rowsMap.get(r.uid); (row.att[r.quizId] = row.att[r.quizId] || []).push(r);
+      });
+      const rows = [...rowsMap.values()].sort(byRollName).map((row) => {
+        const cells = tests.map((t) => pickAttempt(row.att[t.id], mode));
+        const taken = cells.filter(Boolean);
+        return Object.assign(row, { cells, taken: taken.length, avg: avgOf(taken.map(pctOf)) });
+      });
+      return { tests, rows, sct, mode };
+    }
+    function renderClassReport() {
+      const { tests, rows, sct } = buildClassMatrix();
+      const title = 'Class ' + crData.cls + (sct ? '-' + sct : '') + ' · ' + dayLabel(parseDay(crData.from), true) + (crData.from !== crData.to ? ' – ' + dayLabel(parseDay(crData.to), true) : '');
+      if (!crData.tests.length) { $('cr-out').innerHTML = '<div class="empty">' + icon('layers') + '<h3>No test attempts</h3><p class="mb-0">No student attempted a Class ' + esc(crData.cls) + ' test in this date range.</p></div>'; return; }
+      if (!tests.length) { $('cr-out').innerHTML = '<div class="empty"><p class="mb-0">Select at least one test above.</p></div>'; return; }
+      const summary = tests.map((t, i) => {
+        const got = rows.map((r) => r.cells[i]).filter(Boolean), p = got.map(pctOf);
+        return { t, attempted: got.length, absent: rows.length - got.length, avg: avgOf(p), hi: p.length ? Math.max(...p) : null, lo: p.length ? Math.min(...p) : null };
+      });
+      let h = '<div class="card report-card"><div class="report-head"><div><span class="eyebrow">Class test report</span><h2>' + esc(title) + '</h2><p class="muted small mb-0">' + rows.length + ' students · ' + plural(tests.length, 'test') + ' · ' + esc($('cr-mode').selectedOptions[0].textContent) + '</p></div></div>';
+      h += '<div class="test-sum">' + summary.map((s) => '<div class="ts"><strong>' + esc(s.t.title) + '</strong><span class="t-sub">' + esc([s.t.subject, s.t.total ? 'out of ' + s.t.total : ''].filter(Boolean).join(' · ')) + '</span>' +
+        '<div class="ts-nums"><span><b>' + s.attempted + '</b> attempted</span><span><b>' + s.absent + '</b> absent</span><span>avg <b>' + (s.avg == null ? '–' : s.avg + '%') + '</b></span><span>high <b>' + (s.hi == null ? '–' : s.hi + '%') + '</b></span></div></div>').join('') + '</div>';
+      h += '<div class="table-wrap"><table class="data matrix"><caption class="sr-only">Marks of each student in each test</caption><thead><tr><th>#</th><th>Roll</th><th>Student</th><th>Sec</th>' +
+        tests.map((t) => '<th class="tcol" title="' + esc(t.title) + '">' + esc(t.title.length > 28 ? t.title.slice(0, 26) + '…' : t.title) + '<div class="t-sub" style="text-transform:none;letter-spacing:0">' + dayLabel(t.first) + (t.total ? ' · /' + esc(t.total) : '') + '</div></th>').join('') +
+        '<th>Tests taken</th><th>Average</th></tr></thead><tbody>' +
+        rows.map((r, n) => '<tr' + (r.taken ? '' : ' class="row-idle"') + '><td class="num t-sub">' + (n + 1) + '</td><td class="num">' + esc(r.roll || '–') + '</td><td><div class="t-title">' + esc(r.name || '–') + '</div>' + (r.extra ? '<div class="t-sub">Class ' + esc(r.extra) + '</div>' : '') + '</td><td>' + esc(r.section || '') + '</td>' +
+          r.cells.map((c) => c ? '<td class="num"><strong>' + esc(c.score) + '</strong><span class="t-sub">/' + esc(c.total) + '</span> <span class="t-sub">· ' + pctOf(c) + '%</span>' + (r.att && Object.values(r.att).some((a) => a.length > 1 && a.includes(c)) ? ' <span class="tag grey" title="Attempted more than once">×' + Object.values(r.att).find((a) => a.includes(c)).length + '</span>' : '') + '</td>' : '<td><span class="tag red">Absent</span></td>').join('') +
+          '<td class="num">' + r.taken + ' / ' + tests.length + '</td><td>' + pctCell(r.avg) + '</td></tr>').join('') +
+        '</tbody><tfoot><tr><th colspan="4">Attempted</th>' + summary.map((s) => '<td class="num"><strong>' + s.attempted + '</strong> / ' + rows.length + '</td>').join('') + '<td></td><td></td></tr>' +
+        '<tr><th colspan="4">Class average</th>' + summary.map((s) => '<td class="num">' + (s.avg == null ? '–' : s.avg + '%') + '</td>').join('') + '<td></td><td class="num">' + (avgOf(rows.filter((r) => r.avg != null).map((r) => r.avg)) ?? '–') + (rows.some((r) => r.avg != null) ? '%' : '') + '</td></tr></tfoot></table></div></div>';
+      $('cr-out').innerHTML = h;
+    }
+    $('cr-print').addEventListener('click', () => { if (!crData) return toast('Show a report first', 'err'); window.print(); });
+    $('cr-xlsx').addEventListener('click', () => {
+      if (!crData) return toast('Show a report first', 'err');
+      const { tests, rows, sct } = buildClassMatrix();
+      const head = ['Roll', 'Student name', 'Login ID', 'Section'].concat(tests.map((t) => t.title + ' (' + dayLabel(t.first) + ', /' + (t.total || '') + ')')).concat(tests.map((t) => t.title + ' %')).concat(['Tests taken', 'Average %']);
+      const data = rows.map((r) => [r.roll, r.name, r.loginId, r.section].concat(r.cells.map((c) => c ? c.score : 'Absent')).concat(r.cells.map((c) => c ? pctOf(c) : '')).concat([r.taken, r.avg ?? '']));
+      exportSheet('class-' + crData.cls + (sct ? '-' + sct : '') + '-report-' + crData.from + '-to-' + crData.to, 'Class ' + crData.cls, head, data, [6, 24, 16, 8].concat(tests.map(() => 18), tests.map(() => 10), [11, 10]));
+    });
+
+    /* ================= STUDENT REPORT (one student) ================= */
+    let srData = null;
+    async function openStudentReport(uid) {
+      const u = byId(users, uid);
+      $('sr-title').textContent = 'Student report' + (u ? ': ' + u.name : '');
+      $('sr-body').innerHTML = '<div class="loading-screen" style="padding:40px"><span class="spinner"></span></div>';
+      $('dlg-sreport').showModal();
+      try {
+        const snap = await getDocs(query(collection(db, 'results'), where('uid', '==', uid)));
+        const rs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+        const p = rs.map(pctOf), last = rs[0] ? toDate(rs[0].createdAt) : null;
+        const name = (u && u.name) || (rs[0] && rs[0].name) || 'Student';
+        srData = { name, rs };
+        const subj = new Map(); rs.forEach((r) => { const k = r.subject || 'Other'; (subj.get(k) || subj.set(k, []).get(k)).push(pctOf(r)); });
+        let h = '<div class="cand-card"><span class="avatar" aria-hidden="true">' + esc(name.slice(0, 1).toUpperCase()) + '</span><div><strong>' + esc(name) + '</strong><div class="muted small">' +
+          esc([u && u['class'] ? 'Class ' + u['class'] + (u.section ? '-' + u.section : '') : (rs[0] && rs[0].studentClass ? 'Class ' + rs[0].studentClass : ''), (u && u.roll) ? 'Roll ' + u.roll : '', 'Login ID: ' + ((u && (u.loginId || emailToLogin(u.email))) || (rs[0] && rs[0].loginId) || '–'),
+            u && u.lastLogin ? 'last sign-in ' + fmtDate(u.lastLogin, true) : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+        h += '<ul class="info-grid"><li><span>Attempts</span><b>' + rs.length + '</b></li><li><span>Tests attempted</span><b>' + new Set(rs.map((r) => r.quizId)).size + '</b></li><li><span>Average</span><b>' + (avgOf(p) == null ? '–' : avgOf(p) + '%') + '</b></li><li><span>Last attempt</span><b style="font-size:.95rem">' + (last ? fmtDate(last, true) : '–') + '</b></li></ul>';
+        if (subj.size) h += '<h3 style="font-size:1rem">By subject</h3><div class="table-wrap" style="margin-bottom:16px"><table class="data"><thead><tr><th>Subject</th><th>Attempts</th><th>Average</th><th>Best</th></tr></thead><tbody>' +
+          [...subj.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => '<tr><td>' + esc(k) + '</td><td class="num">' + v.length + '</td><td>' + pctCell(avgOf(v)) + '</td><td class="num">' + Math.max(...v) + '%</td></tr>').join('') + '</tbody></table></div>';
+        h += '<h3 style="font-size:1rem">All attempts</h3><div class="table-wrap" style="max-height:320px"><table class="data"><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>%</th><th>C / W / S</th><th>Time</th></tr></thead><tbody>' +
+          (rs.length ? rs.map((r) => '<tr><td class="num t-sub">' + fmtDate(r.createdAt, true) + '</td><td><div class="t-title" style="font-weight:500">' + esc(r.quizTitle) + '</div><div class="t-sub">' + esc([r.quizClass && 'Class ' + r.quizClass, r.subject].filter(Boolean).join(' · ')) + '</div></td><td class="num"><strong>' + esc(r.score) + '</strong> / ' + esc(r.total) + '</td><td>' + pctCell(pctOf(r)) + '</td><td class="num">' + [r.correct, r.wrong, r.unattempted].map((v) => v == null ? '–' : esc(v)).join(' / ') + '</td><td class="num">' + esc(r.timeTaken || '–') + '</td></tr>').join('')
+            : '<tr><td colspan="6" class="muted">This student has not attempted any test yet.</td></tr>') + '</tbody></table></div>';
+        $('sr-body').innerHTML = h;
+      } catch (er) { $('sr-body').innerHTML = '<div class="alert err">' + esc(friendlyError(er)) + '</div>'; }
+    }
+    ['sr-x', 'sr-close'].forEach((id) => $(id).addEventListener('click', () => $('dlg-sreport').close()));
+    $('sr-xlsx').addEventListener('click', () => {
+      if (!srData) return;
+      exportSheet('report-' + slug(srData.name), 'Attempts', ['Date', 'Test', 'Test class', 'Subject', 'Chapter', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Not attempted', 'Time taken'],
+        srData.rs.map((r) => [fmtDate(r.createdAt, true), r.quizTitle, r.quizClass, r.subject, r.chapter, r.score, r.total, r.percent, r.correct, r.wrong, r.unattempted, r.timeTaken]), [20, 36, 8, 18, 18, 7, 7, 8, 8, 7, 12, 10]);
+    });
+
+    /* ================= NOTICES ================= */
+    let nEditing = null;
+    function renderNotices() {
+      const list = notices.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      $('n-list').innerHTML = list.length ? list.map((n) => {
+        const d = toDate(n.createdAt) || new Date();
+        return '<li><div class="n-date"><b>' + d.getDate() + '</b><span>' + d.toLocaleString('en-IN', { month: 'short' }) + '</span></div><div style="flex:1">' + (n.pinned ? '<span class="pin">PINNED</span>' : '') +
+          '<h3>' + esc(n.title) + '</h3><p>' + esc(n.body || '') + '</p><div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="nedit" data-id="' + esc(n.id) + '">Edit</button><button type="button" class="btn btn-danger-ghost btn-sm" data-act="ndel" data-id="' + esc(n.id) + '">Delete</button></div></div></li>';
+      }).join('') : '<li><p class="muted">No notices yet.</p></li>';
+    }
+    function resetNotice() { nEditing = null; $('n-form').reset(); $('n-form-h').textContent = 'Post a notice'; $('n-btn').textContent = 'Post notice'; $('n-cancel').hidden = true; }
+    $('n-cancel').addEventListener('click', resetNotice);
+    $('n-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = { title: $('n-title').value.trim(), body: $('n-body').value.trim(), pinned: $('n-pin').checked };
+      if (!data.title) { $('n-title').focus(); return toast('Please enter a title', 'err'); }
+      $('n-btn').disabled = true;
+      try {
+        if (nEditing) { await updateDoc(doc(db, 'notices', nEditing.id), data); Object.assign(nEditing, data); toast('Notice updated'); }
+        else { data.createdAt = serverTimestamp(); const r = await addDoc(collection(db, 'notices'), data); notices.unshift({ id: r.id, ...data, createdAt: new Date() }); toast('Notice posted', 'ok'); }
+        resetNotice(); renderNotices();
+      } catch (er) { toast(friendlyError(er), 'err'); }
+      $('n-btn').disabled = false;
+    });
+    $('n-list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const n = byId(notices, b.dataset.id);
+      if (b.dataset.act === 'nedit') { nEditing = n; $('n-title').value = n.title; $('n-body').value = n.body || ''; $('n-pin').checked = !!n.pinned; $('n-form-h').textContent = 'Edit notice'; $('n-btn').textContent = 'Save notice'; $('n-cancel').hidden = false; $('n-title').focus(); }
+      if (b.dataset.act === 'ndel') {
+        if (!(await confirmBox('Delete this notice?', '“' + n.title + '” will be removed from the home page.', 'Yes, delete'))) return;
+        try { await deleteDoc(doc(db, 'notices', n.id)); notices = notices.filter((x) => x.id !== n.id); renderNotices(); toast('Notice deleted'); } catch (er) { toast(friendlyError(er), 'err'); }
+      }
+    });
+
+    /* ================= SETTINGS ================= */
+    function fillSettings() {
+      $('set-signup').checked = !!settings.allowSignup;
+      $('set-classes').value = settings.classes.join(', ');
+      $('set-subjects').value = settings.subjects.join('\n');
+      const fb = CFG.firebase || {};
+      $('fb-info').innerHTML = [['Project ID', fb.projectId], ['Auth domain', fb.authDomain], ['Storage bucket', fb.storageBucket || '(not set – file uploads unavailable)'], ['Signed in as', S.user.email], ['Student e-mail domain', CFG.studentEmailDomain]]
+        .map(([k, v]) => '<tr><th scope="row">' + k + '</th><td style="text-align:left;font-weight:500;word-break:break-all">' + esc(v || '–') + '</td></tr>').join('');
+    }
+    $('set-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const classes = $('set-classes').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const subjects = $('set-subjects').value.split('\n').map((s) => s.trim()).filter(Boolean);
+      if (!classes.length) return toast('Please enter at least one class', 'err');
+      $('set-btn').disabled = true;
+      try {
+        await setDoc(doc(db, 'settings', 'site'), { allowSignup: $('set-signup').checked, classes, subjects, updatedAt: serverTimestamp() }, { merge: true });
+        settings = Object.assign(settings, { allowSignup: $('set-signup').checked, classes, subjects });
+        ['t-class', 's-class', 'r-class'].forEach((id) => fillClassSelect($(id), true)); fillClassSelect($('up-class'), false); fillClassSelect($('st-class'), false); fillMtClass();
+        refreshLists(); toast('Settings saved', 'ok');
+      } catch (er) { toast(friendlyError(er), 'err'); }
+      $('set-btn').disabled = false;
+    });
+
+    /* ---------- Google sign-in admins ---------- */
+    let gAdmins = [];
+    async function loadGAdmins() {
+      try { gAdmins = (await getDocs(collection(db, 'admins'))).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id)); }
+      catch (er) { gAdmins = []; }
+      renderGAdmins();
+    }
+    function renderGAdmins() {
+      $('ga-list').innerHTML = gAdmins.length ? gAdmins.map((a) => '<li><span class="avatar" aria-hidden="true">' + esc((a.name || a.id).slice(0, 1).toUpperCase()) + '</span><div style="flex:1;min-width:0"><strong>' + esc(a.name || '–') + '</strong><div class="t-sub" style="word-break:break-all">' + esc(a.id) + '</div></div>' +
+        (a.id === String(S.user.email || '').toLowerCase() ? '<span class="tag grey">You</span>' : '<button type="button" class="btn btn-danger-ghost btn-sm" data-ga="' + esc(a.id) + '">Remove</button>') + '</li>').join('')
+        : '<li class="muted small">No Google admins yet.</li>';
+    }
+    $('ga-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const em = $('ga-email').value.trim().toLowerCase(), nm = $('ga-name').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('ga-email').focus(); return toast('Please enter a valid Google e-mail address', 'err'); }
+      $('ga-btn').disabled = true;
+      try {
+        await setDoc(doc(db, 'admins', em), { name: nm, addedBy: S.user.email || S.user.uid, addedAt: serverTimestamp() });
+        $('ga-form').reset(); await loadGAdmins(); toast(em + ' can now sign in to the Admin panel with Google', 'ok');
+      } catch (er) { toast(friendlyError(er), 'err'); }
+      $('ga-btn').disabled = false;
+    });
+    $('ga-list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-ga]'); if (!b) return;
+      const em = b.dataset.ga;
+      if (!(await confirmBox('Remove admin access?', em + ' will no longer be able to open the Admin panel.', 'Yes, remove'))) return;
+      try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, 'admins', em));
+        users.filter((u) => String(u.email || '').toLowerCase() === em && u.role === 'admin' && u.id !== S.user.uid)
+          .forEach((u) => { batch.update(doc(db, 'users', u.id), { role: 'student', active: false }); u.role = 'student'; u.active = false; });
+        await batch.commit();
+        await loadGAdmins(); renderStudents(); toast('Admin access removed');
+      } catch (er) { toast(friendlyError(er), 'err'); }
+    });
+
+    /* ================= start ================= */
+    fillSettings();
+    go((location.hash || '#overview').slice(1), true);
+    await loadAll();
+    dataReady = true;
+    sectionOptions($('ac-section'), ''); sectionOptions($('cr-section'), '');
+    if (!$('ac-chart').closest('[hidden]')) runActivity();
+    loadGAdmins();
+    showLegacyBanner();
   </script>
 </body>
 </html>

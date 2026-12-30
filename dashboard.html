@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard – KPSI Online Test Portal</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5 6.5 8.6v13.6c0 11.2 7.4 20.1 17.5 23.3 10.1-3.2 17.5-12.1 17.5-23.3V8.6z' fill='%230b1f44' stroke='%23e5a823' stroke-width='2.4'/%3E%3Cpath d='M13.5 21.2c4.1-1.7 7.6-1.4 10.5 1 2.9-2.4 6.4-2.7 10.5-1v12.3c-4.1-1.7-7.6-1.4-10.5 1-2.9-2.4-6.4-2.7-10.5-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" tabindex="-1">
+    <section class="welcome">
+      <div class="container">
+        <span class="avatar lg" id="w-avatar" aria-hidden="true">?</span>
+        <div>
+          <h1 id="w-title">Welcome</h1>
+          <p id="w-sub">Loading your details…</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="dash-stats">
+        <div class="kpi"><span>Tests for you</span><b id="k-avail">–</b><small>published for your class</small></div>
+        <div class="kpi"><span>Tests attempted</span><b id="k-done">–</b><small id="k-done-sub">total attempts</small></div>
+        <div class="kpi"><span>Average score</span><b id="k-avg">–</b><small>across all attempts</small></div>
+        <div class="kpi"><span>Best score</span><b id="k-best">–</b><small id="k-best-sub">&nbsp;</small></div>
+      </div>
+
+      <div id="d-msg" class="alert" role="alert" hidden></div>
+
+      <div class="dash-grid">
+        <section class="card" aria-labelledby="t-title">
+          <div class="card-head">
+            <div><h2 id="t-title">Tests available</h2><p class="muted small mb-0" id="t-sub">Tests published for your class</p></div>
+            <span class="tag green" id="t-new" hidden></span>
+          </div>
+          <div class="toolbar">
+            <div class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <label for="t-search" class="sr-only">Search tests</label>
+              <input type="search" id="t-search" placeholder="Search tests…">
+            </div>
+            <label for="t-subject" class="sr-only">Subject</label>
+            <select id="t-subject"><option value="">All subjects</option></select>
+            <label for="t-status" class="sr-only">Status</label>
+            <select id="t-status"><option value="">All tests</option><option value="new">Not attempted</option><option value="done">Attempted</option></select>
+          </div>
+          <ul class="grid-cards" id="t-list"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ul>
+        </section>
+
+        <section class="card" id="results" aria-labelledby="r-title">
+          <div class="card-head">
+            <h2 id="r-title">My results</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="r-csv" disabled>Download (Excel/CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <caption class="sr-only">Your test results, newest first</caption>
+              <thead><tr><th scope="col">Date</th><th scope="col">Test</th><th scope="col">Score</th><th scope="col">Percentage</th><th scope="col">Correct / Wrong / Skipped</th><th scope="col">Time</th></tr></thead>
+              <tbody id="r-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="two-col">
+          <section class="card" aria-labelledby="m-title">
+            <div class="card-head"><h2 id="m-title">Study material for you</h2><a class="btn btn-ghost btn-sm" href="materials.html">View all</a></div>
+            <ul class="mat-list" id="m-list" style="grid-template-columns:1fr"><li class="muted">Loading…</li></ul>
+          </section>
+
+          <section class="card" id="account" aria-labelledby="a-title">
+            <h2 id="a-title">My account</h2>
+            <table class="sum-table" id="a-table"></table>
+            <h3 style="margin-top:22px">Change password</h3>
+            <form id="pw-form" novalidate>
+              <div class="field"><label for="pw-cur">Current password</label><input type="password" id="pw-cur" autocomplete="current-password"></div>
+              <div class="field"><label for="pw-new">New password</label><input type="password" id="pw-new" autocomplete="new-password" minlength="6"><p class="hint">At least 6 characters. Do not share it with anyone.</p></div>
+              <div class="field"><label for="pw-new2">Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+              <div id="pw-msg" class="alert" role="status" hidden></div>
+              <button type="submit" class="btn" id="pw-btn">Update password</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div style="height:56px"></div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script type="module">
+    import { configured, auth, db, $, esc, icon, msg, renderChrome, requireLogin, loadSettings, uniqSorted, fmtDate, toDate, fmtSize, initials, emailToLogin, friendlyError, downloadCsv, toast, openMaterial } from './js/app.js';
+    import { collection, getDocs, query, where, doc, getDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+    import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+    renderChrome('dashboard');
+    const S = await requireLogin();
+    if (!configured) { msg('d-msg', 'Firebase is not connected yet. Complete the setup in config.js first.', 'warn'); }
+    const P = S.profile || {};
+    const myClass = P['class'] || '';
+    let tests = [], results = [];
+
+    const name = P.name || emailToLogin(S.user && S.user.email);
+    $('w-avatar').textContent = initials(name);
+    $('w-title').textContent = 'Welcome, ' + name.split(' ')[0] + '!';
+    $('w-sub').textContent = [myClass && 'Class ' + myClass + (P.section ? '-' + P.section : ''), P.roll && 'Roll no. ' + P.roll, 'Login ID: ' + (P.loginId || emailToLogin(S.user && S.user.email))].filter(Boolean).join('  ·  ');
+    $('a-table').innerHTML = [['Name', name], ['Login ID', P.loginId || emailToLogin(S.user && S.user.email)], ['Class', myClass ? myClass + (P.section ? ' - ' + P.section : '') : '–'], ['Roll number', P.roll || '–'], ['Account type', S.isAdmin ? 'Administrator' : 'Student']]
+      .map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('');
+    if (S.isAdmin) msg('d-msg', 'You are signed in as an administrator. Manage tests, students and results in the Admin panel.', 'info');
+    else if (P.missing) {
+      const m = $('d-msg'); m.hidden = false; m.className = 'alert warn';
+      m.innerHTML = 'Your account is not finished yet, so your class could not be detected. <a href="signup.html?from=login">Complete your account</a> – or ask your teacher to check it.';
+    }
+    if (myClass) { $('t-title').textContent = 'Tests available for Class ' + myClass; $('t-sub').textContent = 'Only tests for your class are shown here. New tests appear as soon as your teacher publishes them.'; }
+
+    function pctClass(p) { return p >= 75 ? '' : p >= 40 ? 'mid' : 'low'; }
+    function bestFor(id) { const r = results.filter((x) => x.quizId === id); return r.length ? Math.max(...r.map((x) => Number(x.percent) || 0)) : null; }
+    /* a student sees and attempts only the tests of their own class (or tests set for all classes) */
+    const forMe = (q) => S.isAdmin || !q['class'] || (myClass && String(q['class']).toUpperCase() === String(myClass).toUpperCase());
+
+    function renderTests() {
+      const sub = $('t-subject').value, st = $('t-status').value, term = $('t-search').value.trim().toLowerCase();
+      const base = tests.filter(forMe);
+      const fresh = base.filter((q) => bestFor(q.id) === null).length;
+      $('t-new').hidden = !fresh; $('t-new').textContent = fresh + ' new test' + (fresh === 1 ? '' : 's') + ' to attempt';
+      const subs = uniqSorted(base.map((q) => q.subject)), keep = $('t-subject').value;
+      $('t-subject').innerHTML = '<option value="">All subjects</option>' + subs.map((s) => '<option>' + esc(s) + '</option>').join('');
+      if (subs.includes(keep)) $('t-subject').value = keep;
+      const rows = base.filter((q) => {
+        const done = bestFor(q.id) !== null;
+        return (!sub || q.subject === sub) && (!st || (st === 'done') === done) && (!term || [q.title, q.subject, q.chapter].join(' ').toLowerCase().includes(term));
+      });
+      $('t-list').innerHTML = rows.length ? rows.map((q) => {
+        const best = bestFor(q.id);
+        const meta = [q.questions && '<li>' + icon('list') + esc(q.questions) + ' Qs</li>', q.duration && '<li>' + icon('clock') + esc(q.duration) + ' min</li>', q.marks && '<li>' + icon('award') + esc(q.marks) + ' marks</li>'].filter(Boolean).join('');
+        return '<li><article class="test-card"><div class="tc-top"></div><div class="tc-body">' +
+          '<ul class="tags"><li class="tag">Class ' + esc(q['class'] || 'All') + '</li><li class="tag gold">' + esc(q.subject) + '</li>' + (q.testType ? '<li class="tag purple">' + esc(q.testType) + '</li>' : '') +
+          (best !== null ? '<li class="tag green">✓ Attempted · best ' + best + '%</li>' : '<li class="tag grey">New</li>') + '</ul>' +
+          '<h3>' + esc(q.title) + '</h3>' + (q.chapter ? '<p class="muted small mb-0">Chapter: ' + esc(q.chapter) + '</p>' : '') +
+          (meta ? '<ul class="tc-meta">' + meta + '</ul>' : '') +
+          '<div class="tc-foot"><a class="btn' + (best !== null ? ' btn-ghost' : '') + '" href="quiz.html?id=' + encodeURIComponent(q.id) + '">' + icon('play') + (best !== null ? 'Attempt again' : 'Start test') + '<span class="sr-only">: ' + esc(q.title) + '</span></a></div></div></article></li>';
+      }).join('') : '<li class="empty">' + icon('search') + '<h3>' + (base.length ? 'No tests found' : 'No tests available yet') + '</h3><p class="mb-0">' +
+        (base.length ? 'Try changing the filters above.' : !myClass && !S.isAdmin ? 'Your class is not set in your account, so no tests can be shown. Please ask your class teacher to set your class.' : 'Your teachers have not published any tests for Class ' + esc(myClass) + ' yet. Please check again later.') + '</p></li>';
+      $('k-avail').textContent = base.length;
+    }
+    ['t-subject', 't-status'].forEach((id) => $(id).addEventListener('change', renderTests));
+    $('t-search').addEventListener('input', renderTests);
+
+    function renderResults() {
+      $('r-body').innerHTML = results.length ? results.map((r) => {
+        const p = Number(r.percent) || 0;
+        return '<tr><td class="num">' + fmtDate(r.createdAt, true) + '</td><td><div class="t-title">' + esc(r.quizTitle) + '</div><div class="t-sub">' + esc([r.subject, r.chapter].filter(Boolean).join(' · ')) + '</div></td>' +
+          '<td class="num"><strong>' + esc(r.score) + '</strong> / ' + esc(r.total) + '</td>' +
+          '<td><div class="pct-bar"><div class="bar"><span class="' + pctClass(p) + '" style="width:' + Math.max(0, Math.min(100, p)) + '%"></span></div><span class="num">' + p + '%</span></div></td>' +
+          '<td class="num">' + [r.correct, r.wrong, r.unattempted].map((v) => v == null || v === '' ? '–' : esc(v)).join(' / ') + '</td><td class="num">' + esc(r.timeTaken || '–') + '</td></tr>';
+      }).join('') : '<tr><td colspan="6"><div class="empty" style="border:0;padding:28px">' + icon('chart') + '<h3>No attempts yet</h3><p class="mb-0">Your results will appear here after you finish a test.</p></div></td></tr>';
+      $('r-csv').disabled = !results.length;
+      const pcts = results.map((r) => Number(r.percent) || 0);
+      $('k-done').textContent = new Set(results.map((r) => r.quizId)).size;
+      $('k-done-sub').textContent = plural(results.length);
+      $('k-avg').textContent = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + '%' : '–';
+      if (pcts.length) { const i = pcts.indexOf(Math.max(...pcts)); $('k-best').textContent = pcts[i] + '%'; $('k-best-sub').textContent = results[i].quizTitle || ''; }
+    }
+    function plural(n) { return n + ' attempt' + (n === 1 ? '' : 's') + ' in total'; }
+    $('r-csv').addEventListener('click', () => {
+      downloadCsv('my-results.csv', [['Date', 'Test', 'Class', 'Subject', 'Chapter', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Not attempted', 'Time taken']]
+        .concat(results.map((r) => [fmtDate(r.createdAt, true), r.quizTitle, r.quizClass, r.subject, r.chapter, r.score, r.total, r.percent, r.correct, r.wrong, r.unattempted, r.timeTaken])));
+    });
+
+    function ext(r) {
+      if (r.kind === 'link') return 'link';
+      const e = String(r.fileName || '').split('.').pop().toLowerCase();
+      return e === 'pdf' ? 'pdf' : ['xls', 'xlsx', 'csv', 'ods'].includes(e) ? 'xls' : ['doc', 'docx'].includes(e) ? 'doc' : ['ppt', 'pptx'].includes(e) ? 'ppt' : ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(e) ? 'img' : 'zip';
+    }
+
+    if (configured && S.user) {
+      const [tq, rq, mq] = await Promise.allSettled([
+        getDocs(query(collection(db, 'quizzes'), where('published', '==', true))),
+        getDocs(query(collection(db, 'results'), where('uid', '==', S.user.uid))),
+        getDocs(query(collection(db, 'resources'), where('published', '==', true)))
+      ]);
+      tests = tq.status === 'fulfilled' ? tq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      tests.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      results = rq.status === 'fulfilled' ? rq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      results.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+      if (tq.status === 'rejected' || rq.status === 'rejected') msg('d-msg', friendlyError((tq.reason || rq.reason)), 'err');
+      renderTests(); renderResults();
+      let mats = mq.status === 'fulfilled' ? mq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      mats = mats.filter((r) => !r['class'] || !myClass || r['class'] === myClass).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0)).slice(0, 5);
+      $('m-list').innerHTML = mats.length ? mats.map((r) => {
+        const k = ext(r);
+        return '<li class="mat"><span class="ficon ' + k + '" aria-hidden="true">' + (k === 'link' ? 'LINK' : k.toUpperCase()) + '</span><div class="m-body"><h3>' + esc(r.title) + '</h3><p>' +
+          [esc(r.subject || ''), esc(r.chapter || ''), esc(r.materialType || ''), fmtDate(r.createdAt)].filter(Boolean).join(' · ') + '</p></div><button type="button" class="btn btn-soft btn-sm" data-mopen="' + esc(r.id) + '">Open<span class="sr-only"> ' + esc(r.title) + ' (new tab)</span></button></li>';
+      }).join('') : '<li class="muted">No study material for your class yet.</li>';
+      $('m-list').onclick = async (e) => {
+        const b = e.target.closest('[data-mopen]'); if (!b) return;
+        const r = mats.find((x) => x.id === b.dataset.mopen);
+        try { await openMaterial(r); } catch (er) { toast(er.code ? friendlyError(er) : er.message, 'err'); }
+      };
+    } else { renderTests(); renderResults(); $('m-list').innerHTML = '<li class="muted">No study material yet.</li>'; }
+
+    if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+
+    /* Google-only accounts have no password to change */
+    if (auth && auth.currentUser && !auth.currentUser.providerData.some((p) => p.providerId === 'password')) {
+      $('pw-form').innerHTML = '<p class="muted small mb-0">You sign in with Google, so there is no portal password to change. To change how you sign in, update your Google account.</p>';
+    }
+
+    $('pw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cur = $('pw-cur').value, n1 = $('pw-new').value, n2 = $('pw-new2').value;
+      if (!cur) { $('pw-cur').focus(); return msg('pw-msg', 'Please enter your current password.', 'err'); }
+      if (n1.length < 6) { $('pw-new').focus(); return msg('pw-msg', 'The new password must be at least 6 characters.', 'err'); }
+      if (n1 !== n2) { $('pw-new2').focus(); return msg('pw-msg', 'The two new passwords do not match.', 'err'); }
+      $('pw-btn').disabled = true;
+      try {
+        await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, cur));
+        await updatePassword(auth.currentUser, n1);
+        /* keep the admin's copy in step, so the admin can still reset it later */
+        try {
+          const cref = doc(db, 'credentials', auth.currentUser.uid);
+          if ((await getDoc(cref)).exists()) await updateDoc(cref, { password: n1, updatedAt: serverTimestamp() });
+        } catch (er) { console.warn(er); }
+        $('pw-form').reset(); msg('pw-msg', 'Your password has been changed.', 'ok'); toast('Password updated');
+      } catch (er) { msg('pw-msg', er.code === 'auth/invalid-credential' || er.code === 'auth/wrong-password' ? 'Your current password is not correct.' : friendlyError(er), 'err'); }
+      $('pw-btn').disabled = false;
+    });
+  </script>
+</body>
+</html>

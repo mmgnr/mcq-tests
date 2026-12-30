@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// ==================================================================
+//  KPSI Online Test Portal – Firestore security rules
+//  Paste into: Firebase console → Firestore Database → Rules → Publish
+// ==================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn()   { return request.auth != null; }
+    function me()         { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(me()); }
+    // Admin = profile with role "admin", OR a verified Google e-mail on the admins list
+    function listedAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    function isAdmin()    { return (hasProfile() && get(me()).data.role == 'admin') || listedAdmin(); }
+    function isActive()   { return hasProfile() && get(me()).data.get('active', true) != false; }
+    // the test is for "all classes" (no class set) or for the student's own class
+    function myClassMatches(quizId) {
+      let qc = get(/databases/$(database)/documents/quizzes/$(quizId)).data.get('class', '');
+      return qc == '' || qc == get(me()).data.get('class', '');
+    }
+    function fileAllowed(resId) {
+      let r = get(/databases/$(database)/documents/resources/$(resId)).data;
+      return r.published == true
+        && (r.get('access', '') == 'public'
+            || (isActive() && (r.get('class', '') == '' || r.get('class', '') == get(me()).data.get('class', ''))));
+    }
+    // a text field that is really filled in (not blank) and not too long
+    function filled(v, minLen, maxLen) { return v is string && v.trim().size() >= minLen && v.size() <= maxLen; }
+    function signupOpen() {
+      return exists(/databases/$(database)/documents/settings/site)
+          && get(/databases/$(database)/documents/settings/site).data.get('allowSignup', false) == true;
+    }
+
+    // Site settings and notices: everyone can read, only admins can change
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /notices/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // E-mails allowed to sign in to the Admin panel with Google (document ID = e-mail)
+    match /admins/{email} {
+      allow get: if signedIn() && (isAdmin() || request.auth.token.email == email);
+      allow list, write: if isAdmin();
+    }
+
+    // User profiles (role, class, section, roll …)
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      // admins create any profile; a student may create their OWN profile only
+      // when self-registration is switched on, and only as an active student
+      // (every detail – name, class, section, roll no. – must be filled in,
+      //  also when the student signs up with Google)
+      allow create: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && signupOpen()
+            && request.resource.data.role == 'student'
+            && request.resource.data.get('active', true) == true
+            && filled(request.resource.data.get('name', ''), 2, 60)
+            && filled(request.resource.data.get('class', ''), 1, 10)
+            && filled(request.resource.data.get('section', ''), 1, 5)
+            && filled(request.resource.data.get('roll', ''), 1, 12)
+            && request.resource.data.get('email', '') == request.auth.token.email.lower());
+      // students may only touch their last sign-in time
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin']));
+      allow delete: if isAdmin();
+    }
+
+    // Login passwords created by the admin (so the admin can reset them).
+    // Only the admin and the student themself can read their own entry.
+    match /credentials/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['password', 'updatedAt']));
+    }
+
+    // Tests: the list is public when published; the quiz file itself
+    // (content parts) needs an active signed-in student
+    match /quizzes/{quizId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow write: if isAdmin();
+
+      // the quiz itself: only for active students OF THE TEST'S CLASS
+      match /content/{part} {
+        allow read: if isAdmin()
+          || (isActive() && get(/databases/$(database)/documents/quizzes/$(quizId)).data.published == true
+              && myClassMatches(quizId));
+        allow write: if isAdmin();
+      }
+    }
+
+    // Results: a student creates their own (only for a test of their class) and reads only their own
+    match /results/{id} {
+      allow create: if isActive()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.quizId is string
+        && myClassMatches(request.resource.data.quizId)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Study material: public items for everyone, the rest for active students
+    match /resources/{id} {
+      allow read: if isAdmin()
+        || (resource.data.published == true && (resource.data.access == 'public' || isActive()));
+      allow write: if isAdmin();
+
+      // the uploaded file itself (stored in pieces): public items for everyone,
+      // otherwise only active students of that class (or "all classes" items)
+      match /chunks/{n} {
+        allow read: if isAdmin() || fileAllowed(id);
+        allow write: if isAdmin();
+      }
+    }
+  }
+}
