@@ -13,78 +13,106 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
+  <script>document.documentElement.classList.add('js-reveal');</script>
 </head>
-<body>
+<body class="home">
   <a class="skip-link" href="#main">Skip to main content</a>
   <header id="site-header" class="site-header"></header>
 
   <main id="main" tabindex="-1">
     <!-- ============ HERO ============ -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <div>
-          <span class="hero-badge"><b>2026–27</b> Online assessments for Classes VI – XII</span>
-          <h1 id="hero-title"><span class="school-name">Krishna Public School International</span><span class="accent">Online Test Portal</span></h1>
-          <p class="lead">Timed online tests made by your teachers, instant results with a full answer review, and study material for every class – all in one secure place.</p>
-          <div class="hero-actions">
-            <a class="btn btn-accent btn-lg" href="#tests" id="cta-primary">Browse tests</a>
-            <a class="btn btn-light btn-lg" href="login.html" id="cta-secondary">Student login</a>
-          </div>
-          <div class="hero-trust">
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Secure student login</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Instant results</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>Works on phone &amp; computer</span>
-          </div>
-        </div>
-        <div class="hero-art">
-          <img src="assets/hero-scene.svg" width="620" height="500" alt="A laptop showing an online test, with books, a graduation cap, a trophy and score badges" fetchpriority="high">
+    <section class="hx" aria-labelledby="hero-title">
+      <div class="hx-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="hx-grid"></span><span class="hx-stars"></span></div>
+      <div class="container hx-inner">
+        <span class="hx-badge"><i aria-hidden="true"></i>Session 2026–27 · Classes VI – XII</span>
+        <h1 id="hero-title"><span class="school-name">Krishna Public School International</span><span class="hx-sub">Online Test Portal</span></h1>
+        <p class="hx-lead">Timed tests from your teachers, instant results with answer review, and study material for every class.</p>
+        <div class="hx-actions">
+          <a class="btn btn-accent btn-lg hx-btn" href="login.html" id="cta-primary">Student login <span aria-hidden="true">→</span></a>
+          <a class="btn btn-lg hx-btn hx-ghost" href="#tests" id="cta-secondary">Browse tests</a>
         </div>
       </div>
+      <ul class="hf container" aria-label="What the portal offers">
+        <li><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><h2>Timed tests</h2><p>Full-screen, proctored tests with a timer that keeps running till you submit.</p></li>
+        <li><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-5.3-8.2"/><path d="m9 11 3 3 8-8"/></svg></span><h2>Instant results</h2><p>Your score, grade and answer review the moment you finish.</p></li>
+        <li><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h2>Study material</h2><p>Notes and resources from your teachers, sorted by class.</p></li>
+      </ul>
+      <svg class="hx-curve" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V40C240 80 480 92 720 70S1200 0 1440 30v60z" fill="currentColor"/></svg>
     </section>
 
     <!-- ============ STATS ============ -->
-    <div class="stats-strip">
+    <section class="hs-stats reveal" aria-label="Portal at a glance">
       <div class="container">
-        <div class="stats-card" aria-label="Portal at a glance">
-          <div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><div><b id="st-tests">–</b><span>Online tests</span></div></div>
-          <div><span class="ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2z"/><path d="M8 7h8"/></svg></span><div><b id="st-subjects">–</b><span>Subjects</span></div></div>
-          <div><span class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><b id="st-classes">–</b><span>Classes covered</span></div></div>
-          <div><span class="ic purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><div><b id="st-materials">–</b><span>Study resources</span></div></div>
-        </div>
+        <ul class="hs-stat-row">
+          <li><b id="st-tests">–</b><span>Online tests</span></li>
+          <li><b id="st-subjects">–</b><span>Subjects</span></li>
+          <li><b id="st-classes">–</b><span>Classes covered</span></li>
+          <li id="st-materials-li"><b id="st-materials">–</b><span>Study resources</span></li>
+        </ul>
       </div>
-    </div>
+    </section>
 
     <!-- ============ HOW IT WORKS ============ -->
-    <section class="section" aria-labelledby="how-title">
+    <section class="hs" aria-labelledby="how-title">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">How it works</span>
-            <h2 id="how-title">From login to result in four simple steps</h2>
-            <p>A familiar, exam-style experience that prepares students for board examinations.</p>
-          </div>
+        <div class="hs-head reveal">
+          <span class="eyebrow">How it works</span>
+          <h2 id="how-title">From login to result in four steps</h2>
+          <p>A calm, exam-style experience that prepares students for board examinations.</p>
         </div>
-        <div class="features">
-          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg></div><span class="num">STEP 01</span><h3>Sign in</h3><p>Use the Login ID and password given by your school.</p></article>
-          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><span class="num">STEP 02</span><h3>Choose a test</h3><p>Filter by class, subject and chapter to find your test.</p></article>
-          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span class="num">STEP 03</span><h3>Attempt on time</h3><p>Answer within the time limit – just like the real exam.</p></article>
-          <article class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><span class="num">STEP 04</span><h3>See your result</h3><p>Get your score at once. Your teacher sees it too.</p></article>
+        <ol class="hs-steps reveal">
+          <li><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg></span><span class="hs-no">01</span><h3>Sign in</h3><p>Use the Login ID and password from your school.</p></li>
+          <li><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="hs-no">02</span><h3>Choose a test</h3><p>Pick your subject and chapter.</p></li>
+          <li><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="hs-no">03</span><h3>Attempt on time</h3><p>Answer within the time limit, just like the real exam.</p></li>
+          <li><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="hs-no">04</span><h3>See your result</h3><p>Your score arrives at once. Your teacher sees it too.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ PROCTORING ============ -->
+    <section class="hs hs-dark" aria-labelledby="fair-title">
+      <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
+      <div class="container hs-split">
+        <div class="reveal">
+          <span class="eyebrow">Fair &amp; secure</span>
+          <h2 id="fair-title">Proctored tests that keep every exam fair</h2>
+          <p class="hs-split-lead">Tests run in full screen, the clock never stops, and leaving the test is noticed – so every score is earned.</p>
+          <ul class="hs-checks">
+            <li><span aria-hidden="true">✓</span>Full-screen test mode</li>
+            <li><span aria-hidden="true">✓</span>Tab-switch &amp; minimise detection</li>
+            <li><span aria-hidden="true">✓</span>3 warnings, then auto-submit</li>
+            <li><span aria-hidden="true">✓</span>A timer that cannot be paused</li>
+            <li><span aria-hidden="true">✓</span>Instant result with answer review</li>
+            <li><span aria-hidden="true">✓</span>Class-wise reports for teachers</li>
+          </ul>
+        </div>
+        <div class="hs-mock reveal" aria-hidden="true">
+          <div class="mk-win">
+            <div class="mk-bar"><span class="mk-dots"><i></i><i></i><i></i></span><b>Science · Chapter 4</b><span class="mk-timer">⏱ 24:18</span></div>
+            <div class="mk-body">
+              <p class="mk-q"><small>Question 7 of 20</small>Which gas do plants take in for photosynthesis?</p>
+              <div class="mk-opt"><i>A</i>Oxygen</div>
+              <div class="mk-opt sel"><i>B</i>Carbon dioxide</div>
+              <div class="mk-opt"><i>C</i>Nitrogen</div>
+              <div class="mk-prog"><span></span></div>
+            </div>
+          </div>
+          <div class="mk-warn"><span class="mk-warn-ic">!</span><div><b>Warning 1 of 3</b><span>You left full screen mode</span></div></div>
+          <div class="mk-ok"><span>✓</span><div><b>18 / 20</b><span>Result saved</span></div></div>
         </div>
       </div>
     </section>
 
     <!-- ============ TESTS ============ -->
-    <section class="section" id="tests" aria-labelledby="tests-title" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <section class="hs" id="tests" aria-labelledby="tests-title">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Available tests</span>
-            <h2 id="tests-title">Find your test</h2>
-            <p>Pick your class, then filter by subject or search by chapter name.</p>
-          </div>
+        <div class="hs-head reveal">
+          <span class="eyebrow">Available tests</span>
+          <h2 id="tests-title">Find your test</h2>
+          <p>Pick your class, then filter by subject or search by chapter.</p>
         </div>
-        <div class="pills" id="class-pills" role="group" aria-label="Filter by class"></div>
-        <div class="toolbar">
+        <div class="pills hs-pills" id="class-pills" role="group" aria-label="Filter by class"></div>
+        <div class="toolbar hs-toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <label for="q-search" class="sr-only">Search tests</label>
@@ -93,7 +121,7 @@
           <label for="q-subject" class="sr-only">Subject</label>
           <select id="q-subject"><option value="">All subjects</option></select>
         </div>
-        <p id="t-count" class="muted small" role="status" aria-live="polite"></p>
+        <p id="t-count" class="muted small hs-count" role="status" aria-live="polite"></p>
         <ul class="grid-cards" id="t-list">
           <li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li>
         </ul>
@@ -101,32 +129,31 @@
     </section>
 
     <!-- ============ MATERIAL + NOTICES ============ -->
-    <section class="section" id="notices" aria-label="Study material and notices">
-      <div class="container notice-wrap">
-        <div>
-          <span class="eyebrow">Notice board</span>
-          <h2>Latest announcements</h2>
+    <section class="hs hs-white" id="notices" aria-label="Study material and notices">
+      <div class="container hs-duo">
+        <div class="hs-panel reveal">
+          <div class="hs-panel-head">
+            <div><span class="eyebrow">Notice board</span><h2>Latest announcements</h2></div>
+          </div>
           <ul class="notices" id="n-list"><li><p class="muted">Loading…</p></li></ul>
         </div>
-        <div>
-          <div class="row between" style="align-items:flex-end;margin-bottom:6px">
-            <div><span class="eyebrow">Study material</span><h2 class="mb-0">Notes, worksheets &amp; papers</h2></div>
+        <div class="hs-panel reveal">
+          <div class="hs-panel-head">
+            <div><span class="eyebrow">Study material</span><h2>Notes, worksheets &amp; papers</h2></div>
             <a class="btn btn-ghost btn-sm" href="materials.html">View all</a>
           </div>
-          <p class="muted small" style="margin:8px 0 16px">PDFs, sheets and links shared by your teachers. Sign in to see material for your class.</p>
           <ul class="mat-list" id="m-list" style="grid-template-columns:1fr"></ul>
         </div>
       </div>
     </section>
 
-    <section class="section-sm" style="padding-bottom:64px">
+    <section class="hs-end">
       <div class="container">
-        <div class="cta-band">
-          <div>
-            <h2 id="cta-title">Ready to test your preparation?</h2>
-            <p id="cta-text">Sign in with your school Login ID to attempt tests and track your progress.</p>
-          </div>
-          <a class="btn btn-accent btn-lg" href="login.html" id="cta-band-btn">Sign in now</a>
+        <div class="cta-band hs-cta reveal">
+          <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
+          <h2 id="cta-title">Ready to test your preparation?</h2>
+          <p id="cta-text">Sign in with your school Login ID to attempt tests and track your progress.</p>
+          <a class="btn btn-accent btn-lg hx-btn" href="login.html" id="cta-band-btn">Student login</a>
         </div>
       </div>
     </section>
@@ -141,16 +168,23 @@
     const sP = renderChrome('home');
     let tests = [], settings = null, curClass = '';
 
+    /* header sits on the dark hero until the page scrolls */
+    const hdr = $('site-header');
+    const onScroll = () => hdr.classList.toggle('on-dark', window.scrollY < 24 && !hdr.classList.contains('nav-open'));
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    $('nav-toggle').addEventListener('click', onScroll);
     sP.then((s) => {
       if (s.user) {
-        $('cta-secondary').textContent = s.isAdmin ? 'Admin panel' : 'My dashboard';
-        $('cta-secondary').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
+        $('cta-primary').innerHTML = (s.isAdmin ? 'Open admin panel' : 'Open my dashboard') + ' <span aria-hidden="true">→</span>';
+        $('cta-primary').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
+        $('cta-secondary').textContent = 'Browse tests';
+        $('cta-secondary').href = '#tests';
         $('cta-title').textContent = 'Welcome back, ' + (s.profile.name || '').split(' ')[0] + '!';
         $('cta-text').textContent = 'Continue where you left off and track your results on your dashboard.';
         $('cta-band-btn').textContent = s.isAdmin ? 'Open admin panel' : 'Open my dashboard';
-        $('cta-band-btn').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
-        if (!s.isAdmin && s.profile['class']) curClass = s.profile['class'];
-        if (!s.isAdmin) { myClass = s.profile['class'] || ''; isStudent = true; if (tests.length) renderTests(); }
+        $('cta-band-btn').href = s.isAdmin ? 'admin.html' : 'dashboard.html';        if (!s.isAdmin && s.profile['class']) curClass = s.profile['class'];
+        if (!s.isAdmin) { myClass = s.profile['class'] || ''; isStudent = true; if (tests.length) { renderPills(); renderTests(); } }
       }
     });
     let myClass = '', isStudent = false;
@@ -164,8 +198,9 @@
       if (q.questions) meta.push('<li>' + icon('list') + esc(q.questions) + ' questions</li>');
       if (q.duration) meta.push('<li>' + icon('clock') + esc(q.duration) + ' min</li>');
       if (q.marks) meta.push('<li>' + icon('award') + esc(q.marks) + ' marks</li>');
+      const d = toDate(q.createdAt), fresh = d && (Date.now() - d) < 10 * 86400000;
       return '<li><article class="test-card"><div class="tc-top ' + stripe(q.subject) + '"></div><div class="tc-body">' +
-        '<ul class="tags"><li class="tag">Class ' + esc(q['class']) + '</li><li class="tag gold">' + esc(q.subject) + '</li></ul>' +
+        '<ul class="tags"><li class="tag">Class ' + esc(q['class']) + '</li><li class="tag gold">' + esc(q.subject) + '</li>' + (fresh ? '<li class="tag new-tag">NEW</li>' : '') + '</ul>' +
         '<h3>' + esc(q.title) + '</h3>' +
         (q.chapter ? '<p class="muted small mb-0">Chapter: ' + esc(q.chapter) + '</p>' : '') +
         (meta.length ? '<ul class="tc-meta">' + meta.join('') + '</ul>' : '') +
@@ -238,6 +273,7 @@
       $('st-subjects').textContent = uniqSorted(tests.map((q) => q.subject)).length;
       $('st-classes').textContent = uniqSorted(tests.map((q) => q['class'])).length;
       $('st-materials').textContent = mats.length;
+      $('st-materials-li').hidden = !mats.length;
       $('m-list').innerHTML = mats.length ? mats.slice(0, 4).map((r) => {
         const k = ext(r);
         return '<li class="mat"><span class="ficon ' + k + '" aria-hidden="true">' + (k === 'link' ? 'LINK' : k.toUpperCase()) + '</span><div class="m-body"><h3>' + esc(r.title) + '</h3>' +
@@ -254,6 +290,19 @@
       }).join('') : '<li><div><h3>Welcome to the Online Test Portal</h3><p>School announcements about upcoming tests will be posted here.</p></div></li>';
     }
     load().catch((e) => { console.error(e); renderTests(); });
+  </script>
+  <script>
+    /* sections fade in as they come into view (kept separate so content always shows, even if the portal script fails) */
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      function showAll() { for (var i = 0; i < els.length; i++) els[i].classList.add('in'); }
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return showAll();
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      for (var i = 0; i < els.length; i++) io.observe(els[i]);
+      setTimeout(showAll, 4000);   // safety net
+    })();
   </script>
 </body>
 </html>
