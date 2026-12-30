@@ -209,6 +209,7 @@ const P = {
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
@@ -290,13 +291,15 @@ export async function renderChrome(active) {
           '<span class="avatar" aria-hidden="true">' + esc(initials(name)) + '</span><span class="user-name">' + esc(name.split(' ')[0]) + '</span></button>' +
           '<div class="user-pop" id="user-pop" hidden><div class="up-head"><strong>' + esc(name) + '</strong><span>' + esc(s.isAdmin ? 'Administrator' : (s.profile['class'] ? 'Class ' + s.profile['class'] + (s.profile.section ? '-' + s.profile.section : '') : 'Student')) + '</span></div>' +
           (s.isAdmin ? '<a href="admin.html">Admin panel</a>' : '') + '<a href="dashboard.html">My dashboard</a><a href="dashboard.html#account">Change password</a>' +
-          '<button type="button" id="btn-logout">Sign out</button></div></div>';
+          '<button type="button" id="btn-logout">Sign out</button></div></div>' +
+        '<button type="button" class="nav-logout" id="btn-logout-nav">' + icon('logout') + 'Sign out</button>';
       const ab = slot.querySelector('[data-k="' + active + '"]'); if (ab) ab.setAttribute('aria-current', 'page');
       const btn = $('user-btn'), pop = $('user-pop');
       btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); });
       document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
       $('btn-logout').addEventListener('click', logout);
+      $('btn-logout-nav').addEventListener('click', logout);
     } else {
       slot.innerHTML =
         '<a class="nav-admin" href="admin-login.html" data-k="admin-login">' + icon('shield') + 'Admin login</a>' +

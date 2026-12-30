@@ -967,3 +967,19 @@ body.home .site-header { transition: background-color .35s, border-color .35s, b
   .hf h2 { font-size: 1.08rem; margin-bottom: 4px; }
   .hf p { font-size: .92rem; }
 }
+
+/* ---- visible Sign out button in the site menu ---- */
+.nav-logout { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin-left: 6px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; color: var(--text-2); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; }
+.nav-logout:hover { border-color: var(--bad); color: var(--bad); background: var(--bad-50); }
+.nav-logout .i { width: 16px; height: 16px; }
+@media (max-width: 900px) {
+  .nav-logout { margin: 6px 0 0; min-height: 44px; }
+}
+@media (min-width: 901px) {
+  .site-header.on-dark .nav-logout { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); color: #fff; }
+  .site-header.on-dark .nav-logout:hover { background: rgba(220, 38, 38, .25); border-color: rgba(255, 140, 140, .6); }
+}
+
+/* ---- HTML test finished: the site menu comes back above the player ---- */
+body.player.player-done { overflow: auto; height: auto; }
+body.player.player-done .site-header { display: block !important; position: relative; }

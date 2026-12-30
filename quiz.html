@@ -513,6 +513,9 @@
     /* end the attempt on the portal side: no more warnings, the clock stops, retakes inside the frame are blocked */
     function endHtmlAttempt() {
       htmlDone = true; proctorStop(); clearInterval(pbTimerH); clearHtml(); $('pb-timer').hidden = true;
+      /* the test is over: bring back the site menu (Dashboard, Sign out) above the result */
+      document.body.classList.add('player-done'); $('site-header').hidden = false;
+      $('pb-exit').textContent = preview ? 'Close preview' : 'Back to dashboard';
       postFrame({ kpsi: 'lock' });
     }
     function forceHtml(reason) {
