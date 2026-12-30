@@ -1,4 +1,18 @@
 {
-  "quizzes": [],
-  "updated": "2026-12-30T03:17:56.535Z"
+  "quizzes": [
+    {
+      "id": "x-artificial-intelligence-all-chapters-my9kf53c",
+      "title": "CBSE Class 10 Artificial Intelligence (Code 417) — Board Exam MCQ Practice",
+      "class": "X",
+      "subject": "Artificial Intelligence",
+      "chapter": "ALL CHAPTERS",
+      "file": "quizzes/x-artificial-intelligence-all-chapters-my9kf53c.html",
+      "questions": null,
+      "duration": 30,
+      "marks": null,
+      "added": "2026-12-30",
+      "own": true
+    }
+  ],
+  "updated": "2026-12-30T03:18:26.193Z"
 }
