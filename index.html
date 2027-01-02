@@ -29,7 +29,7 @@
         <p class="hx-lead">Timed tests from your teachers, instant results with answer review, and study material for every class.</p>
         <div class="hx-actions">
           <a class="btn btn-accent btn-lg hx-btn" href="login.html" id="cta-primary">Student login <span aria-hidden="true">→</span></a>
-          <a class="btn btn-lg hx-btn hx-ghost" href="signup.html" id="cta-secondary">Create your account</a>
+          <a class="btn btn-accent btn-lg hx-btn" href="signup.html" id="cta-secondary">Create your account</a>
         </div>
       </div>
       <ul class="hf container" aria-label="What the portal offers">
@@ -174,16 +174,17 @@
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     $('nav-toggle').addEventListener('click', onScroll);
+    /* the second hero button as a plain "Browse tests" link (outline style) */
+    function browseBtn() { const b = $('cta-secondary'); b.textContent = 'Browse tests'; b.href = '#tests'; b.classList.remove('btn-accent'); b.classList.add('hx-ghost'); }
     /* "Create your account" only while the school lets students sign up themselves */
     Promise.all([sP, loadSettings()]).then(([s, st]) => {
-      if (!s.user && !st.allowSignup) { $('cta-secondary').textContent = 'Browse tests'; $('cta-secondary').href = '#tests'; }
+      if (!s.user && !st.allowSignup) browseBtn();
     }).catch(() => { });
     sP.then((s) => {
       if (s.user) {
         $('cta-primary').innerHTML = (s.isAdmin ? 'Open admin panel' : 'Open my dashboard') + ' <span aria-hidden="true">→</span>';
         $('cta-primary').href = s.isAdmin ? 'admin.html' : 'dashboard.html';
-        $('cta-secondary').textContent = 'Browse tests';
-        $('cta-secondary').href = '#tests';
+        browseBtn();
         $('cta-title').textContent = 'Welcome back, ' + (s.profile.name || '').split(' ')[0] + '!';
         $('cta-text').textContent = 'Continue where you left off and track your results on your dashboard.';
         $('cta-band-btn').textContent = s.isAdmin ? 'Open admin panel' : 'Open my dashboard';
