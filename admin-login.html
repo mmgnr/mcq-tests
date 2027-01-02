@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
+  <link rel="stylesheet" href="style.css?v=202701020722">
+  <script src="config.js?v=202701020722"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -70,7 +70,7 @@
   </main>
 
   <script type="module">
-    import { configured, auth, db, $, msg, renderChrome, session, loginToEmail, friendlyError } from './js/app.js';
+    import { configured, auth, db, $, msg, renderChrome, session, loginToEmail, friendlyError } from './js/app.js?v=202701020722';
     import { signInWithEmailAndPassword, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence, signOut,
       GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, deleteUser } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
     import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
