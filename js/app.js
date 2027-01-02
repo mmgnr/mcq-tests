@@ -342,6 +342,27 @@ export async function renderChrome(active) {
   return s;
 }
 
+/* ---------------- lists with a short cache ----------------
+   Test and material lists are kept in this browser tab for a few minutes, so moving
+   between pages does not download them again (each document read counts towards
+   the Firebase quota). Pressing Refresh always fetches fresh data. */
+const RELOADED = (() => { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return false; } })();
+function plainDoc(o) {
+  const out = {};
+  for (const [k, v] of Object.entries(o)) out[k] = v && typeof v.toMillis === 'function' ? v.toMillis() : v;
+  return out;
+}
+export async function cachedList(key, makeQuery, minutes = 3) {
+  const k = 'kpsi:list:' + key;
+  if (!RELOADED) {
+    try { const c = JSON.parse(sessionStorage.getItem(k) || 'null'); if (c && Date.now() - c.t < minutes * 60000) return c.rows; } catch (e) { }
+  }
+  const snap = await getDocs(makeQuery());
+  const rows = snap.docs.map((d) => plainDoc({ id: d.id, ...d.data() }));
+  try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), rows })); } catch (e) { }
+  return rows;
+}
+
 /* ---------------- quiz files ---------------- */
 /* Quiz HTML is stored in Firestore in parts (each Firestore document can hold
    up to 1 MB). 300 000 characters is under 1 MB even for Hindi text. */

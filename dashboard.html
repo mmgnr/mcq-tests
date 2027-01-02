@@ -100,7 +100,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script type="module">
-    import { configured, auth, db, $, esc, icon, msg, renderChrome, requireLogin, loadSettings, uniqSorted, fmtDate, toDate, fmtSize, initials, emailToLogin, friendlyError, downloadCsv, toast, openMaterial } from './js/app.js';
+    import { configured, auth, db, $, esc, icon, msg, renderChrome, requireLogin, loadSettings, cachedList, uniqSorted, fmtDate, toDate, fmtSize, initials, emailToLogin, friendlyError, downloadCsv, toast, openMaterial } from './js/app.js';
     import { collection, getDocs, query, where, doc, getDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
     import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
@@ -110,6 +110,7 @@
     const P = S.profile || {};
     const myClass = P['class'] || '';
     let tests = [], results = [];
+    const stuCls = !S.isAdmin ? myClass : '';
 
     const name = P.name || emailToLogin(S.user && S.user.email);
     $('w-avatar').textContent = initials(name);
@@ -186,17 +187,22 @@
 
     if (configured && S.user) {
       const [tq, rq, mq] = await Promise.allSettled([
-        getDocs(query(collection(db, 'quizzes'), where('published', '==', true))),
+        /* only the tests and material of the student's own class (plus "all classes" items) */
+        cachedList('tests:' + (stuCls || '*'), () => stuCls
+          ? query(collection(db, 'quizzes'), where('published', '==', true), where('class', 'in', [stuCls, '']))
+          : query(collection(db, 'quizzes'), where('published', '==', true))),
         getDocs(query(collection(db, 'results'), where('uid', '==', S.user.uid))),
-        getDocs(query(collection(db, 'resources'), where('published', '==', true)))
+        cachedList('mat:' + (stuCls || '*'), () => stuCls
+          ? query(collection(db, 'resources'), where('published', '==', true), where('class', 'in', [stuCls, '']))
+          : query(collection(db, 'resources'), where('published', '==', true)))
       ]);
-      tests = tq.status === 'fulfilled' ? tq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      tests = tq.status === 'fulfilled' ? tq.value : [];
       tests.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       results = rq.status === 'fulfilled' ? rq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
       results.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       if (tq.status === 'rejected' || rq.status === 'rejected') msg('d-msg', friendlyError((tq.reason || rq.reason)), 'err');
       renderTests(); renderResults();
-      let mats = mq.status === 'fulfilled' ? mq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      let mats = mq.status === 'fulfilled' ? mq.value : [];
       mats = mats.filter((r) => !r['class'] || !myClass || r['class'] === myClass).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0)).slice(0, 5);
       $('m-list').innerHTML = mats.length ? mats.map((r) => {
         const k = ext(r);

@@ -213,7 +213,7 @@
   <script type="module">
     import { configured, db, $, esc, renderChrome, requireLogin, loadSettings, loadQuizContent, prepareQuizHtml, parseQuiz, sanitize, toText,
       fmtClock, fmtDuration, round2, slug, initials, emailToLogin, friendlyError, toast, SCHOOL } from './js/app.js';
-    import { doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+    import { doc, getDoc, getDocs, getCountFromServer, addDoc, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
     const params = new URLSearchParams(location.search);
     const quizId = params.get('id');
@@ -381,7 +381,7 @@
         }
         let attempts = 0;
         if (!preview) {
-          try { attempts = (await getDocs(query(collection(db, 'results'), where('uid', '==', S.user.uid), where('quizId', '==', quizId)))).size; } catch (e) { }
+          try { attempts = (await getCountFromServer(query(collection(db, 'results'), where('uid', '==', S.user.uid), where('quizId', '==', quizId)))).data().count; } catch (e) { }
         }
         buildStart(attempts);
       } catch (e) {

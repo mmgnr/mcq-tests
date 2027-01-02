@@ -599,14 +599,13 @@
 
     /* ================= load data ================= */
     async function loadAll() {
-      const [q, u, c, r, n] = await Promise.allSettled([
-        getDocs(collection(db, 'quizzes')), getDocs(collection(db, 'users')), getDocs(collection(db, 'credentials')),
+      const [q, u, r, n] = await Promise.allSettled([
+        getDocs(collection(db, 'quizzes')), getDocs(collection(db, 'users')),
         getDocs(collection(db, 'resources')), getDocs(query(collection(db, 'notices'), orderBy('createdAt', 'desc')))
       ]);
       const rows = (x) => x.status === 'fulfilled' ? x.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
       quizzes = rows(q).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       users = rows(u);
-      creds = {}; rows(c).forEach((x) => { creds[x.id] = x; });
       resources = rows(r).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       notices = rows(n);
       const failed = [q, u, r, n].find((x) => x.status === 'rejected');
@@ -1101,7 +1100,19 @@
     }
     ['s-class', 's-section', 's-role'].forEach((id) => $(id).addEventListener('change', renderStudents));
     $('s-search').addEventListener('input', renderStudents);
-    $('s-export').addEventListener('click', () => {
+    /* saved passwords are read only when needed: one student at a time, or all for the download */
+    let allCredsLoaded = false;
+    async function loadAllCreds() {
+      if (allCredsLoaded) return;
+      (await getDocs(collection(db, 'credentials'))).docs.forEach((d) => { creds[d.id] = { id: d.id, ...d.data() }; });
+      allCredsLoaded = true;
+    }
+    async function credOf(uid) {
+      if (!(uid in creds)) { try { const s = await getDoc(doc(db, 'credentials', uid)); creds[uid] = s.exists() ? { id: s.id, ...s.data() } : null; } catch (e) { return null; } }
+      return creds[uid];
+    }
+    $('s-export').addEventListener('click', async () => {
+      try { await loadAllCreds(); } catch (er) { return toast(friendlyError(er), 'err'); }
       downloadCsv('students-and-logins.csv', [['Name', 'Class', 'Section', 'Roll', 'Login ID', 'Password', 'Role', 'Status', 'Last sign-in']]
         .concat(users.map((u) => [u.name, u['class'], u.section, u.roll, u.loginId || emailToLogin(u.email), (creds[u.id] && creds[u.id].password) || '', u.role || 'student', u.active === false ? 'Disabled' : 'Active', u.lastLogin ? fmtDate(u.lastLogin, true) : ''])));
     });
@@ -1204,6 +1215,7 @@
       if (b.dataset.act === 'srep') openStudentReport(u.id);
       if (b.dataset.act === 'sedit') openStudent(u);
       if (b.dataset.act === 'spw') {
+        await credOf(u.id);
         rpUser = u; msg('rp-err', ''); $('rp-ok').hidden = true; $('rp-pw').value = genPw();
         $('rp-who').innerHTML = 'Set a new password for <strong>' + esc(u.name) + '</strong> (Login ID <code>' + esc(u.loginId || emailToLogin(u.email)) + '</code>).' + (creds[u.id] && creds[u.id].password ? ' Current password: <code>' + esc(creds[u.id].password) + '</code>' : '');
         $('dlg-reset').showModal();
@@ -1212,7 +1224,7 @@
         if (!(await confirmBox('Delete this account?', u.name + ' (' + (u.loginId || u.email) + ') will no longer be able to sign in. Their past results are kept.', 'Yes, delete'))) return;
         let loginRemoved = false;
         try {
-          const c = creds[u.id];
+          const c = await credOf(u.id);
           if (c && c.password) {
             try { const a = sec(); const cr = await signInWithEmailAndPassword(a, c.email || loginToEmail(c.loginId), c.password); await deleteUser(cr.user); loginRemoved = true; } catch (er) { console.warn(er); }
           }

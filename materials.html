@@ -52,7 +52,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script type="module">
-    import { configured, db, $, esc, icon, toast, renderChrome, loadSettings, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, materialExt, openMaterial } from './js/app.js';
+    import { configured, db, $, esc, icon, toast, renderChrome, loadSettings, cachedList, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, materialExt, openMaterial } from './js/app.js';
     import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
     const S = await renderChrome('materials');
@@ -106,12 +106,15 @@
     }
 
     if (configured) {
-      const pub = query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'));
-      const q = S.user ? query(collection(db, 'resources'), where('published', '==', true)) : pub;
-      try { items = (await getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() })); }
+      const pub = () => query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'));
+      /* a student downloads only the material of their own class (plus "all classes" items) */
+      const mine = () => student && myClass
+        ? query(collection(db, 'resources'), where('published', '==', true), where('class', 'in', [myClass, '']))
+        : query(collection(db, 'resources'), where('published', '==', true));
+      try { items = S.user ? await cachedList('mat:' + (student && myClass ? myClass : '*'), mine) : await cachedList('pubmat', pub); }
       catch (e) {
         console.warn(e);
-        try { items = (await getDocs(pub)).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e2) { items = []; }
+        try { items = await cachedList('pubmat', pub); } catch (e2) { items = []; }
       }
       /* a student sees the material of their own class and material for all classes */
       if (student) items = items.filter((r) => !r['class'] || same(r['class'], myClass));

@@ -162,7 +162,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script type="module">
-    import { configured, db, esc, $, icon, toast, renderChrome, loadSettings, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, openMaterial } from './js/app.js';
+    import { configured, db, esc, $, icon, toast, renderChrome, loadSettings, cachedList, sortClasses, uniqSorted, fmtDate, toDate, fmtSize, friendlyError, openMaterial } from './js/app.js';
     import { collection, getDocs, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
     const sP = renderChrome('home');
@@ -253,21 +253,25 @@
 
     async function load() {
       settings = await loadSettings();
-      await sP;
+      const s0 = await sP;
+      /* a signed-in student only needs the tests of their own class (and "all classes" tests) */
+      const stuCls = s0.user && !s0.isAdmin && s0.profile && s0.profile['class'] ? s0.profile['class'] : '';
       if (!configured) { tests = []; renderPills(); renderSubjects(); renderTests(); $('n-list').innerHTML = '<li><p class="muted">Notices will appear here.</p></li>'; return; }
 
       const [tq, mq, nq] = await Promise.allSettled([
-        getDocs(query(collection(db, 'quizzes'), where('published', '==', true))),
-        getDocs(query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'))),
-        getDocs(query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(8)))
+        cachedList('tests:' + (stuCls || '*'), () => stuCls
+          ? query(collection(db, 'quizzes'), where('published', '==', true), where('class', 'in', [stuCls, '']))
+          : query(collection(db, 'quizzes'), where('published', '==', true))),
+        cachedList('pubmat', () => query(collection(db, 'resources'), where('published', '==', true), where('access', '==', 'public'))),
+        cachedList('notices', () => query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(8)))
       ]);
 
-      tests = tq.status === 'fulfilled' ? tq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      tests = tq.status === 'fulfilled' ? tq.value : [];
       tests.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       if (tq.status === 'rejected') console.warn(tq.reason);
       renderPills(); renderSubjects(); renderTests();
 
-      const mats = mq.status === 'fulfilled' ? mq.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      const mats = mq.status === 'fulfilled' ? mq.value : [];
       mats.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
       $('m-list').onclick = async (e) => {
         const b = e.target.closest('[data-mopen]'); if (!b) return;
