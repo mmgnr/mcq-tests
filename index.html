@@ -29,7 +29,7 @@
         <p class="hx-lead">Timed tests from your teachers, instant results with answer review, and study material for every class.</p>
         <div class="hx-actions">
           <a class="btn btn-accent btn-lg hx-btn" href="login.html" id="cta-primary">Student login <span aria-hidden="true">→</span></a>
-          <a class="btn btn-lg hx-btn hx-ghost" href="#tests" id="cta-secondary">Browse tests</a>
+          <a class="btn btn-lg hx-btn hx-ghost" href="signup.html" id="cta-secondary">Create your account</a>
         </div>
       </div>
       <ul class="hf container" aria-label="What the portal offers">
@@ -174,6 +174,10 @@
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     $('nav-toggle').addEventListener('click', onScroll);
+    /* "Create your account" only while the school lets students sign up themselves */
+    Promise.all([sP, loadSettings()]).then(([s, st]) => {
+      if (!s.user && !st.allowSignup) { $('cta-secondary').textContent = 'Browse tests'; $('cta-secondary').href = '#tests'; }
+    }).catch(() => { });
     sP.then((s) => {
       if (s.user) {
         $('cta-primary').innerHTML = (s.isAdmin ? 'Open admin panel' : 'Open my dashboard') + ' <span aria-hidden="true">→</span>';
