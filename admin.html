@@ -1089,7 +1089,7 @@
         '<td><div class="t-title">' + esc(u.name || '–') + '</div>' + (u.google || u.selfRegistered ? '<div class="t-sub">' + [u.google && 'Google sign-in', u.selfRegistered && 'self-registered'].filter(Boolean).join(' · ') + '</div>' : '') + '</td>' +
         '<td><code>' + esc(u.loginId || emailToLogin(u.email)) + '</code></td>' +
         '<td>' + esc(u['class'] ? u['class'] + (u.section ? '-' + u.section : '') : '–') + '</td><td class="num">' + esc(u.roll || '–') + '</td>' +
-        '<td>' + (u.role === 'admin' ? '<span class="tag purple">Admin</span> ' : '<span class="tag">Student</span> ') + (u.active === false ? '<span class="tag red">Disabled</span>' : '') + '</td>' +
+        '<td>' + (u.role === 'admin' ? '<span class="tag purple">Admin</span> ' : '<span class="tag">Student</span> ') + (u.active === false ? '<span class="tag red">Disabled</span>' : '') + (u.detailsPending ? '<span class="tag gold" title="Account created, but name, class, section and roll are not filled in yet">Details pending</span>' : '') + '</td>' +
         '<td class="t-sub">' + (u.lastLogin ? fmtDate(u.lastLogin, true) : 'never') + '</td>' +
         '<td class="actions">' +
           (u.role !== 'admin' ? '<button type="button" class="btn btn-ghost btn-sm" data-act="srep" data-id="' + esc(u.id) + '" title="Report: all tests and marks">' + icon('chart') + '<span class="sr-only">Report for ' + esc(u.name) + '</span></button>' : '') +
@@ -1153,6 +1153,7 @@
       try {
         if (stEditing) {
           const upd = { name: v.name, 'class': v.cls, section: v.section, roll: v.roll };
+          if (stEditing.detailsPending && v.cls) upd.detailsPending = false;   // the admin filled in the class for the student
           if (stEditing.id !== S.user.uid) { upd.role = v.role; upd.active = $('st-active').value === '1'; }
           await updateDoc(doc(db, 'users', stEditing.id), upd);
           Object.assign(stEditing, upd); renderStudents(); renderOverview(); $('dlg-student').close(); toast('Account updated');

@@ -27,6 +27,8 @@ service cloud.firestore {
           && ((hasProfile() && profile().get('role', '') == 'admin') || listedAdmin());
     }
     function isActive()   { return hasProfile() && !disabled(); }
+    // an active student who has filled in name, class, section and roll (welcome screen)
+    function isReady()    { return isActive() && profile().get('detailsPending', false) != true; }
 
     // ---------------- helpers ----------------
     function quiz(quizId) { return get(/databases/$(database)/documents/quizzes/$(quizId)).data; }
@@ -39,7 +41,7 @@ service cloud.firestore {
       let r = get(/databases/$(database)/documents/resources/$(resId)).data;
       return r.published == true
         && (r.get('access', '') == 'public'
-            || (isActive() && (r.get('class', '') == '' || r.get('class', '') == profile().get('class', ''))));
+            || (isReady() && (r.get('class', '') == '' || r.get('class', '') == profile().get('class', ''))));
     }
     // a text field that is really filled in (not blank) and not too long
     function filled(v, minLen, maxLen) { return v is string && v.trim().size() >= minLen && v.size() <= maxLen; }
@@ -76,20 +78,21 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
 
-      // Admins create any profile. A student may create their OWN profile only
-      // while self-registration is on, only as an active student, with every
-      // detail filled in, and with no extra fields (so nobody can sneak in a role).
+      // Admins create any profile. A student may create their OWN record only while
+      // self-registration is on: a blank student record marked "details pending"
+      // (name, class, section and roll come next, on the welcome screen). No extra
+      // fields are allowed, so nobody can sneak in a role.
       allow create: if isAdmin()
         || (signedIn() && request.auth.uid == uid && signupOpen()
             && request.resource.data.keys().hasOnly(['role', 'active', 'name', 'email', 'loginId', 'class', 'section', 'roll',
-                                                     'google', 'selfRegistered', 'createdAt', 'lastLogin'])
+                                                     'google', 'selfRegistered', 'detailsPending', 'createdAt', 'lastLogin'])
             && request.resource.data.role == 'student'
-            && request.resource.data.get('active', true) == true
-            && filled(request.resource.data.get('name', ''), 2, 60)
-            && filled(request.resource.data.get('class', ''), 1, 10)
-            && knownClass(request.resource.data.get('class', ''))
-            && filled(request.resource.data.get('section', ''), 1, 5)
-            && filled(request.resource.data.get('roll', ''), 1, 12)
+            && request.resource.data.active == true
+            && request.resource.data.detailsPending == true
+            && str(request.resource.data.get('name', ''), 60)
+            && request.resource.data.get('class', '') == ''
+            && request.resource.data.get('section', '') == ''
+            && request.resource.data.get('roll', '') == ''
             && request.auth.token.email is string
             && request.resource.data.get('email', '') == request.auth.token.email.lower()
             && request.resource.data.get('loginId', '') == request.resource.data.get('email', '')
@@ -98,11 +101,23 @@ service cloud.firestore {
             && request.resource.data.get('createdAt', request.time) == request.time
             && request.resource.data.get('lastLogin', request.time) == request.time);
 
-      // students may only stamp their last sign-in time (with the server's clock)
       allow update: if isAdmin()
+        // a student may stamp their last sign-in time (with the server clock)
         || (signedIn() && request.auth.uid == uid && !disabled()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin'])
-            && request.resource.data.lastLogin == request.time);
+            && request.resource.data.lastLogin == request.time)
+        // ... and fill in their details ONCE on the welcome screen; after that only
+        // the admin can change name, class, section or roll
+        || (signedIn() && request.auth.uid == uid && !disabled()
+            && resource.data.get('detailsPending', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'class', 'section', 'roll', 'detailsPending', 'lastLogin'])
+            && request.resource.data.get('detailsPending', false) == false
+            && filled(request.resource.data.get('name', ''), 2, 60)
+            && filled(request.resource.data.get('class', ''), 1, 10)
+            && knownClass(request.resource.data.get('class', ''))
+            && filled(request.resource.data.get('section', ''), 1, 5)
+            && filled(request.resource.data.get('roll', ''), 1, 12)
+            && request.resource.data.get('lastLogin', request.time) is timestamp);
       allow delete: if isAdmin();
     }
 
@@ -120,14 +135,14 @@ service cloud.firestore {
 
     // ---------------- tests ----------------
     // The list is public when published; the test file itself (content parts)
-    // only for active students of the test's class.
+    // only for active students of the test's class who have filled in their details.
     match /quizzes/{quizId} {
       allow read: if isAdmin() || resource.data.published == true;
       allow write: if isAdmin();
 
       match /content/{part} {
         allow read: if isAdmin()
-          || (isActive() && quiz(quizId).published == true && myClassMatches(quizId));
+          || (isReady() && quiz(quizId).published == true && myClassMatches(quizId));
         allow write: if isAdmin();
       }
     }
@@ -138,7 +153,7 @@ service cloud.firestore {
     // only known fields are allowed, and every value is checked for type and size.
     // Nobody can change a saved result; only admins can delete one.
     match /results/{id} {
-      allow create: if isActive()
+      allow create: if isReady()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'loginId', 'studentClass', 'section', 'roll',
              'quizId', 'quizTitle', 'quizClass', 'subject', 'chapter',
              'score', 'total', 'percent', 'correct', 'wrong', 'unattempted',
@@ -195,7 +210,7 @@ service cloud.firestore {
     // public items for everyone, the rest for active students
     match /resources/{id} {
       allow read: if isAdmin()
-        || (resource.data.published == true && (resource.data.access == 'public' || isActive()));
+        || (resource.data.published == true && (resource.data.access == 'public' || isReady()));
       allow write: if isAdmin();
 
       // the uploaded file itself (stored in pieces): public items for everyone,

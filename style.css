@@ -983,3 +983,20 @@ body.home .site-header { transition: background-color .35s, border-color .35s, b
 /* ---- HTML test finished: the site menu comes back above the player ---- */
 body.player.player-done { overflow: auto; height: auto; }
 body.player.player-done .site-header { display: block !important; position: relative; }
+
+/* ---- welcome screen: compulsory student details ---- */
+.wl-page { min-height: calc(100vh - 73px); display: grid; place-items: center; padding: 40px 16px 64px; background: radial-gradient(900px 500px at 50% -10%, rgba(59, 111, 230, .14), transparent 70%), var(--bg); }
+.wl-card { width: min(560px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: clamp(26px, 5vw, 44px); box-shadow: 0 30px 70px -40px rgba(11, 31, 68, .45); text-align: center; }
+.wl-card form, .wl-card .alert { text-align: left; }
+.wl-avatar { margin: 0 auto 14px; }
+.wl-card h1 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin: 0 0 16px; letter-spacing: -.02em; }
+.wl-created { margin: 0 0 22px; }
+.wl-note { margin: -2px 0 16px; }
+.wl-foot { margin: 18px 0 0; }
+.wl-check { width: 76px; height: 76px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: var(--ok-50); color: var(--ok); animation: wl-pop .5s cubic-bezier(.2, .9, .3, 1.4) both; }
+.wl-check svg { width: 38px; height: 38px; }
+@keyframes wl-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.wl-done-text { font-size: 1.08rem; color: var(--text-2); margin: 0 auto 20px; max-width: 420px; }
+.wl-sum { margin: 0 auto 26px; max-width: 360px; text-align: left; }
+.wl-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#wl-done-title:focus { outline: none; }

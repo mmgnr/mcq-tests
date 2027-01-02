@@ -7,7 +7,7 @@ import {
   getAuth, onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  getFirestore, doc, getDoc, getDocs, collection, writeBatch, serverTimestamp, Bytes
+  getFirestore, doc, getDoc, getDocs, setDoc, collection, writeBatch, serverTimestamp, Bytes
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 export const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -161,13 +161,36 @@ export async function requireLogin(loginPage) {
     location.replace((loginPage || 'login.html') + '?next=' + encodeURIComponent(here + location.search));
     return new Promise(() => { });
   }
-  /* signed in (e.g. with Google) but the account details were never filled in:
-     the student must complete them before using the portal */
-  if (s.profile && s.profile.missing && !s.profile.profileError && loginPage !== 'admin-login.html') {
-    location.replace('signup.html?from=login');
-    return new Promise(() => { });
-  }
+  if (loginPage !== 'admin-login.html') await detailsGate(s);
   return s;
+}
+/* Students must fill in their details (name, class, section, roll) on the welcome screen
+   before anything else opens. A signed-in account with no record yet gets one first. */
+let gateP = null;
+export function detailsGate(s) {
+  if (!gateP) gateP = (async () => {
+    if (!configured || !s.user || s.isAdmin || !s.profile) return;
+    if (s.profile.missing && !s.profile.profileError) {
+      try { s.profile = await createPendingProfile(s.user); s.isAdmin = false; }
+      catch (e) { if (!/signup\.html$/.test(location.pathname)) { location.replace('signup.html'); return new Promise(() => { }); } return; }
+    }
+    if (s.profile.detailsPending && !/welcome\.html$/.test(location.pathname)) {
+      location.replace('welcome.html');
+      return new Promise(() => { });
+    }
+  })();
+  return gateP;
+}
+/* A student record saved right after a Google sign-up. Class, section and roll are
+   filled in later on the dashboard (until then no class tests can be opened). */
+export async function createPendingProfile(user) {
+  const email = String(user.email || '').toLowerCase();
+  const name = String(user.displayName || emailToLogin(email) || 'Student').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Student';
+  const data = { role: 'student', active: true, name, email, loginId: email, 'class': '', section: '', roll: '',
+    google: (user.providerData || []).some((p) => p.providerId === 'google.com'), selfRegistered: true, detailsPending: true,
+    createdAt: serverTimestamp(), lastLogin: serverTimestamp() };
+  await setDoc(doc(db, 'users', user.uid), data);
+  return Object.assign({ id: user.uid }, data, { createdAt: new Date(), lastLogin: new Date() });
 }
 
 /* ---------------- site settings (Admin → Settings) ---------------- */
@@ -281,6 +304,8 @@ export async function renderChrome(active) {
         (c ? '<a href="admin-login.html">Admin login</a>' : '') + '</div></div>';
   }
   const s = await session();
+  const page = location.pathname.split('/').pop() || 'index.html';
+  if (!['admin-login.html', 'signup.html', 'login.html'].includes(page)) await detailsGate(s);
   const slot = $('nav-auth');
   if (slot) {
     if (s.user) {

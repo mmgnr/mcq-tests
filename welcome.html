@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome – KPSI Online Test Portal</title>
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+
+  <main id="main" tabindex="-1" class="wl-page">
+    <div class="wl-card" id="wl-card" hidden>
+      <!-- step 1: fill in the details (compulsory) -->
+      <section id="wl-form-view" aria-labelledby="wl-title">
+        <span class="avatar lg wl-avatar" id="wl-avatar" aria-hidden="true">?</span>
+        <h1 id="wl-title">Welcome!</h1>
+        <div class="alert ok wl-created"><strong>Your account has been created.</strong><br>To use the online tests and study material, please fill in the following details exactly as in your school records. You only need to do this once.</div>
+        <form id="wl-form" novalidate>
+          <div class="field"><label for="wl-name">Full name <span class="req">*</span></label><input type="text" id="wl-name" autocomplete="name" maxlength="60" required></div>
+          <div class="grid-3">
+            <div class="field"><label for="wl-class">Class <span class="req">*</span></label><select id="wl-class" required></select></div>
+            <div class="field"><label for="wl-section">Section <span class="req">*</span></label><input type="text" id="wl-section" maxlength="5" placeholder="A" required></div>
+            <div class="field"><label for="wl-roll">Roll no. <span class="req">*</span></label><input type="text" id="wl-roll" maxlength="12" inputmode="numeric" required></div>
+          </div>
+          <p class="hint wl-note">Please check carefully: your class decides which tests you can take. Only your teacher can change these details later.</p>
+          <div id="wl-msg" class="alert" role="alert" hidden></div>
+          <button type="submit" class="btn btn-success btn-lg btn-block" id="wl-btn">Save my details</button>
+        </form>
+        <p class="wl-foot muted small">Signed in as <span id="wl-email"></span> · <button type="button" class="link-btn" id="wl-out">Sign out</button></p>
+      </section>
+
+      <!-- step 2: confirmation -->
+      <section id="wl-done-view" aria-labelledby="wl-done-title" hidden>
+        <span class="wl-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h1 id="wl-done-title" tabindex="-1">You're all set!</h1>
+        <p class="wl-done-text">Your details have been saved. You can now attempt your tests and use the study material for your class.</p>
+        <table class="sum-table wl-sum" id="wl-sum"></table>
+        <div class="wl-actions">
+          <a class="btn btn-accent btn-lg" href="dashboard.html">Go to my tests →</a>
+          <a class="btn btn-ghost btn-lg" href="materials.html">Study material</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { configured, db, $, esc, msg, renderChrome, requireLogin, loadSettings, friendlyError, emailToLogin, initials, logout } from './js/app.js';
+    import { doc, updateDoc, deleteField } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+    renderChrome('welcome');
+    const S = await requireLogin();
+    if (!configured || !S.user) throw new Error('not signed in');
+    if (S.isAdmin) { location.replace('admin.html'); throw new Error('admin'); }
+    const P = S.profile || {};
+    if (!P.detailsPending) { location.replace('dashboard.html'); throw new Error('details already filled in'); }
+
+    const st = await loadSettings();
+    $('wl-class').innerHTML = '<option value="">Select</option>' + st.classes.map((c) => '<option>' + esc(c) + '</option>').join('');
+    const email = S.user.email || '';
+    const guessed = P.name && P.name !== emailToLogin(email) ? P.name : '';   // a Google name is a good start; an e-mail prefix is not
+    $('wl-name').value = guessed;
+    $('wl-avatar').textContent = initials(guessed || email || '?');
+    $('wl-title').textContent = guessed ? 'Welcome, ' + guessed.split(' ')[0] + '!' : 'Welcome to the Online Test Portal!';
+    $('wl-email').textContent = email;
+    $('wl-out').addEventListener('click', logout);
+    $('wl-card').hidden = false;
+    (guessed ? $('wl-class') : $('wl-name')).focus();
+
+    $('wl-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = { name: $('wl-name').value.replace(/\s+/g, ' ').trim(), cls: $('wl-class').value, section: $('wl-section').value.trim().toUpperCase(), roll: $('wl-roll').value.trim() };
+      for (const [id, ok, text] of [['wl-name', v.name.length >= 2, 'Please enter your full name.'], ['wl-class', v.cls, 'Please select your class.'],
+        ['wl-section', v.section, 'Please enter your section.'], ['wl-roll', v.roll, 'Please enter your roll number.']]) {
+        $(id).setAttribute('aria-invalid', ok ? 'false' : 'true');
+        if (!ok) { $(id).focus(); return msg('wl-msg', text, 'err'); }
+      }
+      $('wl-btn').disabled = true; $('wl-btn').textContent = 'Saving…'; msg('wl-msg', '');
+      try {
+        await updateDoc(doc(db, 'users', S.user.uid), { name: v.name, 'class': v.cls, section: v.section, roll: v.roll, detailsPending: deleteField() });
+        Object.assign(P, { name: v.name, 'class': v.cls, section: v.section, roll: v.roll }); delete P.detailsPending;
+        $('wl-sum').innerHTML = [['Name', v.name], ['Class', v.cls + ' - ' + v.section], ['Roll number', v.roll]].map(([k, x]) => '<tr><th scope="row">' + k + '</th><td>' + esc(x) + '</td></tr>').join('');
+        $('wl-form-view').hidden = true; $('wl-done-view').hidden = false;
+        $('wl-done-title').focus();
+      } catch (er) {
+        msg('wl-msg', friendlyError(er), 'err');
+        $('wl-btn').disabled = false; $('wl-btn').textContent = 'Save my details';
+      }
+    });
+  </script>
+</body>
+</html>

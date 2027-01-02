@@ -76,7 +76,7 @@
   </main>
 
   <script type="module">
-    import { configured, auth, db, $, msg, renderChrome, session, loadSettings, loginToEmail, friendlyError } from './js/app.js';
+    import { configured, auth, db, $, msg, renderChrome, session, loadSettings, loginToEmail, friendlyError, createPendingProfile } from './js/app.js';
     import { signInWithEmailAndPassword, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence,
       GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
     import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
@@ -135,9 +135,9 @@
           await setDoc(doc(db, 'users', u.uid), { role: 'admin', active: true, name: listed.name || u.displayName || email, email, loginId: email, google: true, createdAt: serverTimestamp(), lastLogin: serverTimestamp() });
           location.replace('admin.html'); return;
         }
-        /* a student without an account: send them to the sign-up page */
+        /* a student without an account: create it now; the dashboard asks for class, section and roll */
         const st = await settingsP;
-        if (st.allowSignup) { location.replace('signup.html?from=login'); return; }
+        if (st.allowSignup) { await createPendingProfile(u); location.replace('welcome.html'); return; }
         const fresh = getAdditionalUserInfo(cred);
         if (fresh && fresh.isNewUser) { try { await deleteUser(u); } catch (er) { } }
         await signOut(auth);
