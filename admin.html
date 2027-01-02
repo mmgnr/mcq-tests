@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=202701020722">
-  <script src="config.js?v=202701020722"></script>
+  <link rel="stylesheet" href="style.css?v=202701020758">
+  <script src="config.js?v=202701020758"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -350,6 +350,7 @@
           <label for="r-to" class="sr-only">To date</label><input type="date" id="r-to" style="width:auto" title="To date">
           <label class="check small" style="margin:0"><input type="checkbox" id="r-best"><span>Best attempt only</span></label>
         </div>
+        <p class="muted small" id="r-loading" role="status" hidden>Loading all matching results…</p>
         <div class="kpis" id="r-kpis"></div>
         <div class="table-wrap">
           <table class="data"><caption class="sr-only">Results</caption>
@@ -503,7 +504,7 @@
       fmtDate, toDate, fmtSize, normLoginId, loginToEmail, emailToLogin, friendlyError, downloadCsv, loadSheetJs,
       inspectQuizFile, prepareQuizHtml, stripOldHooks, batchQuizContent, parseQuiz, sanitize,
       MAX_FILE_MB, saveFileChunks, deleteFileChunks, openMaterial, materialExt
-    } from './js/app.js?v=202701020722';
+    } from './js/app.js?v=202701020758';
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
     import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, updatePassword, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
     import {
@@ -668,7 +669,7 @@
       const q = byId(quizzes, b.dataset.id); if (!q) return;
       const act = b.dataset.act;
       if (act === 'edit') { startEdit(q); go('upload'); }
-      if (act === 'results') { go('results'); await ensureResults(); $('r-test').value = q.id; renderResults(); }
+      if (act === 'results') { go('results'); await ensureResults(); $('r-test').value = q.id; onResultFilter(); }
       if (act === 'link') { const url = new URL('quiz.html?id=' + encodeURIComponent(q.id), location.href).href; navigator.clipboard.writeText(url).then(() => toast('Link copied: ' + url)); }
       if (act === 'count') {
         try { const a = await getAggregateFromServer(query(collection(db, 'results'), where('quizId', '==', q.id)), { n: count() }); attemptsByQuiz[q.id] = a.data().n; renderTests(); } catch (er) { toast(friendlyError(er), 'err'); }
@@ -1309,7 +1310,7 @@
     let resultsP = null;
     function ensureResults(force) {
       if (resultsP && !force) return resultsP;
-      results = []; lastResDoc = null;
+      results = []; lastResDoc = null; fetchedKeys.clear();
       $('r-body').innerHTML = '<tr><td colspan="9" class="muted">Loading…</td></tr>';
       resultsP = loadMoreResults();
       return resultsP;
@@ -1318,7 +1319,7 @@
       try {
         const q = lastResDoc ? query(collection(db, 'results'), orderBy('createdAt', 'desc'), startAfter(lastResDoc), limit(500)) : query(collection(db, 'results'), orderBy('createdAt', 'desc'), limit(500));
         const snap = await getDocs(q);
-        results = results.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        mergeResults(snap.docs);
         lastResDoc = snap.docs[snap.docs.length - 1] || lastResDoc;
         $('r-more').hidden = snap.size < 500;
         const keep = $('r-test').value;
@@ -1328,6 +1329,34 @@
         renderResults();
       } catch (er) { $('r-body').innerHTML = '<tr><td colspan="9" class="muted">' + esc(friendlyError(er)) + '</td></tr>'; }
     }
+    /* Only the newest 500 results are loaded at first. When a test, class or date range is
+       picked, every matching result is fetched from the server so the list is complete. */
+    const fetchedKeys = new Set();
+    function mergeResults(docs) {
+      const have = new Set(results.map((r) => r.id));
+      docs.forEach((d) => { if (!have.has(d.id)) results.push({ id: d.id, ...d.data() }); });
+      results.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+    }
+    async function completeForFilters() {
+      if ($('r-more').hidden) return false;                 // everything is loaded already
+      const t = $('r-test').value, c = $('r-class').value, f = $('r-from').value, to = $('r-to').value;
+      const col = collection(db, 'results');
+      let key, q;
+      if (t) { key = 'q:' + t; q = query(col, where('quizId', '==', t)); }
+      else if (c) { key = 'c:' + c; q = query(col, where('studentClass', '==', c)); }
+      else if (f || to) {
+        key = 'd:' + f + '|' + to;
+        q = query(col, where('createdAt', '>=', Timestamp.fromDate(f ? new Date(f + 'T00:00:00') : new Date(2000, 0, 1))),
+          where('createdAt', '<=', Timestamp.fromDate(to ? new Date(to + 'T23:59:59') : new Date())), orderBy('createdAt', 'desc'), limit(5000));
+      } else return false;
+      if (fetchedKeys.has(key)) return false;
+      fetchedKeys.add(key);
+      $('r-loading').hidden = false;
+      try { mergeResults((await getDocs(q)).docs); return true; }
+      catch (er) { fetchedKeys.delete(key); toast(friendlyError(er), 'err'); return false; }
+      finally { $('r-loading').hidden = true; }
+    }
+    function onResultFilter() { renderResults(); completeForFilters().then((changed) => { if (changed) renderResults(); }); }
     function filteredResults() {
       const t = $('r-test').value, c = $('r-class').value, s = $('r-section').value, term = $('r-search').value.trim().toLowerCase();
       const from = $('r-from').value ? new Date($('r-from').value + 'T00:00:00') : null, to = $('r-to').value ? new Date($('r-to').value + 'T23:59:59') : null;
@@ -1375,7 +1404,8 @@
       const t = proctorText(r); if (!t) return '';
       return '<div class="t-sub proctor-flag' + (r.autoSubmitted === 'proctor' ? ' bad' : '') + '"' + (r.proctorLog ? ' title="' + esc(r.proctorLog) + '"' : '') + '>⚠ ' + esc(t) + '</div>';
     }
-    ['r-test', 'r-class', 'r-section', 'r-from', 'r-to', 'r-best'].forEach((id) => $(id).addEventListener('change', renderResults));
+    ['r-section', 'r-best'].forEach((id) => $(id).addEventListener('change', renderResults));
+    ['r-test', 'r-class', 'r-from', 'r-to'].forEach((id) => $(id).addEventListener('change', onResultFilter));
     $('r-search').addEventListener('input', renderResults);
     $('r-refresh').addEventListener('click', () => ensureResults(true));
     $('r-more').addEventListener('click', loadMoreResults);

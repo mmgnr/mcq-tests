@@ -144,8 +144,11 @@ body.player .site-header, body.player .setup-banner, body.in-exam .setup-banner 
 .ga-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .google-btn { gap: 12px; font-weight: 650; }
 .google-btn svg { width: 22px; height: 22px; }
-.or-line { display: flex; align-items: center; gap: 12px; margin: 20px 0 6px; color: var(--muted); font-size: .85rem; }
-.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+/* divider between "Sign in with Google" and the e-mail form: two separate options */
+.or-line { display: flex; align-items: center; gap: 14px; margin: 28px 0 18px; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: #94a3b8; }
+.or-badge { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 2px solid #94a3b8; color: var(--text); font-weight: 800; font-size: .9rem; letter-spacing: .06em; }
+.or-title { margin: 0 0 14px; font-size: 1.12rem; font-weight: 700; color: var(--text); text-align: center; }
 .admin-submit { background: var(--navy-800); border-color: var(--navy-800); }
 .admin-submit:hover { background: var(--navy-700); border-color: var(--navy-700); box-shadow: 0 6px 16px rgba(11, 31, 68, .3); }
 .nav-toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; place-items: center; }
